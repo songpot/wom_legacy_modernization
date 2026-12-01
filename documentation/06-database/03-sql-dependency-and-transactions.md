@@ -71,8 +71,11 @@ flowchart LR
 
 ## 5. ข้อเสนอเชิงออกแบบ (สำหรับระบบใหม่ — ยังไม่ implement)
 
-1. **Outbox/Queue**: ใช้ `NORMALISED_EVENT` เป็น outbox + `SELECT … FOR UPDATE SKIP LOCKED` หรือย้ายไป message broker
+> ⚠️ ฉบับปรับปรุงตาม Phase 2 baseline: native SQL ใน business logic **ไม่ได้รับอนุญาต** — ต้องผ่าน repository adapter เท่านั้น (ADR-011) และ audit ต้องแยก 5 ชั้น (ADR-006) ไม่ใช่เพิ่มคอลัมน์ `MODIFIED_BY` อย่างเดียว
+
+1. **Outbox/Queue**: ใช้ transactional outbox (ตารางใหม่ `ORD_OUTBOX`) + `FOR UPDATE SKIP LOCKED` (fallback `NOWAIT`) หรือ message broker (ADR-005 ยัง OPEN)
 2. **Idempotency key** ต่อ event: `(NORMALISED_EVENT_TYPE_ID, EXTERNAL_FILE_RECORD_NR, A_PARTY_ID)`
-3. **Transaction boundary** ต่อ use case + **compensation** สำหรับ HLR (saga)
-4. **Oracle SEQUENCE** จริงแทน `SEQ` table (หรือ identity column)
-5. **Audit**: เพิ่ม `MODIFIED_BY` (ปัจจุบันมีแต่ `LAST_MODIFIED`) — สำคัญมากต่อ compliance
+3. **Transaction boundary** ต่อ use case + **compensation** สำหรับ HLR (saga) — Telnet ไม่ transactional
+4. **Oracle SEQUENCE** จริงแทน `SEQ` table (หรือ identity column) — สำหรับ object ใหม่เท่านั้น
+5. **Audit**: ใช้ business audit (L1) ที่มี actor/before/after (ADR-006) — **ห้ามแก้ตาราง legacy เพื่อเพิ่มคอลัมน์** โดยไม่อนุมัติ
+6. **Portability**: query ทั้งหมดต้องอยู่ใน repository adapter และผ่าน SQL compatibility lint (ADR-004/011)

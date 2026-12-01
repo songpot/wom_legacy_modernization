@@ -248,4 +248,4 @@
 | **Validation** | **ไม่มีเลย** — ไม่มี allowlist ตาราง/คอลัมน์ |
 | **สถานะ** | **CONFIRMED — Critical (SEC-001)** |
 
-> **ผลกระทบต่อ modernization:** นี่คือ "API layer" ที่แท้จริงของระบบ PHP ทั้งหมด → ไม่สามารถ map เป็น REST ตรง ๆ ได้ ต้องออกแบบ domain API ใหม่ (ดู ADR-004)
+> **ผลกระทบต่อ modernization:** นี่คือ "API layer" ที่แท้จริงของระบบ PHP ทั้งหมด → ไม่สามารถ map เป็น REST ตรง ๆ ได้ ต้องออกแบบ domain API ใหม่ (ดู ADR-011 — persistence/API portability; ADR-004 คือ database strategy)

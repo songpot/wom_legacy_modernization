@@ -1,0 +1,86 @@
+# 05.5 — Authentication & Authorization
+
+## 1. As-is (CONFIRMED)
+
+| ด้าน | สภาพจริง | Finding |
+|---|---|---|
+| Login | `login.php` username/password, MD5 ไม่มี salt | SEC-003 |
+| Session | PHP `$_SESSION` (OPERATOR_ID, USER_LOGIN, USER_NAME, PROFILE_ID, PROFILE_NAME) | SEC-014 |
+| Session timeout | Java: 10 นาที (`web.xml`); PHP: ไม่ระบุ | SEC-014 |
+| Enforcement | **ไม่มี** — endpoints ส่วนใหญ่ไม่ตรวจ `$_SESSION`; การเห็นเมนู = สิทธิ์ | SEC-002 |
+| Password storage | `ATLANTA_OPERATOR.PASS_WORD VARCHAR2(40)` | SEC-003 |
+| SOAP inbound | Axis `SimpleAuthenticationHandler` ประกาศแต่ไม่ผูก; `allowedMethods=*` | SEC-015 |
+| Admin | Axis `adminPassword` default + `users.lst` plaintext | SEC-008 |
+| Multi-tenancy/scope | ไม่มี | — |
+| Audit | ไม่มี (มีแค่ `GENERAL_2` = last sign-in) | TD-11 |
+
+### Data model ปัจจุบัน
+
+```
+ATLANTA_OPERATOR ──(ATLANTA_PROFILE_ID)──▶ ATLANTA_PROFILE
+        │                                        │
+        │(ATLANTA_GROUP_ID)                      │
+        ▼                                        ▼
+   ATLANTA_GROUP (ไม่มีใน dump)            PROFILE_MENU ──▶ MENU (tree)
+```
+
+## 2. To-be (PROPOSED — ADR-007)
+
+| ด้าน | ออกแบบ |
+|---|---|
+| Protocol | OIDC (authorization code + PKCE) ผ่าน Next.js BFF |
+| Token | access token ≤15 นาที; refresh ฝั่ง BFF; **ไม่เก็บใน browser storage** |
+| Session | HttpOnly/Secure/SameSite=Lax, rotate on login |
+| Password | **ไม่เก็บในระบบใหม่** (delegated to IdP) |
+| Authorization | RBAC ที่ API, deny-by-default, permission `<module>:<resource>:<action>` |
+| Mapping | `IAM_OPERATOR_MAP(SUB, OPERATOR_ID)` จาก OIDC `sub` |
+| M2M | client credentials + mTLS (inbound SOAP แทน `allowedMethods=*`) |
+| MFA | ผ่าน IdP |
+| Audit | security events (L4) + business audit (L1) |
+
+### Role model (ข้อเสนอ)
+
+| Role | สิทธิ์ |
+|---|---|
+| `VIEWER` | read ทุก module ที่อนุญาต |
+| `OPERATOR` | + `credit:limit:update`, `payment:write` |
+| `SUPERVISOR` | + approve/override (ถ้าธุรกิจต้องการ) |
+| `INTEGRATION_ADMIN` | `integration:config:*` (per env) |
+| `ADMIN` | `iam:*` |
+| `SUPERUSER` | **รอ CLR-013** — ห้ามกำหนดเอง |
+
+### Enforcement layers
+
+```
+Next.js UI  → ซ่อน/disable (UX)
+   ▼
+Spring API  → @PreAuthorize + policy (บังคับจริง)
+   ▼
+Application → scope: เฉพาะข้อมูลที่ผู้ใช้มีสิทธิ์
+   ▼
+Database    → DB user แยก (least privilege) + row scope
+```
+
+## 3. Migration plan (auth)
+
+| ขั้น | รายละเอียด |
+|---|---|
+| A-1 | สร้าง IdP client + roles (ตาม CLR-021) |
+| A-2 | สร้าง `IAM_OPERATOR_MAP` (C1) + นำเข้า mapping ด้วยมือ + ตรวจ |
+| A-3 | Pilot group ใช้ระบบใหม่ (flag) |
+| A-4 | Force password set ผ่าน IdP ตอน cutover (ไม่ migrate MD5) |
+| A-5 | ปิด legacy login path + audit |
+
+## 4. Test matrix
+
+| Test | ผลที่ต้องได้ |
+|---|---|
+| ไม่มี token ทุก endpoint | 401 |
+| token หมดอายุ/ผิด signature/audience/issuer | 401 |
+| role ไม่พอ | 403 (ไม่ leak) |
+| เข้าถึงข้อมูลข้าม scope | 403 |
+| session fixation | rotate สำเร็จ |
+| logout | session ใช้ไม่ได้ |
+| M2M cert ผิด | 403 |
+
+> รายละเอียดเต็ม: [`../08-modernization-blueprint/security/authentication-architecture.md`](../08-modernization-blueprint/security/authentication-architecture.md)

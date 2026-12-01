@@ -30,7 +30,10 @@
 | [`04-security/`](04-security/README.md) | Security Assessment (26 findings) | 4 |
 | [`05-architecture/`](05-architecture/README.md) | System Overview, Legacy & Target Architecture, API Spec, AuthN/AuthZ, ADR | 5, 6 |
 | [`06-database/`](06-database/README.md) | Table Inventory, Keys, SQL Dependency, Transactions, Data Flow | 3 |
-| [`07-operations/`](07-operations/README.md) | Modernization Roadmap, CI/CD + Security Gates, First Vertical Slice | 6 |
+| [`07-operations/`](07-operations/README.md) | CI/CD + Security Gates, First Vertical Slice (roadmap = pointer) | 6 |
+| [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) | **Phase 2 Blueprint** — decision baseline, ADR-001…012, database portability/POC→Oracle, integration config, auth, deployment, roadmap, risk register | 2 (Phase 2) |
+
+> ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 
 ---
 
