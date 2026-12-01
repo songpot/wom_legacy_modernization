@@ -24,7 +24,17 @@ ATLANTA_OPERATOR ──(ATLANTA_PROFILE_ID)──▶ ATLANTA_PROFILE
    ATLANTA_GROUP (ไม่มีใน dump)            PROFILE_MENU ──▶ MENU (tree)
 ```
 
-## 2. To-be (PROPOSED — ADR-007)
+## 2. To-be (PROPOSED — ADR-007 revised)
+
+> ⚠️ **ขอบเขต:** §2–§4 เป็นของ **Web UI เท่านั้น**
+> **External REST/SOAP API** ต้องคง authentication/authorization เดิม (ที่ตรวจพบ: ไม่มีในระดับ app) — ห้ามบังคับ OIDC (ADR-015, `08/api/`)
+
+### 2.0 สอง boundary
+
+| Boundary | Auth | ใคร |
+|---|---|---|
+| Web UI | OIDC + BFF session | operator/admin |
+| External API | คงเดิมทุก API (CLR-034 สำหรับกลไกจริง) | หน่วยงานภายนอก/ระบบอื่น |
 
 | ด้าน | ออกแบบ |
 |---|---|

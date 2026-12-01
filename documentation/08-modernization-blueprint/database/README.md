@@ -2,23 +2,24 @@
 
 | ไฟล์ | เนื้อหา |
 |---|---|
-| [`poc-database-evaluation.md`](poc-database-evaluation.md) | ประเมินตัวเลือก POC DB + ข้อเสนอ |
+| [`poc-database-evaluation.md`](poc-database-evaluation.md) | ประเมิน POC DB (PostgreSQL = **candidate**) |
 | [`poc-to-oracle-migration-strategy.md`](poc-to-oracle-migration-strategy.md) | กลยุทธ์ POC → Oracle |
-| [`database-portability-design.md`](database-portability-design.md) | ออกแบบ portability (abstraction, dialect) |
-| [`sql-compatibility-matrix.md`](sql-compatibility-matrix.md) | ตารางเทียบ SQL feature PG ↔ Oracle |
-| [`data-type-mapping.md`](data-type-mapping.md) | mapping ชนิดข้อมูล |
-| [`database-migration-strategy.md`](database-migration-strategy.md) | กลยุทธ์ migration (Flyway, profiles, baseline) |
-| [`oracle-object-naming-convention.md`](oracle-object-naming-convention.md) | naming convention สำหรับ object ใหม่ |
-| [`oracle-schema-change-approval-process.md`](oracle-schema-change-approval-process.md) | กระบวนการอนุมัติแก้ schema |
-| [`table-to-module-ownership-matrix.md`](table-to-module-ownership-matrix.md) | **write ownership matrix** (preliminary) |
-| [`connection-and-pooling-strategy.md`](connection-and-pooling-strategy.md) | connection/pooling |
-| [`oracle-performance-and-index-strategy.md`](oracle-performance-and-index-strategy.md) | index/performance |
-| [`oracle-compatibility-test-plan.md`](oracle-compatibility-test-plan.md) | แผนทดสอบ compatibility |
+| [`database-portability-design.md`](database-portability-design.md) | repository/port + dialect |
+| [`sql-compatibility-matrix.md`](sql-compatibility-matrix.md) | **Database & SQL Compatibility Matrix** (engine + syntax) |
+| [`data-type-mapping.md`](data-type-mapping.md) | mapping datatype |
+| [`database-migration-strategy.md`](database-migration-strategy.md) | Flyway profiles, ห้าม auto-DDL |
+| [`oracle-object-naming-convention.md`](oracle-object-naming-convention.md) | naming ของ object ใหม่ |
+| [`oracle-schema-change-approval-process.md`](oracle-schema-change-approval-process.md) | approval workflow (C0–C3) |
+| [`table-to-module-ownership-matrix.md`](table-to-module-ownership-matrix.md) | **ownership 4 มิติ** + column-level analysis |
+| [`connection-and-pooling-strategy.md`](connection-and-pooling-strategy.md) | pool sizing/roles |
+| [`oracle-performance-and-index-strategy.md`](oracle-performance-and-index-strategy.md) | index/plan บน Oracle |
+| [`oracle-compatibility-test-plan.md`](oracle-compatibility-test-plan.md) | compatibility suite |
+| [`oracle-dba-request-package.md`](oracle-dba-request-package.md) | **คำขอ DBA** (env, สิทธิ์, NLS, driver, data) |
 
-## หลักการร่วม
+## หลักการ
 
-1. **POC ไม่แตะ Oracle legacy** (ADR-004)
-2. **Production = Oracle schema เดิม**, object เดิมห้ามแก้โดยไม่อนุมัติ
-3. **ตาราง/index ใหม่ต้องอนุมัติ + naming convention**
-4. **ห้าม auto schema update**
-5. เอกสารทั้งหมดอ้างอิง schema ที่มีหลักฐานจาก `06-database/` (29 ตารางใน dump) — ส่วนที่ไม่มีหลักฐานถูกทำเครื่องหมาย UNKNOWN
+1. **POC ไม่แตะ Oracle legacy** (ADR-004) — บังคับด้วย CI
+2. **Oracle = production target** (schema เดิม)
+3. **New object ต้องอนุมัติ** (C1/C2) ก่อนสร้าง
+4. **Ownership 4 มิติ** — CAP ≠ WO (ADR-009)
+5. **ไม่มีความเข้ากันได้ที่ยังไม่ทดสอบ** (ADR-013)

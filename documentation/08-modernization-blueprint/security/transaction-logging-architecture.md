@@ -2,6 +2,17 @@
 
 > อ้าง ADR-006 · แยก 5 ชั้น (L1–L5) — ห้ามรวมเป็นไฟล์เดียว
 
+## 0. สถานะการอนุมัติ (ADR-006 revised)
+
+| ระดับ | สถานะ |
+|---|---|
+| หลักการแยก 5 ชั้น (L1–L5) | ✅ **APPROVED** |
+| schema/field ของแต่ละชั้น | 🟡 PROPOSED |
+| **storage technology** | 🟡 **NOT COMMITTED** — ต้องเทียบ Oracle / PG / OpenSearch / Loki / object storage ก่อน |
+| retention / masking | ⛔ รอ CLR-019/022 |
+
+> ⚠️ ทุกตารางในเอกสารนี้เป็น **ข้อเสนอ** ไม่ใช่การตัดสินใจ — ห้ามอ้างว่า “อนุมัติให้ใช้ Oracle เป็น audit store”
+
 ## 1. ภาพรวม
 
 ```mermaid

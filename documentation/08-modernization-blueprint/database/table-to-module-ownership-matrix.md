@@ -1,84 +1,99 @@
-# Table-to-Module Ownership Matrix (PRELIMINARY)
+# Table-to-Module Ownership Matrix (4 มิติ)
 
-> ⚠️ **PRELIMINARY** — ต้องยืนยันกับ Business Owner และ DBA (CLR-015)
-> ตารางทั้งหมดมาจาก dump (29 ตาราง) — ตารางที่ไม่มีหลักฐานถูกทำเครื่องหมาย
+> อ้าง ADR-009 · **กติกา: เขียนได้เจ้าของเดียว ณ เวลาใดเวลาหนึ่ง**
+> สถานะ `write_owner` ปัจจุบันของทุกตาราง = **LEGACY** (ระบบใหม่ยังไม่ได้รับสิทธิ์เขียน)
 
-## 1. สถานะ Ownership (ADR-009)
+## 0. นิยาม 4 มิติ
 
-| สถานะ | ความหมาย |
-|---|---|
-| `LEGACY` | legacy เขียนเท่านั้น; ระบบใหม่อ่านได้ (read-only) |
-| `SHARED-READ` | legacy เขียน; ระบบใหม่อ่าน (มี read model) |
-| `TRANSITION` | อยู่ระหว่าง cutover (timebox + mechanism อนุมัติ) |
-| `NEW` | ระบบใหม่เขียน; legacy ห้ามเขียน |
-| `REFERENCE` | ระบบใหม่ดูแลข้อมูลอ้างอิง, legacy อ่าน |
+| มิติ | สัญลักษณ์ | ความหมาย |
+|---|---|---|
+| Capability owner | **CAP** | module ที่รับผิดชอบพฤติกรรมธุรกิจ |
+| Table write owner | **WO** | ผู้มีสิทธิ์ INSERT/UPDATE/DELETE |
+| Read permission | **RD** | module ที่อ่านได้ |
+| Transaction boundary | **TX** | ขอบเขต commit ร่วม |
 
-## 2. Matrix (โดย module เป้าหมาย)
+> ❗ CAP ≠ WO เสมอ — capability อาจอ่านหลายตาราง หรือแชร์ตารางกับ module อื่น
 
-| # | Table | Legacy writer (ปัจจุบัน) | Target owner (module) | สถานะ Phase 2 | หมายเหตุ |
-|---|---|---|---|---|---|
-| 1 | `ATLANTA_OPERATOR` | PHP (`user.php`) | `iam` | `LEGACY` → `TRANSITION` | ต้อง map `sub` → `ATLANTA_OPERATOR_ID` |
-| 2 | `ATLANTA_PROFILE` | PHP | `iam` | `LEGACY` | |
-| 3 | `ATLANTA_GROUP` | **ไม่มีใน dump** | `iam` | `UNKNOWN` | UNK-017 |
-| 4 | `MENU` | PHP (`menu.php`) | `iam` | `LEGACY` → `REFERENCE` | |
-| 5 | `PROFILE_MENU` | PHP | `iam` | `LEGACY` | |
-| 6 | `EMP` | PHP | `customer` | `LEGACY` | |
-| 7 | `CUSTOMER` | PHP (`credit.php` → `execData`) | `credit` + `customer` | **`TRANSITION`** | **ต้องแยกเจ้าของให้ชัด (credit เขียนวงเงิน, customer เขียนข้อมูล) → CLR-032** |
-| 8 | `CUSTOMER_NODE_TYPE` | PHP | `customer` | `REFERENCE` | |
-| 9 | `CREDIT_SEARCH` | PHP | `credit` | `LEGACY` → `TRANSITION` | |
-| 10 | `CREDIT_HISTORY` | PHP (ไม่ยืนยัน writer) | `credit` | `LEGACY` → `TRANSITION` | REQ-CR-004 NC |
-| 11 | `SUB_CREDIT_LIMIT` | PHP/Java (?) | `credit` | `LEGACY` | CLR-005 |
-| 12 | `SERVICE_TYPE` | PHP | `customer` | `REFERENCE` | |
-| 13 | `PRODUCT_HISTORY` | Java (`WoUtil`?) | `customer` | `LEGACY` | writer ไม่ยืนยัน |
-| 14 | `PAYMENT` | PHP | `payment` | `LEGACY` | CLR-009 |
-| 15 | `PAYMENT_BATCH` | PHP | `payment` | `LEGACY` | |
-| 16 | `PAYMENT_TYPE` | PHP | `payment` | `REFERENCE` | |
-| 17 | `REFERENCE_CODE` | PHP | `customer` | `REFERENCE` | |
-| 18 | `REFERENCE_TYPE` | PHP | `customer` | `REFERENCE` | |
-| 19 | `SEQ` | PHP (`getsequence.php`) | `LEGACY` (infra) | `LEGACY` (freeze) | ระบบใหม่ใช้ Oracle SEQUENCE ของตัวเอง |
-| 20 | `NORMALISED_EVENT` | **Java** (`InsertEvent`) + PHP (?) | `order`/`event` | **`LEGACY`** | **ห้ามระบบใหม่เขียนจนกว่าจะ cutover worker** |
-| 21 | `NORMALISED_EVENT_TEMP` | Java | `order` | `LEGACY` | |
-| 22 | `NORMALISED_EVENT_1479` | Java (?) | `order` | `LEGACY` | partition-by-copy |
-| 23 | `NORMALISED_EVENT_1481` | Java (?) | `order` | `LEGACY` | |
-| 24 | `NORMALISED_EVENT_1481_2` | Java (?) | `order` | `LEGACY` | |
-| 25 | `BULK_LOAD` | PHP | `customer` | `LEGACY` | CLR-011 |
-| 26 | `BULK_LOAD_COLUMN` | PHP | `customer` | `LEGACY` | |
-| 27 | `BULK_LOAD_FILE` | PHP | `customer` | `LEGACY` | |
-| 28 | `ATTACH_HISTORY` | PHP | `attachment` | `LEGACY` → `TRANSITION` | polymorphic (ไม่มี FK) |
-| 29 | `HLR_VALIDITY` | Java (?) | `integration` | `LEGACY` | |
-| — | `TOAD_PLAN_TABLE` | (tool) | — | **ไม่ใช่ของแอป** | ควรแยกออกจาก scope |
+## 1. Matrix
 
-## 3. ตารางใหม่ที่เสนอ (NEW — ต้องอนุมัติ C1)
+| Table | CAP | WO (วันนี้) | WO (เป้าหมาย) | RD | TX | หมายเหตุ / ความเสี่ยง | สถานะ |
+|---|---|---|---|---|---|---|---|
+| `CUSTOMER` | `customer` + `credit` (**ทับซ้อน**) | LEGACY | **OPEN (CLR-032)** | customer, credit, event, payment | ต่อ use case | มีทั้ง identity และ credit columns — ดู §2 | ⛔ **OPEN** |
+| `SUB_CREDIT_LIMIT` | `credit` | LEGACY | `credit` (เสนอ) | credit, event | ต่อ use case | ไม่มี PK; type เป็น VARCHAR2 | 🟡 เสนอ |
+| `CREDIT_HISTORY` | `credit` | LEGACY | `credit` | credit, event | ต่อ use case | PK `CREDIT_ID` | 🟡 เสนอ |
+| `CREDIT_SEARCH` | `credit` | LEGACY | `credit` | credit | ต่อ use case | ไม่มี PK — เป็น preference ของผู้ใช้ | 🟡 เสนอ |
+| `PAYMENT` | `payment` | LEGACY | `payment` | payment, event, credit | ต่อ use case | | 🟡 เสนอ |
+| `PAYMENT_BATCH` | `payment` | LEGACY | `payment` | payment | ต่อ use case | | 🟡 เสนอ |
+| `PAYMENT_TYPE` | `payment` | LEGACY | **LEGACY** (reference) | ทุก module | — | master data | 🔒 คงเดิม |
+| `REFERENCE_CODE` | `customer` | LEGACY | **LEGACY** (reference) | ทุก module | — | master data | 🔒 คงเดิม |
+| `REFERENCE_TYPE` | `customer` | LEGACY | **LEGACY** (reference) | ทุก module | — | PK `P_REFERENCE_TYPE` | 🔒 คงเดิม |
+| `SERVICE_TYPE` | `customer` | LEGACY | **LEGACY** (reference) | ทุก module | — | PK `P_SERVICE_TYPE` | 🔒 คงเดิม |
+| `CUSTOMER_NODE_TYPE` | `customer` | LEGACY | **LEGACY** (reference) | customer | — | | 🔒 คงเดิม |
+| `PRODUCT_HISTORY` | `customer` | LEGACY | LEGACY (รอยืนยัน) | customer, event | — | ยังไม่วิเคราะห์ | ⚠️ NOT_ANALYSED |
+| `NORMALISED_EVENT` | `event` | LEGACY | `event` (read model) | event, credit, payment | ต่อ event | 76 คอลัมน์, ปริมาณสูง | 🟡 เสนอ |
+| `NORMALISED_EVENT_1479` | `event` | LEGACY | LEGACY (archive?) | event | — | ชื่อมีเลข — อาจเป็น partition/backup | ⚠️ CLR-039 |
+| `NORMALISED_EVENT_1481` | `event` | LEGACY | LEGACY (archive?) | event | — | | ⚠️ CLR-039 |
+| `NORMALISED_EVENT_1481_2` | `event` | LEGACY | LEGACY (archive?) | event | — | | ⚠️ CLR-039 |
+| `NORMALISED_EVENT_TEMP` | `event` | LEGACY | LEGACY | event | — | staging | 🔒 |
+| `ATTACH_HISTORY` | `attachment` | LEGACY | `attachment` | attachment, payment | ต่อ use case | ไม่มี FK; orphan ได้ | 🟡 เสนอ |
+| `BULK_LOAD` | `event`/`attachment` | LEGACY | LEGACY | — | — | ยังไม่วิเคราะห์ | ⚠️ NOT_ANALYSED |
+| `BULK_LOAD_COLUMN` | `event`/`attachment` | LEGACY | LEGACY | — | — | | ⚠️ |
+| `BULK_LOAD_FILE` | `event`/`attachment` | LEGACY | LEGACY | — | — | | ⚠️ |
+| `HLR_VALIDITY` | `provisioning` | LEGACY | `provisioning` | credit, provisioning | ต่อ use case | ผูกกับ HLR Telnet | 🟡 เสนอ |
+| `ATLANTA_OPERATOR` | `iam` | LEGACY | **LEGACY** (อ่าน) | iam | — | password MD5 — ห้าม migrate | 🔒 คงเดิม |
+| `ATLANTA_PROFILE` | `iam` | LEGACY | **LEGACY** (อ่าน) | iam | — | | 🔒 คงเดิม |
+| `MENU` | `iam` | LEGACY | **LEGACY** (อ่าน) | iam | — | | 🔒 คงเดิม |
+| `PROFILE_MENU` | `iam` | LEGACY | **LEGACY** (อ่าน) | iam | — | | 🔒 คงเดิม |
+| `EMP` | `iam`/`customer` | LEGACY | LEGACY | — | — | ยังไม่วิเคราะห์ | ⚠️ |
+| `SEQ` | platform | LEGACY | **LEGACY** | — | — | ใช้โดย `getsequence.php` — ห้ามแตะ | 🔒 คงเดิม |
+| `TOAD_PLAN_TABLE` | (tooling) | LEGACY | **ไม่แตะ** | DBA | — | เป็นของ TOAD ไม่ใช่ของแอป | 🚫 |
 
-| Table | Module | วัตถุประสงค์ | อ้างอิง |
+**คำอธิบายสถานะ:** 🔒 คงเดิม (legacy เท่านั้น) · 🟡 เสนอ (รออนุมัติ) · ⛔ OPEN (ห้ามเขียน) · ⚠️ ยังไม่วิเคราะห์ · 🚫 ไม่แตะ
+
+---
+
+## 2. Column-level analysis — `CUSTOMER` (หัวใจของความกำกวม)
+
+| กลุ่มคอลัมน์ | ใช้งานโดย | ธรรมชาติ |
+|---|---|---|
+| `ID`, `ACCOUNT_NAME`, `CUSTOMER_NAME` | customer | identity |
+| `CUSTOMER_NODE_TYPE_ID`, `SERVICE_NAME`, `PRODUCT_ID`, `SERVICE_TYPE_ID` | customer | service/package |
+| `CURENT_BILL_AMOUNT`, `BILLED_DATE` | payment/billing | ยอดค้างชำระ |
+| **`AUTO_CREDIT_LIMIT`, `FIX_CREDIT_LIMIT`, `TEMP_CREDIT_LIMIT`, `CREDIT_LIMIT_TYPE`, `CREDIT_START_DATE`, `CREDIT_END_DATE`** | **credit** | **credit state** |
+| `LAST_MODIFIED` | ทุกฝ่าย | audit (ไม่มี actor) |
+
+**สรุป:** ตารางเดียวมี 3 โดเมนรวมกัน (identity / billing / credit) → **การให้ owner เดียวทั้งตารางจะทำให้ module หนึ่งต้องรับผิดชอบข้อมูลที่ไม่ใช่ของตน**
+
+### ทางเลือก (ต้องให้ธุรกิจตัดสิน — CLR-032)
+
+| Option | WO ของ `CUSTOMER` | ข้อดี | ข้อเสีย |
 |---|---|---|---|
-| `INT_CONFIG`, `INT_CONFIG_VERSION`, `INT_CONFIG_APPROVAL`, `INT_CONFIG_ACTIVATION` | `integration` | integration config + version/approval | ADR-008 |
-| `ORD_OUTBOX` | `order` | transactional outbox (interim ของ ADR-005) | ADR-005/009 |
-| `AUD_BUSINESS_CHANGE` | cross-cutting | business audit L1 | ADR-006 |
-| `SEC_EVENT` | `iam` | security events L4 | ADR-006 |
-| `IAM_OPERATOR_MAP` | `iam` | OIDC `sub` ↔ operator | ADR-007 |
-| `CRD_IDEMPOTENCY` | `credit` | idempotency keys | ADR-009 §5 |
+| **A** | LEGACY + `credit` ใช้ตารางใหม่ `CREDIT_LIMIT_STATE` (approved) | ไม่แตะ legacy, แยกชัด | ต้อง sync/อ่านจาก 2 ที่, เพิ่มความซับซ้อน |
+| **B** | `credit` | ง่ายต่อ credit slice | customer module เขียนไม่ได้ → ขัดกับ CRUD ลูกค้า |
+| **C** | `customer` (credit เรียกผ่าน service) | boundary สะอาด | ต้องทำ service ใน customer ก่อน credit |
+| **D** | column-level grant | ไม่ต้องย้ายข้อมูล | ซับซ้อน, เสี่ยง, DBA ต้องอนุมัติเป็นพิเศษ |
 
-> ทุกตารางใหม่ = **Class C1** → ต้องผ่าน `oracle-schema-change-approval-process.md`
+> **ห้ามเริ่มต้นด้วย B โดยไม่มีการอนุมัติ** — แม้จะดูง่ายที่สุด
 
-## 4. Business-operation ownership
+## 3. Legacy/New Write Ownership (ช่วง coexistence)
 
-| Operation | Legacy owner | New owner (target) | Cutover strategy |
-|---|---|---|---|
-| Login / session | PHP | `iam` (IdP) | parallel identity, flag switch |
-| Credit search | PHP | `credit` | shadow read → switch |
-| Credit update | PHP (`execData`) | `credit` | **ห้าม dual write** — switch + lock legacy |
-| Payment record | PHP | `payment` | switch ทีละ batch type |
-| Event ingestion | Java (`Bpm`… ไม่ใช่) | `order` | new endpoint + legacy poller off |
-| Event processing | Java (workers) | `order` worker | **owner เดียวต่อ type** (CLR-006) |
-| Attachment | PHP | `attachment` | dual-read (ไฟล์เก่า+ใหม่) |
-| Menu/permission | PHP | `iam` | switch |
+| ช่วง | ตาราง | เขียนโดย | อ่านโดย | หมายเหตุ |
+|---|---|---|---|---|
+| ก่อน cutover | ทุกตาราง | LEGACY | LEGACY + NEW (read-only) | shadow read |
+| ระหว่าง canary | ตารางของ module ที่ cutover | NEW (เฉพาะ test accounts) | ทั้งคู่ | flag |
+| หลัง cutover | ตารางของ module | **NEW เท่านั้น** | LEGACY (read-only, ถ้าจำเป็น) | ต้องถอด write path ของ legacy |
+| Rollback | กลับเป็น LEGACY | — | ทั้งคู่ | ต้อง reconcile ก่อน/หลัง |
 
-## 5. กฎการอ่าน/เขียน (บังคับ)
+**ห้าม:** เขียนทั้งสองระบบพร้อมกันโดยไม่มี owner เดียว + compensating job + audit
 
-| Rule | รายละเอียด |
-|---|---|
-| W-1 | ระบบใหม่ใช้ DB user แยก (`APP_WOM_NEW`) ที่มีสิทธิ์เฉพาะตาราง `NEW`/`REFERENCE` + SELECT บน `LEGACY` |
-| W-2 | ห้ามเขียน `LEGACY` โดยตรง — ถ้าจำเป็นต้องเปลี่ยน legacy → ผ่าน API ของ legacy |
-| W-3 | `TRANSITION` ต้องมี timebox + reconciliation รายวัน |
-| W-4 | ทุกการเปลี่ยนสถานะใน matrix ต้องมี approval + อัปเดตเอกสาร |
+## 4. กติกาการเปลี่ยน ownership
+
+1. ต้องมี cutover checklist ครบ (`migration/cutover-and-reconciliation.md`)
+2. ต้องมี DB privilege เปลี่ยนจริง (ไม่ใช่แค่ตกลงด้วยวาจา)
+3. ต้องมี reconciliation baseline = 0 diff
+4. ต้องมี rollback ที่ทดสอบแล้ว
+5. ต้องอัปเดต matrix นี้ + approval record
+
+## 5. ตารางที่ยังต้องวิเคราะห์เพิ่ม
+
+`PRODUCT_HISTORY`, `EMP`, `BULK_LOAD*`, `NORMALISED_EVENT_1479/1481/1481_2` — ยังไม่มีข้อมูลการใช้งาน → **ห้ามสรุป ownership**

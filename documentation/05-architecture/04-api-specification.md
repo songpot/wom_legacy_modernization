@@ -1,5 +1,9 @@
 # 05.4 — API Specification
 
+> 🔴 **อัปเดต Phase 2 review:** legacy API contract ถูก **FREEZE** (ADR-015) — path/method/param/payload/status/error/auth ห้ามเปลี่ยน
+> **Inventory เต็ม (มีหลักฐานระดับ endpoint):** [`../08-modernization-blueprint/api/01-legacy-api-contract-inventory.md`](../08-modernization-blueprint/api/01-legacy-api-contract-inventory.md)
+> **REST API ใหม่ (`/api/v1`) ใช้กับ Web UI เท่านั้น** — ห้ามใช้ path เดิม
+
 ## 1. Legacy API surface (as-is, CONFIRMED)
 
 | ประเภท | Endpoint | Contract | หมายเหตุ |

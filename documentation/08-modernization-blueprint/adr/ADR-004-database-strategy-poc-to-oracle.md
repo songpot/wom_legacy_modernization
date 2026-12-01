@@ -1,95 +1,90 @@
-# ADR-004 (REVISED) — Database Strategy: POC ≠ Oracle, Production = Oracle
+# ADR-004 (REVISED 2) — Database Strategy: POC ≠ Oracle / Production = Oracle (existing schema)
 
 | | |
 |---|---|
-| **Status** | **APPROVED (revised)** — แทน ADR-004 ฉบับก่อน |
-| **Date** | 2026-12-01 |
-| **Supersedes** | ADR-004 ฉบับเดิม (ที่สรุปว่า "database เป้าหมายคือ Oracle เดิม เพียงอย่างเดียว") |
-| **Related** | ADR-001, ADR-011, ADR-005 · `database/` ทุกไฟล์ |
+| **Status** | APPROVED (หลักการ) — **POC engine = CANDIDATE, ยังไม่ finalize** |
+| **Date** | 2026-12-01 (revised 2) |
+| **Supersedes** | ADR-004 ฉบับ revise 1 (ซึ่งระบุ PostgreSQL เป็นข้อสรุป) |
+| **Related** | ADR-011, ADR-013, ADR-015 · `database/*`, `credit-poc-specification.md`, `database/oracle-dba-request-package.md` |
 
 ---
 
-## 1. Context
+## 1. หลักการที่อนุมัติแล้ว (ไม่เปลี่ยน)
 
-เอกสารเดิม (`05-architecture/03-target-architecture.md` ฉบับก่อน revise) ระบุว่า database เป้าหมายคือ **Oracle เดิม** เพียงอย่างเดียว ซึ่งทำให้:
-- การพัฒนา/POC ต้องพึ่ง Production Oracle (ขัดกับข้อห้ามแตะ production)
-- ไม่มีแรงกดดันให้เกิด portability layer → ผูกกับ Oracle syntax โดยไม่รู้ตัว
-- ไม่มีสภาพแวดล้อมทดลองที่ปลอดภัยและ reproducible
-
-การตัดสินใจล่าสุดกำหนดให้ **แยกสองช่วงชัดเจน**: POC ใช้ DB อื่น, Production ใช้ Oracle schema เดิม
-
-## 2. Decision
-
-### 2.1 POC Phase
-| ประเด็น | ข้อกำหนด |
+| # | หลักการ |
 |---|---|
-| Database | **ต้องไม่ใช่ Legacy Oracle** — ใช้ PostgreSQL (ข้อเสนอ; ดู `database/poc-database-evaluation.md`) |
-| การเชื่อมต่อ | ❌ **ห้ามเชื่อมต่อ/แก้ไข Legacy Oracle ในทุกกรณีระหว่าง POC** |
-| Schema | สร้างใหม่ clean-room ด้วย Flyway (`db/migration/poc`) — **ไม่ copy DDL จาก dump แบบ 1:1** |
-| ข้อมูล | synthetic/seed data เท่านั้น — **ห้ามใช้ข้อมูล production/PII จริง** |
-| ทางเลือกอื่น | ประเมิน MySQL/MariaDB, SQL Server, H2 (dev-only) ตามเกณฑ์ใน evaluation |
-| เกณฑ์เลือก | development simplicity + migration feasibility ไป Oracle (รายละเอียดใน evaluation) |
+| P-1 | **POC ใช้ database technology อื่นที่ไม่ใช่ Legacy Oracle** |
+| P-2 | **POC ห้ามเชื่อมต่อ/แก้ไข Legacy Oracle** — ไม่มี network path, ไม่มี credential, ไม่มี driver dependency ใน POC profile |
+| P-3 | POC ใช้ **synthetic / generated data เท่านั้น** (ไม่มีข้อมูล production แม้แต่ masked) |
+| P-4 | **Production = Oracle** และ **ใช้ schema เดิม** — ตาราง legacy ต้องคงอยู่ |
+| P-5 | ตาราง/index ใหม่ทำได้ **เมื่อจำเป็น + ผ่าน design review & approval** (`database/oracle-schema-change-approval-process.md`) |
+| P-6 | ห้ามแก้ table/column/constraint/trigger/sequence/stored procedure ของ legacy **โดยไม่มีการอนุมัติชัดเจนเป็นราย ๆ** |
+| P-7 | **ห้าม assume ว่า Oracle test environment พร้อมใช้** — ต้องยื่น `oracle-dba-request-package.md` ก่อน |
+| P-8 | **ห้ามสรุปว่า POC ผ่าน = Oracle compatible** — ต้องมีหลักฐานจาก compatibility suite บน Oracle จริง |
 
-### 2.2 Production Phase
-| ประเด็น | ข้อกำหนด |
+## 2. POC Database — Candidate ไม่ใช่ Final
+
+| Candidate | คะแนนถ่วงน้ำหนัก (จาก `poc-database-evaluation.md`) | สถานะ |
+|---|---|---|
+| **PostgreSQL 16/17** | 4.65 | **CANDIDATE อันดับ 1** — ยังไม่ finalize |
+| MySQL 8.x | 4.15 | ทางเลือก |
+| SQL Server | 3.15 | ไม่แนะนำ |
+| Oracle XE/Free (container) | — | **ไม่อยู่ใน POC** เพราะเสี่ยงตีความผิดว่า "ไม่แตะ Oracle" (ดู CLR-031) |
+
+**เกณฑ์ finalize (ต้องครบก่อนประกาศ):**
+1. Credit full CRUD POC ทำงานครบ (search/view/create/update/deactivate) บน engine นั้นจริง
+2. Migration path ไป Oracle มีคู่มือ + ดาต้าไทป์ mapping ที่ทดสอบแล้วบางส่วน
+3. Testcontainers/CI ทำงานเสถียร
+4. ทีมมีทักษะ/ประสบการณ์ ops
+5. ไม่มี blocking limitation ของ SQL ที่ Credit ต้องใช้
+
+> จนกว่าจะครบ ⇒ เอกสารทุกฉบับต้องเขียนว่า "PostgreSQL (candidate)"
+
+## 3. POC Scope — Credit Full CRUD (ไม่ใช่ read-only)
+
+| ฟังก์ชัน | POC | Production |
+|---|---|---|
+| Search credit records | ✅ (synthetic) | หลัง cutover |
+| View detail | ✅ | หลัง cutover |
+| Create record | ✅ (synthetic) | **ต้องมี ownership + business rule approval** |
+| Update record | ✅ | เช่นเดียวกัน |
+| Delete / deactivate | ✅ **เฉพาะตาม business rule ที่ยืนยันได้** (ถ้ายังไม่ยืนยัน → ทำได้แค่ `deactivate` แบบ soft + ระบุ NEED_CLARIFICATION) | ตาม rule |
+| Audit | ✅ (L1) | ตาม ADR-006 |
+
+**ข้อห้ามใน POC:** ห้ามอนุมาน business rule เอง, ห้ามถือว่า `CUSTOMER` เป็นของ module ใด, ห้ามสร้าง production migration
+
+## 4. Oracle = Final Target
+
+| ด้าน | ข้อกำหนด |
 |---|---|
-| Database | **Oracle** (schema เดิม `CAT_RTC_OM`) |
-| ตารางเดิม | **ต้องคงอยู่** — ห้าม drop/rename |
-| คอลัมน์/constraint/trigger/sequence/procedure เดิม | **ห้ามแก้ไข** เว้นแต่ได้รับอนุมัติชัดเจนเป็นรายกรณี |
-| ตาราง/index ใหม่ | สร้างได้ **เมื่อผ่าน design review + approval** (`database/oracle-schema-change-approval-process.md`) |
-| Naming | ตาม `database/oracle-object-naming-convention.md` |
-| Migration | Flyway profile `oracle` + baseline; **ห้าม auto-DDL** |
+| Schema | เดิม (`CAT_RTC_OM`) — 29 ตารางใน dump (ยังไม่ยืนยันว่าเป็นทั้งหมด — UNK-016) |
+| Legacy objects | คงอยู่ทั้งหมด; การแก้ไข = approval ราย object |
+| New objects | naming convention + approval + migration procedure |
+| Migration tool | Flyway (หรือ Liquibase) **แยก profile `poc` / `oracle`** — ห้าม auto-DDL |
+| Production DDL | **ห้าม**ในงานนี้; ห้ามไม่มี migration script สำหรับ production |
 
-### 2.3 หลักการที่ผูกทั้งสองช่วง
-1. **Portability first** — business logic ไม่รู้จัก DB (ADR-011)
-2. **POC passing ≠ Oracle compatible** — ต้องมี Oracle compatibility test เป็น gate แยก
-3. **Database-specific adapter** อนุญาตเมื่อจำเป็น แต่ต้องมี test คู่กันทั้งสอง profile
-4. **ห้าม uncontrolled native SQL** ใน business logic
+## 5. Oracle Test Environment — ยังไม่มี (ยืนยันสถานะ)
 
-## 3. Consequences
-
-**Positive**
-- ลดความเสี่ยงต่อ production ระหว่างพัฒนา
-- บังคับให้เกิด abstraction ที่ทำให้ Oracle migration ตรวจสอบได้
-- POC ทำได้เร็ว (container, ไม่ต้องรอ DBA/provisioning)
-
-**Negative / Risks**
-- **R-DB-01 (score 20):** ความต่าง SQL/datatype/locking/pagination อาจทำให้ POC ผ่านแต่ Oracle ไม่ผ่าน
-- ต้องลงทุนใน compatibility test suite + dual-profile CI ตั้งแต่ต้น
-- PostgreSQL-only features (JSONB, `ON CONFLICT`, `RETURNING`, `SERIAL`) **ห้ามใช้** ใน shared code
-
-## 4. Non-negotiable rules (บังคับด้วย CI)
-
-| Rule | การบังคับ |
+| รายการ | สถานะ |
 |---|---|
-| POC ไม่มี Oracle dependency | `poc-isolation-check`: fail ถ้าพบ `ojdbc`/`oracle.jdbc`/Oracle URL ใน POC profile |
-| POC ไม่มี network path ไป Oracle | config validation + egress policy |
-| ไม่มี auto DDL | `ddl-auto=validate` + Flyway only |
-| ไม่มี PostgreSQL-only syntax ใน shared code | SQL lint + code review checklist |
-| ทุก DDL ใหม่ต้องมี approval record | PR template + gate |
+| Oracle version/edition | **UNKNOWN** (CLR-014) |
+| Sandbox พร้อมใช้หรือไม่ | **NOT ASSUMED** — ต้องยื่นคำขอ (DBA package) |
+| JDBC driver ที่ใช้ได้ | ขึ้นกับ server version (ojdbc17/ojdbc11) — U-3 |
+| สิทธิ์ (privilege) ที่ต้องขอ | ระบุใน DBA package |
+| ข้อมูลตัวอย่าง | synthetic เท่านั้น (ห้าม production data) |
 
-## 5. Alternatives considered
+## 6. Consequences
 
-| ทางเลือก | เหตุผลที่ไม่เลือก |
+- POC ต้องมี **portability test** ตั้งแต่ Sprint แรก ไม่ใช่ phase ท้าย
+- ทุก query ต้องผ่าน repository adapter + SQL lint (`SQL-001…010`)
+- การเปลี่ยน POC engine ภายหลังต้องมี ADR ใหม่ (ไม่ใช่แค่แก้เอกสาร)
+
+## 7. สถานะการอนุมัติ
+
+| รายการ | สถานะ |
 |---|---|
-| POC บน Oracle โดยตรง (schema แยก) | ต้อง provision/credential/network แตะ production infra; ขัดข้อห้าม; ช้า |
-| POC บน H2 in-memory | ต่างจาก production เกินไป (แม้จะเร็ว) — ใช้ได้เฉพาะ unit test |
-| เปลี่ยน production เป็น PostgreSQL | **ไม่อยู่ในอำนาจการตัดสินใจนี้** — schema/ระบบเดิมและข้อกำหนดองค์กรกำหนด Oracle |
-| ใช้ Oracle XE ใน Docker | ยังถือเป็น Oracle; licensing/ขนาดจำกัด; ไม่ตอบเป้าหมาย "ไม่ผูกกับ Oracle ระหว่าง POC" (แต่ใช้เป็น **compatibility sandbox** ได้ — ดู test plan) |
-
-## 6. Verification & gates
-
-| Gate | เกณฑ์ |
-|---|---|
-| G1 (ทุก PR) | `poc-isolation-check` + ArchUnit + unit/integration บน POC DB |
-| G2 (ก่อน merge feature) | SQL compatibility lint ผ่าน (ไม่มี vendor-specific syntax) |
-| G3 (ก่อน cutover module) | Oracle compatibility suite ผ่านบน **Oracle sandbox** (ไม่ใช่ production) |
-| G4 (ก่อน production) | DBA review + approval record + rollback plan |
-
-## 7. References
-
-- `database/poc-database-evaluation.md`
-- `database/poc-to-oracle-migration-strategy.md`
-- `database/database-portability-design.md`
-- `database/oracle-compatibility-test-plan.md`
-- `migration/migration-risks.md`
+| POC ≠ Oracle / Production = Oracle | ✅ APPROVED |
+| POC ใช้ synthetic data + isolated | ✅ APPROVED |
+| Credit full CRUD ใน POC | ✅ APPROVED (เป็น scope ของ POC) |
+| PostgreSQL เป็น POC engine สุดท้าย | 🟡 **CANDIDATE** |
+| Oracle sandbox / version | ⛔ **BLOCKED — รอ DBA + CLR-014** |

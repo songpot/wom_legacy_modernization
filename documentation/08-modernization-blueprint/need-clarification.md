@@ -1,10 +1,10 @@
 # NEED_CLARIFICATION Register (Phase 2)
 
 > Superset ของ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md)
-> เพิ่ม CLR-013…CLR-030 (Phase 2 decisions) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
+> เพิ่ม CLR-013…CLR-040 (Phase 2 decisions + Phase 2 review) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
 
-## 1. CLR-013…CLR-030
+## 1. CLR-013…CLR-040
 
 | ID | คำถาม | เหตุผลที่ต้องถาม | ผู้ตอบ | สถานะ | บล็อกอะไร |
 |---|---|---|---|---|---|
@@ -29,6 +29,13 @@
 | CLR-031 | อนุญาตให้ใช้ Oracle XE/Free container เป็น **compatibility sandbox** (ไม่ใช่ POC DB หลัก) หรือไม่ | ADR-004 ห้ามแตะ Legacy Oracle แต่ต้องยืนยันขอบเขต | Architect + DBA | OPEN | Phase 1 spike, Phase 4 |
 | CLR-032 | ใครเป็นเจ้าของการเขียน `CUSTOMER` ระหว่าง `credit` และ `customer` module | ตารางเดียวมี 2 concerns | Business Owner + Architect | OPEN (BLOCKING) | Credit slice write |
 | CLR-033 | ข้อมูลเงินมีสกุลเดียว (THB) หรือหลายสกุล | legacy `NUMBER(17,2)` ไม่มี currency column | Business Owner | OPEN | API schema (money), data model |
+| CLR-034 | ใคร/อะไรป้องกัน external API ที่ไม่มี auth (firewall/WAF/IP allowlist/API gateway) | source ไม่พบ auth ใด ๆ (ADR-007 §3) | Network + Security | OPEN (BLOCKING) | Security design, exposure |
+| CLR-035 | dedup key ของ inbound SOAP (CBS) คือ field ใด | ต้องกัน duplicate โดยไม่เปลี่ยน contract | CBS integration owner | OPEN | Idempotency |
+| CLR-036 | รายชื่อ consumer จริงของแต่ละ endpoint + traffic profile | inventory ระบุ consumer ไม่ได้ | API owners | OPEN (BLOCKING) | Compat layer placement, tests |
+| CLR-037 | `simota_ws.php` เป็น stub/mock ที่ใช้งานจริงหรือไม่ | response เป็น hardcoded literal | API owner | OPEN | Scope การ port |
+| CLR-038 | กฎการลบ/ปิดใช้งาน credit record (hard delete ได้หรือไม่, ใครอนุมัติ) | source ไม่ชัด | Business Owner | OPEN | Credit POC delete |
+| CLR-039 | `NORMALISED_EVENT_1479/1481/1481_2` คือ archive/partition หรือตารางที่ใช้จริง | ชื่อมีเลข, ไม่มีข้อมูลการใช้งาน | DBA + Ops | OPEN | Ownership, migration |
+| CLR-040 | `SUB_CREDIT_LIMIT` กับ credit columns ใน `CUSTOMER` — อันไหนคือแหล่งความจริง | มีข้อมูลซ้ำ 2 ที่ (ADR-009 §3, CLR-032) | Business + DBA | OPEN (BLOCKING) | Production data model |
 
 ## 2. ISM — Infrastructure Assumptions (สมมติฐานที่ **ยังไม่ยืนยัน**)
 

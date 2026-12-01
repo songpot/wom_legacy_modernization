@@ -57,6 +57,29 @@
 | R-GV-02 | SME ไม่ว่าง → CLR ค้าง → บล็อก sprint | 5 | 4 | **20** | workshop ล่วงหน้า 2 ครั้ง + decision log รายสัปดาห์ |
 | R-GV-03 | AI-generated code ไม่ผ่าน human review | 3 | 4 | 12 | mandatory review gate + definition of done |
 
+## F. API Contract & Compatibility Risks (ADR-015)
+
+| ID | Risk | L | I | Score | Mitigation | Owner |
+|---|---|---|---|---|---|---|
+| R-API-01 | เปลี่ยน behavior ของ legacy API โดยไม่ตั้งใจ (เช่น คืน 4xx แทน 200) → consumer ภายนอกพัง | 4 | 5 | **20** | contract freeze + golden master test + comparison gate ต่อ endpoint | Architect + QA |
+| R-API-02 | ไม่รู้ว่าใครเรียก endpoint ใด → ตัดสินใจผิด (ลบ/แก้/ปิด) | 5 | 4 | **20** | access log + CLR-036 + ห้าม decommission โดยไม่มีหลักฐาน | Ops + API owner |
+| R-API-03 | ตีความ “API เหมือนกัน” จากชื่อ field → ผ่านการตรวจแต่พังจริง | 4 | 5 | **20** | ห้าม declare COMPATIBLE โดยไม่มี test evidence (ADR-015 A-5) | QA |
+| R-API-04 | เพิ่ม OIDC/session ให้ external API → breaking change ครั้งใหญ่ | 3 | 5 | 15 | ADR-007 boundary + change request process | Security |
+| R-API-05 | SOAP (Axis/NuSOAP) หายไปเพราะ Jakarta migration (ADR-003 U-1) | 4 | 5 | **20** | spike S-2/S-3 + SOAP compatibility suite + แผน sidecar | Backend |
+| R-API-06 | output ที่ไม่ใช่ JSON (`getdata.php` JS source) ถูก “ปรับ” เป็น JSON | 3 | 4 | 12 | `LegacyJsArrayWriter` + fixture bytes ดิบ | Backend |
+| R-API-07 | endpoint ที่ไม่มี auth ถูก expose สู่ internet โดยไม่ตั้งใจ | 3 | 5 | 15 | CLR-034 + network review + security event logging | Security |
+| R-API-08 | dead code ถูก port ไปทั้งที่ไม่ได้ใช้ (หรือกลับกัน — ลบของที่ใช้อยู่) | 4 | 3 | 12 | traffic evidence ก่อนตัดสิน + approval | Architect |
+
+## G. Technology Decision Risks (ADR-003/004/006)
+
+| ID | Risk | L | I | Score | Mitigation |
+|---|---|---|---|---|---|
+| R-TD-01 | เลือก Boot/Java ก่อนมีหลักฐาน → เจอ Jakarta/SOAP blocker กลาง Sprint | 4 | 5 | **20** | compatibility spike ก่อน finalize (S-1…S-8) |
+| R-TD-02 | PostgreSQL เป็น candidate แต่ทีมเริ่มเขียน SQL ที่ผูกกับ PG | 4 | 4 | 16 | SQL lint + dialect test ตั้งแต่ Sprint 1 |
+| R-TD-03 | เลือก logging storage ก่อนรู้ปริมาณ → ต้องรื้อ | 3 | 4 | 12 | รอ CLR-018/019 + benchmark |
+| R-TD-04 | Oracle sandbox ไม่มา → Phase 1/4 ทั้งหมดเลื่อน | 4 | 5 | **20** | DBA package ส่งทันที + escalate + ระบุเป็น gate |
+| R-TD-05 | เลือก JDBC driver ที่ไม่รองรับ server 12.2 | 3 | 4 | 12 | ยืนยัน JDBC-1/JDBC-2 กับ DBA ก่อน |
+
 ## Top 5 (ต้องจัดการก่อน Sprint 1)
 
 1. **R-AR-01** (25) — FlowUtil decomposition

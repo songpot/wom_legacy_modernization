@@ -1,0 +1,14 @@
+# API Compatibility Deliverables
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`01-legacy-api-contract-inventory.md`](01-legacy-api-contract-inventory.md) | inventory ของ endpoint ที่ตรวจพบจาก source (พร้อมหลักฐาน) |
+| [`02-api-compatibility-strategy.md`](02-api-compatibility-strategy.md) | สถาปัตยกรรม compatibility layer + namespace + auth |
+| [`03-api-contract-test-strategy.md`](03-api-contract-test-strategy.md) | golden master / contract / negative tests + เกณฑ์ผ่าน |
+
+## กฎหลัก
+
+1. **Contract freeze** (ADR-015) — path/method/param/payload/status/error ห้ามเปลี่ยน
+2. **Auth เดิมต้องคงเดิม** — OIDC+BFF ใช้กับ Web UI เท่านั้น (ADR-007)
+3. **ไม่มี `COMPATIBLE` โดยไม่มีหลักฐานการทดสอบ** — ค่าเริ่มต้น `NOT_TESTED`
+4. **ไม่ประดิษฐ์ behavior** — ที่ไม่รู้ → `NEED_CLARIFICATION`

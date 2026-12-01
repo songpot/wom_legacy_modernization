@@ -10,13 +10,15 @@
 |---|---|---|---|
 | Architecture style | Modular Monolith | — | การแยกเป็น microservice ในอนาคต |
 | Deployment topology | API + Worker แยก deployment, shared Domain/Application | — | Autoscaling policy ปลีกย่อย |
-| Backend | Spring Boot (4.2.x เสนอ) | — | เวอร์ชัน Java เป๊ะ (25 LTS เสนอ) |
+| Backend | Spring Boot + Java LTS | — | **เวอร์ชันยังไม่ finalize** (4.2.x + Java 25 = CANDIDATE รอ spike, ADR-003) |
 | Frontend | Next.js + TypeScript + Ant Design | — | State/data layer (TanStack Query?) |
-| POC database | **ต้องไม่ใช่ Oracle legacy** (ประเมิน PostgreSQL ฯลฯ) | ผู้ให้บริการ/เวอร์ชัน | — |
+| POC database | **ต้องไม่ใช่ Oracle legacy** + synthetic data | PostgreSQL = **CANDIDATE** | ยังไม่ finalize (ADR-004) |
 | Production database | **Oracle + schema เดิม** | — | — |
 | Message broker | — | ประเมิน candidate ด้วย benchmark | ✅ ยังไม่เลือก |
 | Transaction logging | แยก 5 ชั้นข้อมูล | storage technology | — |
-| Authentication | provider-independent | — | provider (Keycloak/Entra/อื่น) |
+| Authentication | **OIDC + BFF สำหรับ Web UI เท่านั้น** | — | provider (Keycloak/Entra/อื่น) |
+| External API auth | **ต้องคงเดิมทุก API** (ห้ามบังคับ OIDC) | — | กลไกของแต่ละ API (CLR-034) |
+| External API contract | **FROZEN — ห้ามเปลี่ยน** (ADR-015) | — | — |
 | Integration config | UI + version + approval + secret refs | — | — |
 | Legacy coexistence | table-level ownership | — | ลำดับ cutover ต่อ module |
 | Runtime | Docker/Harbor/K8s/NGINX Ingress | — | cluster topology |
@@ -37,16 +39,21 @@
 | P-10 | Audit แยกจาก application log | ADR-006 | คนละ store + retention |
 | P-11 | ห้าม auto schema update ใน production | ADR-011 | `spring.jpa.hibernate.ddl-auto=validate` + Flyway |
 | P-12 | ทุก sprint ต้องมี unit + integration + E2E + security check + human review | AI Development gate | definition of done |
+| P-13 | **Legacy API contract ถูก freeze** — path/method/param/payload/status/error/auth ห้ามเปลี่ยน (ADR-015) | ADR-015 | compatibility layer + contract test ก่อนแตะ endpoint |
+| P-14 | **OIDC+BFF ใช้กับ Web UI เท่านั้น** — external consumer ห้ามถูกบังคับให้ login (ADR-007) | ADR-007 | แยก security test 2 ชุด |
+| P-15 | **ห้ามประกาศ technology version/storage/engine ว่า final โดยไม่มีหลักฐาน** | ADR-003/004/006 | ต้องมี spike/benchmark + ADR update |
+| P-16 | **ทุกอย่างที่ยังไม่รู้ → NEED_CLARIFICATION** ไม่ใช่ assumption | ทั้งชุด | ตรวจใน consistency review |
+| P-17 | Credit POC ใช้ **synthetic data + POC DB เท่านั้น** และห้ามสรุปว่า = Oracle compatible | ADR-004, ADR-013 | POC isolation + compat suite แยก |
 
 ## 2. Technology Baseline
 
 | ชั้น | เลือก | เวอร์ชัน (ข้อเสนอ) | เหตุผล/หลักฐาน |
 |---|---|---|---|
-| Language (backend) | Java LTS | **25 (LTS)** | รองรับโดย Spring Boot 4.2 (Java 17–27) |
-| Backend framework | Spring Boot | **4.2.x** (GA 19 พ.ย. 2026, OSS support ถึง 31 ธ.ค. 2027) | 4.0 OSS หมดอายุ 31 ธ.ค. 2026; 3.5 OSS หมด 30 มิ.ย. 2026 |
+| Language (backend) | Java LTS | **25 = CANDIDATE** | Boot 4.2 รองรับ Java 17–27 (ยืนยันแล้ว) — แต่ Jakarta migration ยังไม่ผ่าน spike |
+| Backend framework | Spring Boot | **4.2.x = CANDIDATE** (OSS ถึง 31 ธ.ค. 2027) | 4.0 OSS หมด 31 ธ.ค. 2026; 3.5 OSS หมด 30 มิ.ย. 2026 — **ห้าม finalize ก่อน `spike-boot-java-compat` ผ่าน** |
 | Build | Maven (หรือ Gradle 8.14+/9) | — | Spring Boot 4.2 รองรับ Maven 3.6.3+ |
 | Frontend | Next.js + TypeScript + Ant Design | Next.js เวอร์ชัน stable ที่ทีมยืนยัน (CLR-020) | ตามการตัดสินใจ |
-| POC DB | PostgreSQL (ข้อเสนอ) | 16/17 | ดู `database/poc-database-evaluation.md` |
+| POC DB | PostgreSQL (**candidate**) | 16/17 | ดู `database/poc-database-evaluation.md` — finalize หลัง Credit CRUD POC |
 | Production DB | Oracle (เดิม) | 12.2+ (UNK) | ต้องยืนยันเวอร์ชัน (CLR-014) |
 | Migration | Flyway (db-specific profiles) | — | ADR-011 |
 | Container | Docker + Harbor | — | ตามการตัดสินใจ |

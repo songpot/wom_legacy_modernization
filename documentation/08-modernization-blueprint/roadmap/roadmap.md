@@ -22,14 +22,17 @@
 
 | สัปดาห์ | งาน | Output |
 |---|---|---|
-| 1 | ตั้ง repo structure (multi-module), ArchUnit rules, lint | module skeleton |
-| 2 | POC DB (PostgreSQL) + Flyway profiles + Testcontainers + isolation CI | `poc-isolation-check` เขียว |
-| 3 | Observability + auth skeleton + OpenAPI-first + mock server | pipeline พื้นฐาน |
-| 4 | Baseline measurement + workshops (CLR-001/002/006/007/010) | baseline report + CLR ปิดบางส่วน |
+| 1 | ตั้ง repo structure (multi-module), ArchUnit rules, lint + **`spike-boot-java-compat` (ADR-003)** | module skeleton + spike report |
+| 2 | POC DB + Flyway profiles + Testcontainers + isolation CI + **synthetic data generator** | `poc-isolation-check` เขียว |
+| 3 | Observability + auth skeleton + OpenAPI-first + mock server + **golden master fixtures ของ legacy API** | pipeline พื้นฐาน + fixtures |
+| 4 | Baseline + workshops (CLR-001/002/006/007/010) + **ยื่น Oracle DBA package** | baseline + DBA request ส่งแล้ว |
 
 **Gate G0:** 
 - [ ] POC รันได้โดยไม่มี Oracle dependency (CI proof)
 - [ ] ArchUnit/lint/secret-scan ผ่าน
+- [ ] **Boot/Java compatibility spike เสร็จ + มีข้อสรุป SOAP stack (U-1)**
+- [ ] **API contract inventory v1 + fixtures เริ่มต้น**
+- [ ] **Oracle DBA request ส่งแล้ว + ได้รับการตอบรับหรือ timeline**
 - [ ] CLR blocking อย่างน้อย 50% มีคำตอบ
 - [ ] Baseline มีตัวเลข (หรือระบุ UNKNOWN อย่างเป็นทางการ)
 
@@ -39,17 +42,20 @@
 
 | Sprint | งาน |
 |---|---|
-| S1 | domain `credit` + repository ports + read model; **Oracle compatibility spike (query สำคัญ 10)** |
-| S2 | REST API (search/get/update) + validation + audit L1 + idempotency |
-| S3 | Next.js UI (search/detail/edit) + AntD + BFF auth |
+| S1 | domain `credit` + repository ports + **full CRUD** บน POC DB (`credit-poc-specification.md`); Oracle compatibility spike (query สำคัญ 10) |
+| S2 | REST API ใหม่ (`/api/v1`: CRUD + idempotency + audit L1) + validation + 403 matrix |
+| S3 | Next.js UI (search/detail/create/edit/deactivate) + AntD + BFF auth |
+| S3b | **Compatibility layer เริ่มที่ API-RS-001 (QueryValidity)** + golden master comparison |
 
 **Gate G1 (Definition of Done ของ slice):**
-- [ ] Unit/integration (PG) + E2E (Playwright) ผ่าน
-- [ ] Security: SAST/Trivy/ZAP baseline ผ่าน
+- [ ] Unit/integration (POC DB) + E2E (Playwright) ผ่าน
+- [ ] Credit CRUD ครบ (ยกเว้น DELETE ที่ปิดจนกว่า CLR-038)
+- [ ] Security: SAST/Trivy/ZAP baseline ผ่าน + 403 matrix
 - [ ] Audit ครบทุก mutation
 - [ ] ไม่มี SQL ที่ประกอบจาก input
 - [ ] UAT sign-off (business)
-- [ ] **Oracle compatibility spike รายงานผลแล้ว** (ไม่ใช่แค่ PG)
+- [ ] **Oracle compatibility spike รายงานผลแล้ว** (ไม่ใช่แค่ POC DB)
+- [ ] **API-RS-001 compatibility = COMPATIBLE พร้อมหลักฐาน** (หรือ NOT_TESTED + เหตุผล)
 
 ---
 

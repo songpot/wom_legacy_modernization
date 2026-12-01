@@ -19,7 +19,10 @@
 |---|---|
 | [`architecture-decision-baseline.md`](architecture-decision-baseline.md) | **Baseline** ของการตัดสินใจทั้งหมด (source of truth) |
 | [`conflicts-and-resolutions.md`](conflicts-and-resolutions.md) | ความขัดแย้งระหว่างเอกสารเดิม ↔ การตัดสินใจใหม่ + วิธีแก้ |
-| [`adr/`](adr/README.md) | ADR-001…ADR-012 (ADR-004 ฉบับ revise) |
+| [`adr/`](adr/README.md) | ADR-001…ADR-015 (revised: 003/004/006/007/009 · ใหม่: 013/015) |
+| [`api/`](api/README.md) | **Legacy API contract inventory**, compatibility layer design, contract test strategy |
+| [`credit-poc-specification.md`](credit-poc-specification.md) | **Credit full-CRUD POC spec** + synthetic data + test scenarios |
+| [`consistency-report.md`](consistency-report.md) | รายงานตรวจความสอดคล้อง (Phase 2 review) |
 | [`database/`](database/README.md) | POC DB evaluation, portability, compatibility, naming, approval, ownership matrix, pooling, index, test plan |
 | [`integration/`](integration/README.md) | Integration configuration management, message broker, legacy coexistence (integration view) |
 | [`security/`](security/README.md) | Authentication architecture, transaction/audit logging architecture |
@@ -28,7 +31,7 @@
 | [`migration/`](migration/README.md) | Migration risks, coexistence & cutover/reconciliation |
 | [`roadmap/`](roadmap/README.md) | Roadmap + Sprint plan |
 | [`risk-register.md`](risk-register.md) | ความเสี่ยงระดับโครงการ |
-| [`need-clarification.md`](need-clarification.md) | CLR-013…CLR-033 + ISM-01…12 (infrastructure assumptions) |
+| [`need-clarification.md`](need-clarification.md) | CLR-013…CLR-040 + ISM-01…12 (infrastructure assumptions) |
 
 ## 2. การตัดสินใจที่ถือเป็น baseline (สรุป)
 
@@ -36,16 +39,18 @@
 |---|---|---|---|
 | 1 | Modular Monolith | ADR-001 | ✅ Approved |
 | 2 | แยก API และ Worker deployment แต่ใช้ Domain/Application module ร่วมกัน | ADR-002 | ✅ Approved |
-| 3 | Spring Boot + Java LTS (แนะนำ 4.2.x บน Java 25 LTS) | ADR-003 | ✅ Approved (version = proposed) |
-| 4 | **POC ใช้ DB อื่น (ไม่อ้างอิง Oracle legacy) / Production = Oracle schema เดิม** | ADR-004 (revised) | ✅ Approved |
+| 3 | Spring Boot + Java LTS — **version ยังไม่ finalize** (4.2.x/Java 25 = candidate) | ADR-003 (revised) | ✅ Framework / 🟡 version |
+| 4 | **POC ใช้ DB อื่น (PostgreSQL = candidate) / Production = Oracle schema เดิม** | ADR-004 (revised 2) | ✅ หลักการ / 🟡 engine |
 | 5 | Message broker = ต้องประเมินด้วยหลักฐาน (ยังไม่เลือก) | ADR-005 | 🟡 Open |
-| 6 | Transaction logging แยกชั้น (audit / integration / app / security / trace) | ADR-006 | ✅ Approved |
-| 7 | Authentication แบบ provider-independent | ADR-007 | ✅ Approved |
+| 6 | Transaction logging แยก 5 ชั้น — **storage ยังไม่ commit** | ADR-006 (revised) | ✅ หลักการ / 🟡 storage |
+| 7 | **OIDC+BFF สำหรับ Web UI เท่านั้น**; external API คง auth เดิม | ADR-007 (revised) | ✅ Approved |
 | 8 | Integration config ผ่าน UI + versioning + approval + secret reference | ADR-008 | ✅ Approved |
 | 9 | Legacy coexistence: table-level write ownership, no uncontrolled dual write | ADR-009 | ✅ Approved |
 | 10 | Frontend Next.js + TypeScript + Ant Design | ADR-010 | ✅ Approved |
 | 11 | Persistence portability (repository abstraction + Flyway profiles) | ADR-011 | ✅ Approved |
 | 12 | Docker → Harbor → Kubernetes + NGINX Ingress, HA + horizontal scaling | ADR-012 | ✅ Approved |
+| 13 | Database compatibility เป็นสิ่งที่ต้องพิสูจน์ (C0–C4) | ADR-013 | ✅ หลักการ |
+| 15 | **Legacy REST API contract = FROZEN** + compatibility layer | ADR-015 | ✅ Approved (inventory ยังไม่ครบ) |
 
 ## 3. กฎที่บังคับใช้กับทุก deliverable
 

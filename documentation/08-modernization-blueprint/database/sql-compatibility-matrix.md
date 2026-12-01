@@ -1,7 +1,31 @@
-# SQL Compatibility Matrix (PostgreSQL POC ↔ Oracle Production)
+# Database & SQL Compatibility Matrix (POC engine ↔ Oracle)
 
-> ใช้เป็น **review checklist** และ **lint rule source**
-> สถานะ: ✅ portable · ⚠️ ต้อง adapter · ❌ ห้ามใช้ใน shared code
+> **นี่คือ Database Compatibility Matrix ที่ ADR-013 อ้างถึง** (ไม่ใช่เอกสารแยก)
+> ใช้เป็น **review checklist**, **lint rule source** และ **ฐานของ compatibility suite**
+> สถานะ: ✅ portable · ⚠️ ต้อง adapter · ❌ ห้ามใช้ใน shared code · 🟡 NOT_TESTED
+
+## 0. สถานะความเข้ากันได้ (ADR-013 ruling)
+
+| ระดับ | ความหมาย | หลักฐานที่ต้องมี | สถานะวันนี้ |
+|---|---|---|---|
+| C0 | syntax ใช้ได้ทั้งสอง engine | lint + unit test | 🟡 บางส่วน |
+| C1 | semantics เท่ากัน (null/ordering/rounding) | test บน POC + specification | 🟡 NOT_TESTED |
+| C2 | performance ยอมรับได้บน Oracle | EXPLAIN PLAN บน sandbox | ⛔ BLOCKED (ไม่มี sandbox) |
+| C3 | concurrency/locking เท่ากัน | concurrency test บน sandbox | ⛔ BLOCKED |
+| C4 | E2E บน Oracle sandbox | compatibility suite | ⛔ BLOCKED |
+
+> **ห้ามระบุว่า “ผ่าน” ในคอลัมน์ใดของเอกสารนี้โดยไม่มีหลักฐานทดสอบ** — ค่าเริ่มต้นคือ 🟡 NOT_TESTED
+
+## 0.1 Oracle target ที่อ้างอิง
+
+| รายการ | ค่า | สถานะ |
+|---|---|---|
+| Oracle version (จาก dump) | **12.2.0.1** Enterprise Edition | ✅ จาก header ของ dump |
+| Oracle version (production จริง) | ? | ⛔ CLR-014 |
+| NLS / length semantics | ? | ⛔ DBA-Q-06 |
+| JDBC driver | ? | ⛔ DBA-Q/JDBC-1 |
+
+> feature ที่ขึ้นกับ 12.2: identity column (12.1+), `OFFSET/FETCH` (12.1+), `FETCH FIRST` — **ใช้ได้เฉพาะ object ใหม่ที่ได้รับอนุมัติ**
 
 ## 1. DDL
 

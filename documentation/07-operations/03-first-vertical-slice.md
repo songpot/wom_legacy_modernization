@@ -12,6 +12,9 @@
 | พิสูจน์สถาปัตยกรรมได้ครบ | API + Worker (audit/outbox) + UI + auth + audit + idempotency + portability |
 | Legacy pattern แย่ที่สุด | ใช้ `execData.php` (SEC-001) → แสดงคุณค่าความปลอดภัยได้ชัด |
 
+> 📄 **Spec ฉบับเต็ม (Phase 2 review):** [`../08-modernization-blueprint/credit-poc-specification.md`](../08-modernization-blueprint/credit-poc-specification.md) — full CRUD บน POC DB + synthetic data
+> ⚠️ slice นี้ **ไม่ใช่** permission ที่จะเขียน Production Oracle
+
 ### ขอบเขต (In scope)
 
 | ด้าน | รายการ |

@@ -1,6 +1,10 @@
 # POC-to-Oracle Migration Strategy
 
 > เอกสารนี้ตอบคำถาม: **"จะพิสูจน์ได้อย่างไรว่าระบบที่รันบน POC DB จะรันบน Oracle ได้"**
+> 🔴 **สถานะ (Phase 2 review):** เอกสารนี้เป็น **แผน** — **ไม่มีการสร้าง production migration script ในงานนี้**
+> POC engine = **CANDIDATE** (PostgreSQL) · Oracle sandbox = **ยังไม่มี** (`oracle-dba-request-package.md`)
+> Credit POC ใช้ **synthetic data** และตาราง `poc_*` ของตัวเอง — ไม่ใช่ migration ของ production
+>
 > หลักการหลัก: **POC ที่ผ่าน ≠ Oracle compatible** (ADR-004 §2.3)
 
 ## 1. ภาพรวม 4 ระยะ

@@ -1,103 +1,72 @@
-# ADR-009 — Legacy Coexistence & Write Ownership
+# ADR-009 (REVISED) — Legacy Coexistence, Write Ownership & Capability Ownership
 
 | | |
 |---|---|
-| **Status** | APPROVED |
-| **Date** | 2026-12-01 |
-| **Related** | ADR-004, ADR-005, ADR-006 · `migration/`, `database/table-to-module-ownership-matrix.md` |
+| **Status** | APPROVED (หลักการ) — **ownership ของ `CUSTOMER` ยังไม่ตัดสิน (OPEN)** |
+| **Date** | 2026-12-01 (revised) |
+| **Supersedes** | ADR-009 ฉบับเดิม (ซึ่งอนุมาน ownership ระดับตารางจาก business capability) |
+| **Related** | ADR-004, ADR-015 · `database/table-to-module-ownership-matrix.md`, `integration/legacy-coexistence.md` |
 
-## Context
+---
 
-Legacy (PHP `cat_rtc_om` + Java `cat_wom`) และระบบใหม่จะใช้ **Oracle schema เดียวกัน** ในช่วงเปลี่ยนผ่าน
-ถ้าไม่มีข้อตกลงเรื่องเจ้าของการเขียน จะเกิด:
-- lost update / race condition
-- ข้อมูลไม่สอดคล้อง (double write)
-- ไม่รู้ว่า bug มาจากระบบไหน
+## 1. Decision — แยก 4 มิติ (ห้ามรวมเป็น "เจ้าของตาราง" เดียว)
 
-และ legacy **ไม่มี FK/transaction ที่ช่วยป้องกัน** (ดู `06-database/02`)
-
-## Decision
-
-### 1. Table-level Write Ownership (บังคับ)
-
-> **ทุกตารางมี "เจ้าของการเขียน" ได้เจ้าของเดียว ณ เวลาใด ๆ** — ระบุใน `database/table-to-module-ownership-matrix.md`
-
-| สถานะ | ความหมาย | ใครเขียนได้ |
+| มิติ | ความหมาย | ตัวอย่าง |
 |---|---|---|
-| `LEGACY` | legacy ยังเป็นเจ้าของ | legacy เท่านั้น; ระบบใหม่ **read-only** |
-| `SHARED-READ` | ระบบใหม่อ่าน, legacy เขียน | ระบบใหม่ห้ามเขียน |
-| `TRANSITION` | ระหว่าง cutover (มี timebox) | **เฉพาะผ่าน mechanism ที่อนุมัติ** (outbox/reconciliation) |
-| `NEW` | ระบบใหม่เป็นเจ้าของ | legacy **ห้ามเขียน** (ต้องปิด path ใน legacy หรือ read-only user) |
-| `REFERENCE` | ตารางอ้างอิงที่ระบบใหม่เป็นเจ้าของข้อมูล แต่ legacy อ่าน | ระบบใหม่เขียน |
+| **Capability ownership** | module ใดรับผิดชอบ *พฤติกรรมธุรกิจ* | `credit` เป็นเจ้าของ law การคำนวณวงเงิน |
+| **Table write ownership** | module/ระบบใดมีสิทธิ์ `INSERT/UPDATE/DELETE` ตารางนั้น | **ต้องมีเจ้าของเดียว ณ เวลาใดเวลาหนึ่ง** |
+| **Read permission** | module ใดอ่านได้ (ไม่จำกัดจำนวน) | `event` อ่าน `CUSTOMER` ได้ |
+| **Transaction boundary** | ขอบเขตที่ commit/rollback ร่วมกัน | ต่อ use case ใน module ที่เป็น write owner |
 
-### 2. Business-Operation Ownership
+> ❌ **ห้ามสรุปว่า** "module ที่เป็นเจ้าของ capability เป็นเจ้าของทุกตารางที่อ่าน"
+> ✅ capability หนึ่งอาจอ่านหลายตาราง; ตารางหนึ่งอาจถูกอ่านโดยหลาย module แต่ **เขียนได้เจ้าของเดียว**
 
-แต่ละ business operation (เช่น "ปรับวงเงินเครดิต") มีเจ้าของเดียว:
-- กำหนดใน matrix ระดับ operation
-- ระหว่างเปลี่ยนผ่าน: operation ต้องถูก route ไปยังระบบเดียว (feature flag/ routing) — **ห้ามประมวลผลสองที่พร้อมกัน**
+## 2. กฎที่บังคับ
 
-### 3. Read/Write Boundaries
-
-| กฎ | รายละเอียด |
+| # | กฎ |
 |---|---|
-| RB-1 | ระบบใหม่ใช้ DB user ที่มีสิทธิ์เฉพาะตารางที่ตนเป็นเจ้าของ (least privilege) |
-| RB-2 | Read จากตาราง `LEGACY` ต้องผ่าน read-only repository + ห้าม join ข้าม ownership โดยไม่มี view ที่อนุมัติ |
-| RB-3 | ห้ามใช้ `SELECT *` ใน shared code (schema จะเปลี่ยนเมื่อมีตารางใหม่) |
+| W-1 | ทุกตารางที่ระบบใหม่แตะ ต้องมี `write_owner` ระบุชัด (LEGACY / module / SHARED-APPROVED) |
+| W-2 | **ห้าม dual write ที่ไม่ควบคุม** — ถ้าจำเป็นต้องมีช่วงเปลี่ยน ต้องมี owner เดียว + compensating job + audit |
+| W-3 | Ownership เปลี่ยนได้เฉพาะผ่าน cutover checklist + approval (`migration/cutover-and-reconciliation.md`) |
+| W-4 | Read ที่ไม่ declarative (เขียนนอก repository) = violation → CI fail |
+| W-5 | ตารางที่ยังไม่ตัดสิน ownership → **ห้ามเขียน** (read-only) จนกว่าจะมี CLR ปิด |
 
-### 4. Transaction Boundaries
+## 3. `CUSTOMER` — ความกำกวมที่ต้องเปิดเผย (ไม่ซ่อน)
 
-- 1 use case = 1 transaction เฉพาะตารางที่ระบบใหม่เป็นเจ้าของ
-- ถ้าต้องข้ามระบบ → ใช้ **outbox + compensation** ไม่ใช่ distributed transaction (XA หลีกเลี่ยง)
-
-### 5. Idempotency & Duplicate Prevention
-
-| กลไก | รายละเอียด |
+| ข้อเท็จจริง | หลักฐาน |
 |---|---|
-| Idempotency key | ทุก write จากภายนอกต้องมี (`Idempotency-Key` header หรือ natural key) |
-| Unique constraint | เพิ่ม unique index สำหรับ idempotency (ตารางใหม่/ index ใหม่ ต้องอนุมัติ) |
-| Dedup window | เก็บ key + response ตาม retention |
-| Sequence | ใช้ Oracle `SEQUENCE` สำหรับ id ใหม่ (ไม่ใช้ `SEQ` table ของ legacy) — CLR-005/R-DB-05 |
+| `CUSTOMER` มีคอลัมน์ที่เป็น credit fields (auto/fix/temp limit) | `06-database/01-table-inventory.md`, dump |
+| `CUSTOMER` ถูกใช้โดยหน้าจอ customer (M-09) และ credit (M-08) | `02-reverse-engineering/01-module-specification.md` |
+| ไม่มี FK/constraint แยกความเป็นเจ้าของ | dump ไม่มี FK |
+| legacy PHP เขียนผ่าน `execData.php` แบบ generic (ไม่รู้ module) | SEC-001 |
 
-### 6. Concurrency Control
+**สถานะ: OPEN (CLR-032)** — ทางเลือกที่ต้องให้ธุรกิจตัดสิน:
 
-- Optimistic locking ด้วย `version` column **เฉพาะตารางใหม่** (ห้ามเพิ่มคอลัมน์ในตาราง legacy โดยไม่อนุมัติ)
-- สำหรับตาราง legacy ที่ต้องเขียนช่วง transition: ใช้ `SELECT ... FOR UPDATE` อย่างระมัดระวัง + timeout สั้น
-- ห้าม long-running transaction ข้าม external call (โดยเฉพาะ HLR Telnet)
+| Option | คำอธิบาย | ผลกระทบ |
+|---|---|---|
+| A | `credit` เป็น write owner ของ credit columns ผ่าน **ตารางใหม่** (`CREDIT_LIMIT`) และ `CUSTOMER` ยังเป็นของ legacy | ต้องสร้างตารางใหม่ (approval) + sync/read |
+| B | `credit` เป็น write owner ของ `CUSTOMER` (ทั้งตาราง) | `customer` module ต้องเป็น read-only → ขัดกับแผน CRUD ลูกค้า |
+| C | `customer` เป็น write owner ของ `CUSTOMER`; `credit` ส่งคำสั่งผ่าน application service ของ `customer` | boundary สะอาด แต่ต้อง coordinate transaction |
+| D | `CUSTOMER` แยก ownership ตามคอลัมน์ (column-level grant) | Oracle ทำได้ด้วย column-level privilege แต่ซับซ้อน/เสี่ยง |
 
-### 7. Reconciliation
+> **จนกว่าจะปิด CLR-032: Credit POC เขียนได้เฉพาะตาราง POC ของตัวเอง (`POC_CREDIT_*`) — ห้ามออกแบบ production write ลง `CUSTOMER`**
 
-| งาน | ความถี่ |
+## 4. Cutover model (ไม่เปลี่ยนจากฉบับเดิม)
+
+Shadow read → dark launch → canary write → cutover (flag + lock legacy) → soak → ปิด legacy path
+รายละเอียด: `migration/cutover-and-reconciliation.md`
+
+## 5. Idempotency & duplicate prevention
+
+| ระดับ | กลไก |
 |---|---|
-| ตรวจ row count / checksum ต่อตารางที่ `TRANSITION` | รายวัน |
-| ตรวจ orphan (polymorphic `ATTACH_HISTORY`) | รายวัน |
-| ตรวจ event ที่ค้างสถานะ | ทุก 15 นาที |
-| รายงานผล → dashboard + alert | — |
+| API | `Idempotency-Key` + ตาราง `IDEMPOTENCY_KEY` (ใหม่, POC) |
+| Worker | claim ด้วย `SELECT … FOR UPDATE SKIP LOCKED` (fallback `NOWAIT`) |
+| External event | unique key `(EVENT_TYPE, EXTERNAL_RECORD, PARTY)` |
+| SOAP inbound | dedup ตาม `OrderItem`/transaction id ที่ legacy ใช้ (ต้องยืนยันจาก source — CLR-035) |
 
-### 8. Gradual Module Cutover
+## 6. Consequences
 
-```
-1. Shadow read (ระบบใหม่อ่านเทียบผลกับ legacy) → ต้องตรง 100%
-2. Dark launch (ระบบใหม่ประมวลผลแต่ไม่เขียน)
-3. Canary write (เฉพาะ test account)
-4. Cutover ต่อ module + feature flag ปิด legacy path
-5. Soak 2 สัปดาห์ → ถอด legacy module
-```
-
-## Consequences
-
-**Positive:** ควบคุมความเสี่ยง data corruption; rollback ทำได้; audit ชัด
-**Negative:** ต้องมี discipline สูง + matrix ต้องอัปเดตทุก sprint; ช่วง transition มี overhead
-
-## Alternatives
-
-| ทางเลือก | เหตุผล |
-|---|---|
-| Dual write ทั้งสองระบบ | **ห้าม** — uncontrolled dual write (ข้อกำหนดชัดเจน) |
-| แชร์ connection pool เดียวกัน | ไม่แก้ปัญหา ownership; ทำให้ least-privilege ทำไม่ได้ |
-| Big-bang cutover | ความเสี่ยงสูงเกิน (R-AR-01, R-DB-03) |
-
-## Verification
-
-- Test: ระบบใหม่พยายามเขียนตาราง `LEGACY` → ต้องได้ permission error (DB-level test)
-- Test: idempotency key ซ้ำ → ผลลัพธ์เดิม ไม่สร้าง record ใหม่
-- Reconciliation report ต้องเป็น 0 diff ก่อน cutover
+- Credit POC **ไม่พิสูจน์** production write path จนกว่า CLR-032 ปิด
+- ต้องมี ownership matrix ที่ระบุ column-level notes สำหรับตารางที่แชร์
+- ห้ามใช้ `execData.php` pattern ในระบบใหม่ (ไม่มี generic SQL endpoint — ADR-015 §4)

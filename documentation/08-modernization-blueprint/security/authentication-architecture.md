@@ -2,6 +2,15 @@
 
 > อ้าง ADR-007 · วัตถุประสงค์: provider-independent, deny-by-default, audit-ready
 
+## 0. สอง boundary ที่แยกจากกัน (ADR-007 revised)
+
+| Boundary | ผู้ใช้ | กลไก | ห้าม |
+|---|---|---|---|
+| **Web UI** | operator/admin (มนุษย์) | OIDC authorization code + PKCE → BFF session cookie | ห้ามให้ external consumer ต้องทำ browser login |
+| **External API** | หน่วยงานภายนอก / ระบบอื่น | **คงเดิมของแต่ละ API** (ที่ตรวจพบ: ไม่มี auth ใน level app → พึ่ง network) | ห้ามบังคับ OIDC/session/CSRF |
+
+> §2–§8 ด้านล่างนี้เป็นของ **Web UI เท่านั้น** — external API อยู่ใน `api/` + ADR-015
+
 ## 1. Actors
 
 | Actor | ตัวอย่าง | Auth method |
@@ -11,7 +20,7 @@
 | External partner | CBS, CRM | mTLS + (WS-Security ถ้ารองรับ) |
 | Batch job | scheduled worker | service identity (K8s SA + short-lived token) |
 
-## 2. Flow (browser)
+## 2. Flow (browser — Web UI เท่านั้น)
 
 ```mermaid
 sequenceDiagram

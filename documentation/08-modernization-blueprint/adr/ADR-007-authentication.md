@@ -1,82 +1,93 @@
-# ADR-007 — Provider-Independent Authentication Architecture
+# ADR-007 (REVISED) — Authentication: OIDC+BFF for Web UI ONLY / External API Auth Preserved
 
 | | |
 |---|---|
-| **Status** | APPROVED (architecture) · provider = OPEN |
-| **Date** | 2026-12-01 |
-| **Related** | ADR-008, ADR-012 · `security/authentication-architecture.md` |
+| **Status** | APPROVED (ขอบเขตชัดเจน) |
+| **Date** | 2026-12-01 (revised) |
+| **Supersedes** | ADR-007 ฉบับเดิม (ใช้ OIDC กับทุกช่องทาง) |
+| **Related** | ADR-015 (API contract), ADR-008 · `security/authentication-architecture.md` |
 
-## Context
+---
 
-Legacy auth: username/password + **MD5 ไม่มี salt** + session ใน PHP, และ **ไม่มีการบังคับสิทธิ์ที่ API** (SEC-002/003). Java ฝั่ง SOAP ไม่มี WS-Security (SEC-015). ไม่มี MFA, ไม่มี lockout, ไม่มี session hardening
+## 1. Decision — สอง boundary แยกกันเด็ดขาด
 
-การ modernization ต้องรองรับ:
-- ผู้ใช้ภายใน (operator/call center) — อาจใช้ corporate IdP ในอนาคต
-- ระบบภายนอก (CBS/CRM) — machine-to-machine
-- การเปลี่ยน IdP ในอนาคตโดยไม่แก้ business code
-
-## Decision
-
-**Authentication แบบ provider-independent ผ่าน OIDC/OAuth2 + JWT** โดยแยกเป็น 3 ชั้น:
-
-```
-┌──────────────┐   1. OIDC (authorization code + PKCE)   ┌──────────────┐
-│  Next.js BFF │ ──────────────────────────────────────▶ │  IdP (OIDC)  │
-│  (server)    │ ◀────── ID token / access token ─────── │              │
-└──────┬───────┘                                          └──────────────┘
-       │ 2. Session cookie (HttpOnly/Secure/SameSite=Lax)  <-- browser ไม่ถือ token
-       ▼
-┌──────────────┐   3. Bearer JWT (short-lived) + audience │
-│  Spring API  │ ──────▶ resource server validation ──────┤
-└──────────────┘                                          │
-       │ 4. Authorization (RBAC) ที่ API
-       ▼
-   domain/application
+```mermaid
+flowchart TB
+    subgraph WEB["Web UI boundary (ใหม่)"]
+      B[Browser] --> N[Next.js BFF] --> I[OIDC IdP] --> S[Secure session cookie] --> A[WOM Next API]
+    end
+    subgraph EXT["External API boundary (ต้องคงเดิม)"]
+      C[External consumer] --> L[Legacy REST/SOAP endpoint] --> CL[Compatibility Layer] --> A2[Application services]
+    end
 ```
 
-### ข้อกำหนด
+| ขอบเขต | Authentication | ห้าม |
+|---|---|---|
+| **Web UI** | OIDC authorization code + PKCE ผ่าน BFF, session cookie (HttpOnly/Secure/SameSite) | ห้ามให้ external consumer ต้องทำ browser login |
+| **External REST/SOAP API** | **คงกลไกเดิมของแต่ละ API ตามที่ตรวจพบ** (ดู §3) | ห้ามบังคับ OIDC/session/CSRF token กับ consumer เดิม |
 
-| ด้าน | ข้อกำหนด |
+## 2. Web UI flow (สรุป)
+
+1. Browser → BFF (`/login`) → IdP `/authorize` (code + PKCE)
+2. BFF → `/token` → ได้ id/access/refresh
+3. BFF สร้าง session cookie (ไม่เก็บ token ใน browser storage)
+4. BFF → API ด้วย Bearer (internal)
+5. API ตรวจ signature/issuer/audience/exp + authorize (RBAC)
+
+**Session security:** idle timeout, absolute timeout, rotation on privilege change, logout revoke
+**CSRF:** SameSite=Lax + CSRF token สำหรับ state-changing request จากฟอร์ม; API ภายในใช้ same-origin + header requirement
+
+## 3. External API authentication — สภาพจริงที่ตรวจพบ (VERIFIED)
+
+| หลักฐาน | ผล |
 |---|---|
-| Protocol | OIDC authorization code + PKCE (browser) · client credentials (M2M) |
-| Token | JWT, short-lived (≤15 นาที), refresh ผ่าน BFF, **ห้ามเก็บ token ใน localStorage** |
-| Session | BFF session cookie: `HttpOnly`, `Secure`, `SameSite=Lax`, rotation on login |
-| Provider abstraction | ใช้ `spring-boot-starter-oauth2-resource-server` + `issuer-uri` จาก config (ไม่ hardcode) |
-| Claims mapping | `sub` → operator id mapping table (ไม่ผูกกับ username) |
-| Authorization | RBAC ที่ API (`@PreAuthorize` / policy) + scope; **deny by default** |
-| M2M | client credentials + mTLS สำหรับ SOAP inbound (แทน `allowedMethods=*`) |
-| MFA | รองรับผ่าน IdP (ไม่ implement เอง) |
-| Password | **ไม่เก็บ password ในระบบใหม่** — delegated to IdP |
-| Migration | ผู้ใช้เดิม: force set password ผ่าน IdP ตอน cutover (ไม่ migrate MD5) |
-| Audit | login/logout/failure → security event log (ADR-006 L4) |
+| ไม่พบการใช้ `HTTP_AUTHORIZATION`, `HTTP_X_API_KEY`, `apikey`, `Bearer` ใน entry point PHP (`query_validity_rs.php`, `simota_ws.php`, `query_custinfo_ws.php`, `pcf_ws.php`, `check_change_sim_ws.php`, ฯลฯ) | **ไม่มี authentication ในระดับ application** |
+| `simota_ws.php` มีเพียง comment `//Authorization: Bearer {{token}}` (ไม่ถูกใช้งาน) | เป็น intention ที่ยังไม่ implement |
+| Java Axis: `SimpleAuthenticationHandler` ประกาศใน `server-config.wsdd` แต่ไม่ผูกกับ service; `allowedMethods="*"` | **ไม่มี WS-Security จริง** (SEC-015) |
+| PHP UI ใช้ `$_SESSION['OPERATOR_ID']` แต่ entry ส่วนใหญ่ไม่ตรวจ (0 `isset` guards / 87 ไฟล์) | UI ไม่มี authz จริง (SEC-002) |
 
-## Consequences
+**ข้อสรุปที่ต้องบันทึกอย่างตรงไปตรงมา:**
+> "Existing authentication mechanism" ของ external API **ส่วนใหญ่คือ ไม่มี (พึ่ง network/firewall เท่านั้น)** — การ "รักษา contract เดิม" จึงหมายถึง **ห้ามเพิ่ม login requirement ที่ทำให้ consumer เดิมพัง** และต้องยืนยันกับเจ้าของ API ว่าใครป้องกันชั้น network อยู่ (CLR-034)
 
-**Positive**
-- เปลี่ยน IdP ได้โดยไม่แก้ domain
-- ปิด SEC-002/003/014/015 โดยการออกแบบ
-- รองรับ SSO/MFA ในอนาคต
+**ห้าม:** ตีความว่า "ต้อง preserve = ปล่อยไม่มี auth ตลอดไป" — ต้องมีแผนเพิ่ม security **โดยความยินยอมของเจ้าของ API และ consumer** (breaking change ต้องมี formal change request)
 
-**Negative / Risks**
-- ต้องมี IdP (CLR-021) — ถ้ายังไม่มี ต้องเลือก/ provision (บล็อก Sprint ที่ต้อง login)
-- BFF เพิ่มความซับซ้อนของ Next.js (mitigate: ใช้ pattern มาตรฐาน)
-- การ map operator เดิม → `sub` ต้องมี migration table + dual-lookup ช่วงเปลี่ยน
+## 4. Authorization model (Web UI)
 
-## Alternatives
-
-| ทางเลือก | เหตุผล |
+| Role | สิทธิ์ |
 |---|---|
-| คง session + password ในระบบใหม่ | ผิดหลัก; ต้องดูแล credential เอง; ปิดช่องโหว่เดิมไม่ได้ |
-| ใช้ vendor SDK ตรง (Auth0 SDK ฯลฯ) | ผูก vendor; ขัดหลัก provider-independent |
-| SAML เท่านั้น | OIDC ยืดหยุ่นกว่า для SPA/BFF; SAML เก็บเป็น integration option ผ่าน IdP broker |
+| `VIEWER` | read |
+| `OPERATOR` | + credit/payment write |
+| `SUPERVISOR` | + approval/override (ถ้ามี) |
+| `INTEGRATION_ADMIN` | integration config |
+| `ADMIN` | iam |
+| `SUPERUSER` | **รอ CLR-013** |
 
-## Verification
+Enforcement: UI (UX) → API (`@PreAuthorize`, deny-by-default) → application scope → DB least privilege
 
-- Test matrix: token หมดอายุ, audience ผิด, issuer ผิด, role ไม่พอ → 401/403 ถูกต้อง
-- Test: ไม่มี token ใน localStorage/URL
-- Test: session fixation (rotate) + logout ทุก tab
-- Pen test: OWASP ZAP auth flows
+## 5. Authorization (External API)
 
-## References
+| ด้าน | แนวทาง |
+|---|---|
+| สิทธิ์ระดับ operation | คงพฤติกรรมเดิม (คือ เปิดทั้งหมด) **จนกว่าจะมี change request** — บันทึกเป็น risk |
+| IP allowlist | ตรวจว่า firewall ทำอยู่หรือไม่ (CLR-034) — ถ้าไม่มี = ช่องโหว่ที่ต้องรายงาน |
+| Rate limit | เพิ่มได้ **เฉพาะเมื่อไม่กระทบ consumer** (ต้องวัด traffic เดิมก่อน) |
+| Audit | ทุก call → integration log + security event (ไม่กระทบ contract) |
 
-`security/authentication-architecture.md`, `04-security/01-security-assessment.md` (SEC-002/003/014/015)
+## 6. Provider migration strategy
+
+| ขั้น | รายละเอียด |
+|---|---|
+| 1 | ยืนยัน IdP ที่ใช้ (CLR-021): Keycloak / Entra ID / Okta / อื่น |
+| 2 | กำหนด role mapping + claim ที่ใช้ (`sub`) |
+| 3 | นำเข้า operator mapping (`IAM_OPERATOR_MAP`) |
+| 4 | Pilot group |
+| 5 | Force password ตั้งใหม่ผ่าน IdP (ไม่ migrate MD5) |
+| 6 | **ไม่แตะ** auth ของ external API ในขั้นนี้ |
+
+**Provider independence:** ใช้ discovery (`/.well-known/openid-configuration`), ห้าม hardcode endpoint/claim นอก config
+
+## 7. Consequences
+
+- ต้องมี 2 security test suites แยกกัน (web session vs external API contract)
+- External API ต้องมี regression test ที่ **ไม่ต้อง login** (พิสูจน์ว่าไม่พัง)
+- ถ้าองค์กรต้องการเพิ่ม auth ให้ external API → ต้องเป็น ADR ใหม่ + change request ถึง consumer
