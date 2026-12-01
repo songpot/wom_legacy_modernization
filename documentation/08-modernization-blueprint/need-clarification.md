@@ -1,7 +1,7 @@
 # NEED_CLARIFICATION Register (Phase 2)
 
 > Superset ของ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md)
-> เพิ่ม CLR-013…CLR-040 (Phase 2 decisions + Phase 2 review) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
+> เพิ่ม CLR-013…CLR-045 (Phase 2 decisions + Phase 2 review + project-owner answers) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
 
 
