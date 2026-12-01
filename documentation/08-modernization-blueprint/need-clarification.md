@@ -4,6 +4,51 @@
 > เพิ่ม CLR-013…CLR-040 (Phase 2 decisions + Phase 2 review) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
 
+
+
+## 0. User-confirmed decisions and operating context (2026-12-01)
+
+> รายการนี้บันทึกคำตอบจาก Project Owner เพื่อใช้เป็น baseline ของ Blueprint
+> สถานะ `CONFIRMED_BY_PROJECT_OWNER` หมายถึงยืนยันแนวทาง/บริบทโดยผู้ใช้ ไม่ใช่หลักฐานทางเทคนิคที่ตรวจจาก Production
+
+| Ref | คำตอบที่ได้รับ | การนำไปใช้ | สถานะ / ข้อจำกัด |
+|---|---|---|---|
+| A1 | Modernize ทั้งระบบ: Java, PHP, UI, API และ Worker | Target state ต้องครอบคลุมทุก Legacy capability; คง Compatibility Layer ให้ Consumer เดิม | CONFIRMED_BY_PROJECT_OWNER |
+| A2 | Legacy UI และ New UI ใช้งานคู่กันจน Migrate ครบ | วางแผน coexistence ระยะยาว; cutover เป็นราย module และคง Legacy UI ของ module ที่ยังไม่ย้าย | CONFIRMED_BY_PROJECT_OWNER |
+| B1 | External Systems เรียกตรง WOM Server | Architecture ปัจจุบันให้ถือเป็น direct-to-WOM; ต้องสำรวจ firewall, DNS, TLS, port, source IP และ network segmentation เพิ่ม | CONFIRMED_BY_PROJECT_OWNER (routing) / security controls OPEN |
+| B2 | ไม่มี / ยังไม่ทราบว่ามี Message Broker | ห้ามสรุปว่าองค์กรไม่มี Broker; ตรวจสอบ Platform/Infrastructure ก่อนเลือกเทคโนโลยี | UNVERIFIED |
+| B3 | Recovery แตกต่างกันตาม Integration | ห้ามใช้ retry policy กลางแบบเดียว; จัดทำ failure/recovery matrix ต่อ integration | CONFIRMED_BY_PROJECT_OWNER |
+| D1 | ให้บริการ 24x7 | NFR ต้องออกแบบโดยไม่มี planned service downtime เป็นค่าเริ่มต้น; ยังต้องกำหนด maintenance window, SLA, RTO/RPO และ on-call | CONFIRMED_BY_PROJECT_OWNER (service window) |
+| D3 | API/Integration change ต้องผ่าน API Owner + Consumer | เพิ่ม impact assessment และ consumer sign-off เป็น change gate; ต้องระบุรายชื่อและ workflow จริง | CONFIRMED_BY_PROJECT_OWNER (approval roles) |
+| C1 | Production target schema คือ CAT_RTC_OM | ใช้เป็น schema scope สำหรับการขอข้อมูล DBA; version/edition/patch และ object inventory ยังต้องยืนยัน | CONFIRMED_BY_PROJECT_OWNER (schema name) |
+| C2 | ไม่มี Application อื่นเข้าถึง CAT_RTC_OM โดยตรง นอกจาก WOM | ใช้เป็นข้อมูลตั้งต้นสำหรับ coexistence; ขอ DBA ตรวจ grants, DB links, jobs และ service accounts เพื่อยืนยัน | CONFIRMED_BY_PROJECT_OWNER (ตามข้อมูลที่มี) / DBA verification OPEN |
+| C3 | Oracle Non-Production ต้องขออนุมัติ DBA | เพิ่มการขอ sandbox ใน Oracle DBA request และห้ามถือว่ามี sandbox แล้ว | CONFIRMED_BY_PROJECT_OWNER |
+
+### 0.1 ผลต่อ CLR เดิม
+
+| CLR | การปรับสถานะ | หมายเหตุ |
+|---|---|---|
+| CLR-016 | OPEN | A1/A2 ไม่ได้กำหนดลำดับการย้าย module |
+| CLR-017 | PARTIALLY ANSWERED | 24x7 ยืนยันแล้ว แต่ SLA, RTO และ RPO ยัง OPEN |
+| CLR-018 | OPEN | ยังไม่มี workload/traffic baseline |
+| CLR-021 | OPEN | ยังไม่ทราบ Identity Provider |
+| CLR-023/024/025 | OPEN | ยังต้องตรวจ K8s, Harbor และ Secret Store |
+| CLR-028 | OPEN | 24x7 ไม่ได้แปลว่าไม่มี maintenance window; ต้องกำหนดเวลาที่อนุญาต |
+| CLR-034 | OPEN (BLOCKING) | direct-to-WOM ไม่ได้ยืนยัน Firewall/WAF/IP allowlist/TLS หรือวิธีป้องกัน API |
+| CLR-036 | OPEN (BLOCKING) | บทบาทผู้อนุมัติทราบแล้ว แต่รายชื่อ Consumer และ traffic profile ยังไม่มี |
+| CLR-040 | OPEN (BLOCKING) | คำตอบ C1/C2 ไม่ได้ตัดสิน source of truth หรือ CUSTOMER ownership |
+| ISM-05 | UNVERIFIED | คำตอบ “ไม่มี/ยังไม่ทราบ” ไม่ใช่การยืนยันว่าไม่มี broker ในองค์กร |
+
+### 0.2 ข้อกำหนดที่ตามมาจากคำตอบ
+
+1. **Full modernization with compatibility:** ทุก Legacy module ต้องมี disposition (replace / wrap / retire) และ mapping ไปยัง New module; external contract คงเดิมจน Consumer แต่ละรายอนุมัติการเปลี่ยนแปลง
+2. **Long-running coexistence:** ต้องมี per-module UI routing, identity/session boundary, data ownership, support model และแผนปิด Legacy UI หลังผ่าน cutover
+3. **Direct integration exposure:** ต้องทำ network flow diagram และ security boundary ต่อ endpoint ก่อนยืนยันการเปิดให้เรียกตรง
+4. **Integration-specific recovery:** แต่ละ integration ต้องระบุ timeout, retryability, idempotency, duplicate handling, compensation, reconciliation และ manual recovery owner
+5. **24x7 operations:** ต้องมี HA/DR, zero/near-zero downtime deployment strategy, monitoring, alerting, on-call, backup/restore drill และ maintenance policy; ห้ามกำหนด RTO/RPO เองโดยไม่มีผู้อนุมัติ
+6. **Change governance:** API/Integration change ต้องมี API Owner approval และ Consumer impact/sign-off พร้อม contract regression evidence
+7. **Oracle access assurance:** DBA ต้องยืนยัน grants, schema objects, DB links, scheduler jobs, stored procedures, triggers และ service accounts ก่อนสรุปว่า WOM เป็นผู้เข้าถึงเพียงรายเดียว
+
 ## 1. CLR-013…CLR-040
 
 | ID | คำถาม | เหตุผลที่ต้องถาม | ผู้ตอบ | สถานะ | บล็อกอะไร |
@@ -12,7 +57,7 @@
 | CLR-014 | Oracle production เวอร์ชัน + patch level + options (partitioning/licensing) | dump ระบุ 12.2 แต่ production จริงต้องยืนยัน | DBA | OPEN | Oracle profile, SQL syntax |
 | CLR-015 | ใครเป็นเจ้าของ (business owner) ของแต่ละตารางใน schema | ต้องใช้ทำ write ownership matrix | Business Owner + DBA | OPEN (BLOCKING) | Coexistence |
 | CLR-016 | ลำดับ cutover ที่ต้องการ (Credit → Payment → …?) | กระทบ roadmap | Business Owner | OPEN | Roadmap |
-| CLR-017 | SLA/RTO/RPO ของระบบ | ไม่มีข้อมูล (UNK-001) | Business + Ops | OPEN | HA/DR design |
+| CLR-017 | SLA/RTO/RPO ของระบบ | ยืนยันให้บริการ 24x7 แล้ว แต่ยังไม่มีค่า SLA/RTO/RPO | Business + Ops | PARTIALLY ANSWERED | HA/DR design |
 | CLR-018 | ปริมาณงานจริง (events/day, orders/day, ผู้ใช้พร้อมกัน) | ใช้เลือก broker/autoscaling | Ops | OPEN | Broker evaluation, sizing |
 | CLR-019 | นโยบาย retention ของ event/audit/PII (กี่ปี) | ไม่พบใน source | Compliance | OPEN | Storage design, logging |
 | CLR-020 | Next.js เวอร์ชันที่องค์กรรับรอง + hosting model (Node/static+API) | ต้องยืนยันก่อน scaffold | Frontend lead | OPEN | Frontend baseline |
@@ -23,7 +68,7 @@
 | CLR-025 | นโยบาย secret store (Vault/K8s Secret/cloud KMS) | ADR-008 ต้องมี secret backend | Security | OPEN | Integration config |
 | CLR-026 | HLR/UDM command ใดห้าม automate (ต้อง manual approval) | ความเสี่ยงระดับเครือข่าย | Network Ops | OPEN (BLOCKING) | HLR adapter |
 | CLR-027 | ใครอนุมัติ schema change และ SLA ของการอนุมัติ | ต้องใช้ใน approval process | DBA + Change Mgmt | OPEN | DB change gate |
-| CLR-028 | Window ที่อนุญาตให้ cutover/downtime | ไม่มีข้อมูล | Ops | OPEN | Cutover plan |
+| CLR-028 | Window ที่อนุญาตให้ cutover/downtime / maintenance window | ยืนยัน 24x7 แต่ยังไม่ระบุ maintenance window หรือข้อยกเว้น downtime | Ops | OPEN | Cutover plan / 24x7 operations |
 | CLR-029 | ข้อกำหนด audit ที่ตรวจสอบได้ (regulator ใด, รูปแบบใด) | ADR-006 ต้องรู้ก่อนเลือก storage | Compliance | OPEN | Audit design |
 | CLR-030 | ใครเป็นผู้อนุมัติ AI-generated code และระดับ review ที่ต้องการ | AI gate | Engineering Mgmt | OPEN | DoD |
 | CLR-031 | อนุญาตให้ใช้ Oracle XE/Free container เป็น **compatibility sandbox** (ไม่ใช่ POC DB หลัก) หรือไม่ | ADR-004 ห้ามแตะ Legacy Oracle แต่ต้องยืนยันขอบเขต | Architect + DBA | OPEN | Phase 1 spike, Phase 4 |
@@ -37,6 +82,12 @@
 | CLR-039 | `NORMALISED_EVENT_1479/1481/1481_2` คือ archive/partition หรือตารางที่ใช้จริง | ชื่อมีเลข, ไม่มีข้อมูลการใช้งาน | DBA + Ops | OPEN | Ownership, migration |
 | CLR-040 | `SUB_CREDIT_LIMIT` กับ credit columns ใน `CUSTOMER` — อันไหนคือแหล่งความจริง | มีข้อมูลซ้ำ 2 ที่ (ADR-009 §3, CLR-032) | Business + DBA | OPEN (BLOCKING) | Production data model |
 
+| CLR-041 | Network security boundary ของ direct-to-WOM integrations (firewall rules, source IPs, ports, TLS, segmentation, WAF/allowlist ถ้ามี) | ยืนยันว่าเรียกตรง WOM แต่ยังไม่ทราบ controls ที่ป้องกัน endpoint | Network + Security + Ops | OPEN (BLOCKING) | External API exposure / security design |
+| CLR-042 | Failure/recovery policy ต่อ Integration (timeout, retryable errors, backoff, idempotency, compensation, reconciliation, manual owner) | ยืนยันว่าแต่ละ Integration มีวิธี recovery ต่างกัน; ยังไม่มีรายละเอียดรายระบบ | Integration Owner + Ops | OPEN | Integration reliability / worker design |
+| CLR-043 | 24x7 operational model (maintenance window, on-call, incident severity, service-level objectives, zero-downtime constraints) | ยืนยัน 24x7 แต่ยังไม่ทราบ operational commitments และข้อยกเว้น | Business + Ops + Platform | OPEN | HA/DR, deployment, support model |
+| CLR-044 | Direct-to-WOM network flow inventory (consumer/source system, destination VIP/host, port/protocol, DNS, TLS termination, firewall owner) | ยืนยันเส้นทาง direct-to-WOM; ต้องเก็บ topology จริงเพื่อออกแบบ compatibility ingress | Network + API Owner | OPEN | API routing / network architecture |
+| CLR-045 | API/Integration change approval workflow (named API Owner, consumer list, notice period, test/UAT evidence, sign-off record) | ยืนยันหลักการอนุมัติโดย API Owner + Consumer แต่ยังไม่มีรายชื่อและ workflow | API Owner + Consumer | PARTIALLY ANSWERED | API governance / change management |
+
 ## 2. ISM — Infrastructure Assumptions (สมมติฐานที่ **ยังไม่ยืนยัน**)
 
 > 🚩 ทุกข้อในหัวข้อนี้เป็น **สมมติฐาน** ไม่ใช่ข้อเท็จจริง — ห้ามอ้างว่า verified
@@ -47,7 +98,7 @@
 | ISM-02 | Legacy PHP รันบน Apache + mod_php, PHP 5.x–7.x | INFERRED (UNK-007) | behavior ต่าง (เช่น `strpos` semantics) | Ops |
 | ISM-03 | PHP และ Java เข้าถึง Oracle ด้วย network path ปัจจุบัน | INFERRED จาก config | coexistence แบบ DB-shared ทำไม่ได้ | Ops |
 | ISM-04 | มี cron ภายนอกเรียก PHP batch | INFERRED (UNK-014) | ต้องสร้าง scheduler ใหม่ทั้งหมด | Ops |
-| ISM-05 | ไม่มี message broker ในองค์กรปัจจุบัน | INFERRED (ไม่พบใน source) | อาจมี Kafka/RabbitMQ ที่ใช้ได้ | Platform |
+| ISM-05 | ไม่มี message broker ในองค์กรปัจจุบัน | ยังไม่ทราบจากคำตอบ Project Owner (“ไม่มี/ยังไม่ทราบ”); ไม่พบใน source ไม่ใช่หลักฐานว่าไม่มี | อาจมี Kafka/RabbitMQ ที่ใช้ได้ | Platform |
 | ISM-06 | มี K8s cluster ที่ใช้ NGINX Ingress | ตาม target ที่กำหนด | ต้องสร้าง cluster ใหม่ | Platform |
 | ISM-07 | มี Harbor registry สำหรับ image | ตาม target ที่กำหนด | ต้อง provision | Platform |
 | ISM-08 | มี secret store กลาง (Vault หรือเทียบเท่า) | ยังไม่ยืนยัน | ต้องใช้ K8s Secret ชั่วคราว | Security |
