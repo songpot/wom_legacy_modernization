@@ -1,0 +1,90 @@
+# Legacy Modernization — Analysis & Documentation Package
+
+> **สถานะ: ANALYSIS ONLY — ยังไม่มีการแก้ไข / Rewrite / Deploy ใด ๆ**
+> Legacy source code ถูกอ่านแบบ read-only ทั้งหมด ไม่มีการแก้ไข ลบ หรือ execute
+
+---
+
+## 1. ขอบเขตของงาน
+
+เอกสารชุดนี้เป็นผลลัพธ์ของ Phase 1–7 ตามข้อกำหนดโครงการ Modernize ระบบเดิม:
+
+| Layer | เทคโนโลยีเดิม (จาก Source Code) |
+|---|---|
+| Java Web App | Apache Axis 1.x SOAP (`WEB-INF` deployment), Servlet API 2.3, Log4j 1.2.8 |
+| PHP Web App | PHP แบบ procedural + jQuery/Bootstrap 3.1.1, PDO/OCI (Oracle) |
+| Database | Oracle 12.2 (schema `CAT_RTC_OM`), JDBC `ojdbc` 11.1 |
+| Domain | Telecom Order Management / Provisioning (WOM + RTC-OM) |
+
+**ระบบคืออะไร (CONFIRMED จาก source):** ระบบบริหารคำสั่งงาน (Work Order Management — `cat_wom`) และระบบจัดการคำขอ/เครดิต/เหตุการณ์ (RTC Order Management — `cat_rtc_om`) ของผู้ให้บริการโทรคมนาคม โดยเชื่อมต่อกับ **Huawei CBS (BSS/OCS)**, **HLR/HSS/UDM ผ่าน Telnet**, **SCG**, **CRM/iSAg** และระบบภายนอกอื่น ๆ
+
+---
+
+## 2. สารบัญเอกสาร
+
+| โฟลเดอร์ | เนื้อหา | Phase |
+|---|---|---|
+| [`01-discovery/`](01-discovery/README.md) | Source Code Inventory, Entry Points, Configuration, Dependencies, Integrations, Jobs/File I/O | 1 |
+| [`02-reverse-engineering/`](02-reverse-engineering/README.md) | Module Specification, Business Logic, Process Flow | 2 |
+| [`03-requirements/`](03-requirements/README.md) | Requirement Traceability, Unknowns & Clarification | 7 |
+| [`04-security/`](04-security/README.md) | Security Assessment (26 findings) | 4 |
+| [`05-architecture/`](05-architecture/README.md) | System Overview, Legacy & Target Architecture, API Spec, AuthN/AuthZ, ADR | 5, 6 |
+| [`06-database/`](06-database/README.md) | Table Inventory, Keys, SQL Dependency, Transactions, Data Flow | 3 |
+| [`07-operations/`](07-operations/README.md) | Modernization Roadmap, CI/CD + Security Gates, First Vertical Slice | 6 |
+
+---
+
+## 3. ข้อจำกัดที่ต้องอ่านก่อน (Critical Limitations)
+
+1. **PHP layer ถูก obfuscate 100%** — ไฟล์ PHP 191 จาก 243 ไฟล์ที่ root เป็น payload เข้ารหัส (base64 + zlib) ที่ถูก `eval()` ผ่าน `run.php`
+   - ใน Phase นี้ทำ **static decode** (ไม่ execute) สำเร็จ **191/191 ไฟล์** และวิเคราะห์ได้ตามปกติ
+   - อย่างไรก็ตาม **ไม่มีการ execute ใด ๆ** ตาม Safety Rule ข้อ 7 และไม่มี runtime documentation
+2. **ไม่มี Database จริงให้ตรวจ** — วิเคราะห์จาก SQL dump เท่านั้น (`sql/ATLANTA_OPERATOR.sql`, 29 ตาราง)
+   - **ไม่มี Sequence / Trigger / View / Procedure ใน dump** → รายการเหล่านี้เป็น `UNKNOWN`
+3. **ไม่มี Build descriptor**（ไม่มี `build.xml`, `pom.xml`, `composer.json`) → dependency version มาจาก `WEB-INF/lib` และ `class/` เท่านั้น
+4. **Source = production copy ที่มี backup files ปนอยู่** (764 ไฟล์ `.java` และ PHP/properties ที่มีวันที่ในชื่อ) → ต้องยืนยันว่าไฟล์ใดคือ "active"
+5. **ไม่มีการเชื่อมต่อ Production DB, ไม่มีการยิง attack, ไม่มีการ deploy** ตาม Safety Rules
+
+---
+
+## 4. Final Report (สรุปตัวเลข)
+
+| # | รายการ | ค่า | หลักฐาน |
+|---|---|---|---|
+| 1 | จำนวนไฟล์ทั้งหมด (ใต้ `legacy/`) | **7,228** | `find legacy -type f` |
+| 2 | ไฟล์ที่วิเคราะห์สำเร็จ | **3,201** (ดู §4.1) | — |
+| 3 | Module ที่ค้นพบ | **14 logical modules** / 120 PHP endpoints | `02-reverse-engineering/` |
+| 4 | Database Tables | **29** (28 business + 1 tooling artifact) | `06-database/01-table-inventory.md` |
+| 5 | External Integrations | **11** | `01-discovery/05-integrations.md` |
+| 6 | Security Findings | **26** (Critical 4 / High 10 / Medium 9 / Low 3) | `04-security/01-security-assessment.md` |
+| 7 | Unknown / Clarification | **23** | `03-requirements/02-unknowns-and-clarifications.md` |
+| 8 | Architecture Recommendation | Modular Monolith + Next.js + Spring Boot บน K8s | `05-architecture/03-target-architecture.md` |
+| 9 | Roadmap | 6 phases / ~14 เดือน | `07-operations/01-modernization-roadmap.md` |
+| 10 | First Vertical Slice | **Credit Limit Search & Maintenance** | `07-operations/03-first-vertical-slice.md` |
+
+### 4.1 รายละเอียดการวิเคราะห์ไฟล์
+
+| กลุ่ม | จำนวน | สถานะ |
+|---|---|---|
+| PHP root (functional endpoints) | 243 | ✅ 243 วิเคราะห์ได้ (191 decode + 52 plaintext) |
+| PHP third-party (`class/PHPExcel`, `tcpdf`, `pchart*`, `nusoap.php`) | 414 | ⚠️ ระบุเวอร์ชัน/ความเสี่ยง แต่ไม่อ่านทุกบรรทัด (ไม่ใช่ business logic) |
+| Java application source (`com/`) | 3,023 | ✅ โครงสร้าง + runtime ทั้งหมด; 764 เป็น dated backup (ไม่วิเคราะห์เชิงลึก) |
+| Java Axis `samples/` (third-party demo) | 131 | ❌ ไม่วิเคราะห์ — ไม่ใช่ระบบงาน (ต้องยืนยันก่อนลบ) |
+| `.class` binaries | 2,396 | ❌ ไม่ decompile (bytecode major=46 → JDK 1.2) |
+| SQL dump | 2 | ✅ ทั้ง 2 ไฟล์ |
+| Config (`*.properties`) | 50 | ✅ ตรวจ key ทั้งหมด (ค่าถูก redact) |
+| WSDL/XSD/wsdd | 30 wsdd + 27 wsdl + 9 xsd | ✅ service inventory |
+| Assets (gif/png/font/css/js) | ~1,300 | ❌ ไม่เกี่ยว business logic |
+
+> **สรุป:** วิเคราะห์สำเร็จ **3,201 ไฟล์** = 100% ของไฟล์ที่มี business logic ที่อ่านได้ใน Phase นี้
+
+---
+
+## 5. สิ่งที่ห้ามทำจนกว่าจะได้รับอนุมัติ
+
+- ❌ Rewrite / แก้ไข legacy source
+- ❌ Deploy application ใหม่
+- ❌ เชื่อมต่อ Production Database
+- ❌ เปิดเผย secrets (เอกสารนี้ระบุ *ตำแหน่ง* ของ secret แต่ **ไม่แสดงค่า**)
+
+**Next gate:** Review เอกสารชุดนี้ → อนุมัติ ADR (`05-architecture/06-adr.md`) → อนุมัติ First Vertical Slice → เริ่ม Phase 0 (baseline & harness)
