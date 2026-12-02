@@ -19,3 +19,12 @@
 |---|---|
 | [`api-deployment-routing-inventory.md`](api-deployment-routing-inventory.md) | Source endpoint vs Runtime endpoint + routing rules |
 | [`api-consumer-impact-and-change-governance.md`](api-consumer-impact-and-change-governance.md) | Change class C0–C4, approval workflow, versioning |
+
+### รอบสอง — Gap Closure (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`api-consumer-inventory-template.md`](api-consumer-inventory-template.md) | template + register ของ consumer (7 ยืนยัน, ~58 UNKNOWN) |
+| [`api-contract-regression-plan.md`](api-contract-regression-plan.md) | execution plan + gate G-1…G-8 + quirk Q-1…Q-10 |
+
+> `03-api-contract-test-strategy.md` = **เทคนิคการทดสอบ** · `api-contract-regression-plan.md` = **แผนดำเนินการ + gate**

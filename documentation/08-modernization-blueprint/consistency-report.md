@@ -115,3 +115,56 @@ BLUEPRINT_READY_FOR_HUMAN_REVIEW
 | พร้อมให้มนุษย์ตรวจ + อนุมัติ | ✅ |
 
 **ยังไม่พร้อมสำหรับ implementation** จนกว่า: (1) อนุมัติ Blueprint, (2) spike Boot/Java เสร็จ, (3) ได้ Oracle sandbox, (4) ปิด CLR blocking (032/034/036/040)
+
+---
+
+## 8. Phase 3 validation (2026-12-02)
+
+> รอบ: Blueprint Gap Closure & Technical Readiness · ผลลัพธ์: **`PHASE_3_DOCUMENTATION_READY_FOR_HUMAN_REVIEW`**
+
+### 8.1 Correction Log (Phase 3)
+
+| # | เรื่อง | เดิม | ใหม่ | หลักฐาน |
+|---|---|---|---|---|
+| X-14 | จำนวน module | "~120 modules" (จากจำนวนไฟล์) | **31 module** (19 PHP + 10 Java + 2 dead) | `migration/legacy-module-migration-matrix.md` §0 |
+| X-15 | จำนวน SOAP service | "44 services" | **37 business** + 7 Axis demo/admin | `server-config.wsdd` |
+| X-16 | ผู้เขียน `CUSTOMER` | อนุมานว่าเป็น `credit` | **2 UI PHP** (`customer.php`, `process_credit.php`); **Java ไม่เขียน** | decoded source + grep |
+| X-17 | `SUB_CREDIT_LIMIT` | ตารางซ้ำของ credit | เขียนโดย **Java เท่านั้น** จาก OCS event 200/222 (key = MSISDN) | `InsertEvent.LogCreditLimitEvent` |
+| X-18 | Event claim | "มี CAS = ปลอดภัย" | CAS ถูก แต่ **ไม่มี lease/heartbeat/reaper** → ค้างถาวรได้ | `InsertEvent.LockAsynEvent` |
+| X-19 | UI session | สันนิษฐานว่าแชร์ได้ | **แชร์ไม่ได้** (PHP session vs OIDC) → ADR-016 two sessions | `login.php`, `main.php` |
+| X-20 | DML จาก JSP | ไม่มี | `util.jsp` (web root) มี INSERT/UPDATE | `util.jsp:287,489` |
+
+### 8.2 Validation Results (Phase 3)
+
+| # | เงื่อนไข | ผล | หลักฐาน |
+|---|---|---|---|
+| V-13 | Markdown links ทุกไฟล์ | ✅ broken = 0 | script ตรวจ relative links |
+| V-14 | ADR ↔ Architecture Baseline | ✅ P-18…P-23 + §7.1 สอดคล้อง ADR-016…020 | baseline §1, adr/README |
+| V-15 | API contract ↔ compatibility strategy | ✅ ADR-015 + `api/02` + `api-contract-regression-plan.md` + harness spike | ไฟล์ทั้ง 3 |
+| V-16 | DB ownership ↔ migration strategy | ✅ ADR-020 + `legacy-writer-inventory` + `database-cutover-readiness` | ไฟล์ทั้ง 3 |
+| V-17 | Integration reliability ↔ worker design | ✅ ADR-017 + state machine + runbook | `integration/*` |
+| V-18 | Security boundary ↔ authentication architecture | ✅ ADR-018 + network flow requirements; OIDC = Web UI เท่านั้น | `security/*` |
+| V-19 | Sprint plan ↔ sprint readiness | ✅ Gate A–G + Sprint 0 Entry Gate (A/B/C) | `roadmap/*` |
+| V-20 | CLR/ISM ↔ evidence | ✅ ไม่มี CLR ถูกปิดใน Phase 3 | `need-clarification.md` §4.2/4.5 |
+| V-21 | legacy ไม่ถูกแก้ / ไม่มี production code | ✅ `git status -- legacy` = 0 | git |
+| V-22 | ไม่มี secret/credential เพิ่ม | ✅ password ใน properties ถูก redact | เอกสารทุกไฟล์ |
+| V-23 | ไม่มีผลทดสอบที่แต่งขึ้น | ✅ spike ทุกไฟล์ = `NOT_EXECUTED` / `PENDING` | `technical-spikes/*` |
+
+### 8.3 ข้อสังเกตที่ยังไม่แก้ (โดยเจตนา)
+
+| # | เรื่อง | เหตุผล |
+|---|---|---|
+| N-1 | ตัวเลข SLA/RTO/RPO ยังว่าง | ต้องธุรกิจอนุมัติ (CLR-017) |
+| N-2 | Consumer ยังไม่ครบ | ต้อง access log (CLR-036) — ห้ามเดา |
+| N-3 | Credit source of truth ยังไม่ตัดสิน | ต้อง business decision (CLR-040) |
+| N-4 | On-call/severity ยังไม่ระบุ | ต้อง Ops/Business (CLR-043) |
+| N-5 | Spike ไม่มีผลลัพธ์ | Phase นี้เป็น documentation เท่านั้น |
+
+### 8.4 สรุปสถานะ Phase 3
+
+```text
+Documentation: PHASE_3_DOCUMENTATION_READY_FOR_HUMAN_REVIEW
+Implementation: NOT READY (Blocking gates ยังไม่ผ่าน — ดู roadmap/sprint-0-entry-gate.md)
+Legacy source : UNCHANGED
+Oracle        : NOT CONNECTED
+```

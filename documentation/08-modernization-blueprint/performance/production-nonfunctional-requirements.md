@@ -195,3 +195,18 @@
 ## 13. Open Items
 
 CLR-017 (SLA/RTO/RPO), CLR-018 (volume), CLR-019 (retention), CLR-028 (maintenance window), CLR-036 (traffic), CLR-043 (operational model), CLR-022 (PDPA), CLR-029 (audit)
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนด NFR สำหรับระบบ 24x7 พร้อมป้ายกำกับว่าตัวเลขใดเป็นข้อเสนอ |
+| **Scope** | latency, throughput, availability, retention, capacity |
+| **Evidence / Source** | legacy config (`NoOfWorker`, pool size); ไม่มี SLA ที่อนุมัติ |
+| **Decision / Recommendation** | ทุกตัวเลขเป็น PROPOSED จนธุรกิจอนุมัติ |
+| **Open Questions** | CLR-017 (SLA/SLO/RTO/RPO), CLR-018 (traffic) |
+| **Risks** | ใช้ตัวเลขที่ยังไม่อนุมัติไป sizing → ระบบไม่พอหรือเกินงบ |
+| **Acceptance Criteria** | ทุก NFR มีป้าย PROPOSED/APPROVED + ผู้อนุมัติ |
+| **Related Documents** | ADR-019, `../deployment/24x7-high-availability-and-disaster-recovery.md` |

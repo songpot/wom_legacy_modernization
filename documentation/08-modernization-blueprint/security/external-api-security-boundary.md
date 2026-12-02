@@ -224,3 +224,18 @@ Layer 6  Audit      : ทุก call → security event               (App)
 | CLR-044 | Network flow inventory (VIP/port/TLS/DNS) | Network + API Owner | **OPEN** |
 | CLR-022 | PDPA/GDPR requirement ต่อ MSISDN/IMSI | Compliance | OPEN |
 | CLR-051 | `check_env.php` / debug endpoint ที่เปิดอยู่จริง | Ops | OPEN (ใหม่) |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนดขอบเขตความปลอดภัยของ external API ที่ระบบภายนอกเรียก WOM โดยตรง |
+| **Scope** | REST, bridge, SOAP (NuSOAP/Axis), JSP utilities ที่ reachable |
+| **Evidence / Source** | ไม่มี application-layer auth ใน source; path-based dispatch; CLR-034/041 |
+| **Decision / Recommendation** | network compensating controls (allowlist/mTLS/VPN) + operation allowlist — ADR-018 |
+| **Open Questions** | CLR-034 (control ที่มีจริง), CLR-041 (owner), CLR-044 (IP list) |
+| **Risks** | ถ้า network control ไม่มีจริง = ช่องโหว่ระดับ critical |
+| **Acceptance Criteria** | ทุก endpoint มี control + เจ้าของ; ไม่มี endpoint ที่ไม่มีทั้ง control และเจ้าของ |
+| **Related Documents** | `network-flow-and-security-requirements.md`, ADR-018, `authentication-architecture.md` |

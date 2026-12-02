@@ -226,3 +226,18 @@
 | CLR-044 | network flow/port/TLS | Network |
 | CLR-053 | Comverse idempotency + compensation (**ใหม่**) | OCS/Comverse owner |
 | CLR-054 | runbook/manual recovery ที่มีอยู่จริง (**ใหม่**) | Ops |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนด reliability profile ต่อ integration (timeout/retry/idempotency/compensation) |
+| **Scope** | 14 integration ที่พบใน config + source |
+| **Evidence / Source** | config properties (host/port), call sites, `WorkerChild`, `WOM*.properties` |
+| **Decision / Recommendation** | retry ตาม operation class (อ่านซ้ำได้/เขียนซ้ำไม่ได้); financial = no auto-retry |
+| **Open Questions** | CLR-042 (owner), CLR-048 (WO/SCG), CLR-053 (Comverse), CLR-055 (event ค้าง) |
+| **Risks** | retry ผิดประเภท → double charge/double provision |
+| **Acceptance Criteria** | ทุก integration มี owner + timeout + retry + failure handling + reconciliation |
+| **Related Documents** | `event-processing-state-machine.md`, `integration-recovery-runbook.md`, ADR-017 |

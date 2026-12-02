@@ -19,6 +19,6 @@
 
 | ไฟล์ | เนื้อหา |
 |---|---|
-| [`legacy-module-migration-matrix.md`](legacy-module-migration-matrix.md) | 34 module + evidence + dependency + acceptance |
+| [`legacy-module-migration-matrix.md`](legacy-module-migration-matrix.md) | 31 module + evidence + dependency + acceptance |
 | [`legacy-module-disposition-report.md`](legacy-module-disposition-report.md) | Replace/Wrap/Retire + เหตุผลต่อ module |
 | [`ui-coexistence-architecture.md`](ui-coexistence-architecture.md) | routing, session boundary (สองชุด), rollback, retirement criteria |

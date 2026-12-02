@@ -37,3 +37,7 @@
 |---|---|
 | [`integration-reliability-matrix.md`](integration-reliability-matrix.md) | 14 integration + retry policy ต่อ operation class |
 | [`event-processing-state-machine.md`](event-processing-state-machine.md) | 11 states, lease/reaper, dead letter, replay |
+
+| [`integration-recovery-runbook.md`](integration-recovery-runbook.md) | runbook RB-01…RB-08 (manual recovery, reconciliation, escalation) |
+
+> owner ต่อ integration ยังเป็น **UNKNOWN** — recovery runbook ทำได้แต่ยังไม่มีผู้รับผิดชอบยืนยัน

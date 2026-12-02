@@ -1,307 +1,242 @@
-# Phase 3 — Blueprint Gap Closure Report
+# Phase 3 — Blueprint Gap Closure & Technical Readiness Report
 
 | | |
 |---|---|
-| **Status** | **`PHASE_3_BLUEPRINT_GAP_CLOSURE_READY_FOR_HUMAN_REVIEW`** |
-| **Branch** | `feature/phase-2-modernization-blueprint` |
-| **Phase** | 3 — Blueprint Gap Closure & Architecture Deep Dive |
-| **Scope** | Documentation / analysis / architecture design เท่านั้น — **ไม่มีการเขียน production code, ไม่ migrate, ไม่ deploy** |
-| **Legacy source** | read-only — ไม่ถูกแก้ไขแม้แต่ไฟล์เดียว |
-| **Production Oracle** | ไม่เชื่อมต่อ |
+| **Purpose** | รายงานผล Phase 3 ครบทุก Workstream พร้อมสถานะความพร้อมและสิ่งที่ต้องตัดสินใจ |
+| **Scope** | Documentation / analysis / architecture / spike planning เท่านั้น |
+| **Decision / Recommendation** | เอกสารพร้อมสำหรับ Human Review แต่ **ยังไม่พร้อม implementation** (Blocking gate ยังไม่ผ่าน) |
+| **Status** | **`PHASE_3_DOCUMENTATION_READY_FOR_HUMAN_REVIEW`** |
+| **Branch / Base** | `feature/phase-2-modernization-blueprint` · base `8fe3ea8` |
+| **Legacy source** | **UNCHANGED** (`git status -- legacy` = 0) |
+| **Oracle** | **NOT CONNECTED** · ไม่มี migration script · ไม่มี deploy |
 | **วันที่** | 2026-12-02 |
+| **Related** | `roadmap/sprint-0-entry-gate.md`, `need-clarification.md`, `consistency-report.md`, ADR-016…020 |
 
-> ❗ สถานะนี้ **ไม่ใช่** `IMPLEMENTATION_APPROVED`
+> ❗ สถานะนี้ **ไม่ใช่** `IMPLEMENTATION_APPROVED` / `IMPLEMENTATION_READY`
 > ห้ามเริ่ม Sprint 0 / Sprint Implementation / Production Development จนกว่า Project Owner จะอนุมัติ Blueprint อย่างเป็นทางการ
 
 ---
 
-## 1. Summary
+## 1. Workstreams ที่ทำเสร็จ
 
-Phase 3 ปิดช่องว่างของ Blueprint ด้วยการตรวจ source จริง (ไม่ใช่สรุปจากเอกสารเดิม) และสร้างเอกสาร 12 ฉบับ + ADR 5 ฉบับ + อัปเดต 4 ฉบับ
-
-**ข้อค้นพบที่เปลี่ยนความเข้าใจเดิม (สำคัญที่สุด 8 ข้อ):**
-
-| # | เดิมเข้าใจว่า | หลักฐานใหม่ | ผลต่อ Blueprint |
+| WS | เรื่อง | ผลลัพธ์ | สถานะ |
 |---|---|---|---|
-| 1 | "PHP UI ~120 modules" | 120 คือ **จำนวนไฟล์** ไม่ใช่ module → functional module = **22** | module count และ roadmap เปลี่ยน |
-| 2 | "44 SOAP services = business" | 37 เป็น business, 7 เป็น Axis demo/admin | scope การ port SOAP ลดลง |
-| 3 | credit ถูกเขียนโดย module `credit` | `CUSTOMER` ถูกเขียนโดย **2 UI PHP** (`customer.php`, `process_credit.php`) และ **Java ไม่เขียน `CUSTOMER` เลย** | CLR-032 มีหลักฐานชัดขึ้น — ต้อง column-level หรือ option อื่น |
-| 4 | `SUB_CREDIT_LIMIT` เป็นคู่แข่งของ `CUSTOMER` | เขียนโดย **Java เท่านั้น** จาก OCS event 200/222, key = MSISDN, `CREDIT_LIMIT_TYPE` เป็น rate-band string | เป็น **คนละ data path** ไม่ใช่ตารางซ้ำ |
-| 5 | event processing ใช้ CAS claim (ดีแล้ว) | CAS ถูกต้องแต่ **ไม่มี lease/heartbeat/reaper** → event ค้าง `-1` ได้ตลอดกาล | ต้องมี ADR-017 + lease/reaper |
-| 6 | legacy UI ใช้ session ร่วมกับระบบใหม่ได้ | PHP session + MD5 แยกจาก OIDC โดยสิ้นเชิง → **แชร์ไม่ได้ถ้าไม่แก้ legacy** | UI coexistence = two independent sessions (ADR-016) |
-| 7 | ไม่มี DML จาก JSP | **`util.jsp` ที่ web root มี INSERT/UPDATE** `tm_document_numbers` / `account_history` | เพิ่ม module MOD-JAVA-JSP-01 (retire) + security gap |
-| 8 | `process_credit.php` เป็น CRUD ธรรมดา | เป็น **business rule engine**: อ่าน `credit_history` ตาม `billed_amount` → เขียน `CUSTOMER.auto_credit_limit` → เรียก Comverse | ต้องมี CLR-058 ก่อน implement credit |
+| **A** | Architecture & Migration Gaps | module matrix (31) + disposition + UI coexistence | ✅ เสร็จ (owner ยังว่าง) |
+| **B** | API Compatibility & External Security | routing inventory, consumer template, regression plan, security boundary, change governance | ✅ เสร็จ (consumer/harness ยังขาด) |
+| **C** | Database Ownership & Data Migration | writer inventory, credit lineage, DBA package §7, cutover readiness | ✅ เสร็จ (owner = BLOCKING) |
+| **D** | Integration Reliability & Event Processing | reliability matrix (14), state machine, recovery runbook | ✅ เสร็จ (owner ยังว่าง) |
+| **E** | 24x7 Ops / HA-DR / Security | HA-DR architecture, network flow requirements, monitoring & incident response | ✅ เสร็จ (ตัวเลขยังรออนุมัติ) |
+| **F** | Technical Spike & Sprint 0 Readiness | 6 spike plan + Sprint 0 Entry Gate (A/B/C) | ✅ แผนเสร็จ / ⛔ ยังไม่ executed |
+| — | Governance | NEED_CLARIFICATION (CLR-013…063), consistency report, baseline, ADR-016…020 | ✅ เสร็จ |
 
 ---
 
-## 2. Current Branch & Commit
+## 2. เอกสารที่สร้าง / แก้ไข
 
-| รายการ | ค่า |
+### 2.1 สร้างใหม่ — Workstream A–E (รอบแรก)
+
+| ไฟล์ | เนื้อหา |
 |---|---|
-| Branch | `feature/phase-2-modernization-blueprint` |
-| Base commit (ก่อน Phase 3) | `8fe3ea8` — `docs: align clarification register range with new items` |
-| Commit ของ Phase 3 | ดู §18 (สร้างหลัง validation ผ่าน) |
-| Working tree ก่อนเริ่ม | clean (ยืนยันด้วย `git status --short` = ว่าง) |
+| `migration/legacy-module-migration-matrix.md` | 31 module + §1.4 summary matrix (REPLACE/WRAP/RETAIN TEMPORARILY/RETIRE) |
+| `migration/legacy-module-disposition-report.md` | เหตุผล disposition ต่อ module |
+| `migration/ui-coexistence-architecture.md` | routing, session boundary (สองชุด), rollback, retirement criteria |
+| `api/api-deployment-routing-inventory.md` | source vs runtime endpoint, context path, 10 runtime gaps |
+| `security/external-api-security-boundary.md` | control assessment, 15 gaps, compensating controls |
+| `api/api-consumer-impact-and-change-governance.md` | change class C0–C4, approval flow |
+| `integration/integration-reliability-matrix.md` | 14 integration + retry ต่อ operation class |
+| `integration/event-processing-state-machine.md` | 11 states, lease/reaper, dead letter, replay |
+| `performance/production-nonfunctional-requirements.md` | NFR + ป้ายกำกับตัวเลข + benchmark plan |
+| `deployment/24x7-high-availability-and-disaster-recovery.md` | HA/DR/deployment/rollback/ops |
+| `database/legacy-writer-inventory.md` | writer ต่อตาราง + hidden writer |
+| `database/credit-data-lineage-and-source-of-truth.md` | 4 write paths + hypotheses (ไม่ตัดสิน SoT) |
 
----
+### 2.2 สร้างใหม่ — รอบสอง (ปิดช่องว่างของ Workstream B/C/D/E/F)
 
-## 3. Files Created (12)
-
-| # | ไฟล์ | หัวข้อ |
-|---|---|---|
-| 1 | `migration/legacy-module-migration-matrix.md` | 34 modules + evidence + dependencies |
-| 2 | `migration/legacy-module-disposition-report.md` | Replace/Wrap/Retire + เหตุผล |
-| 3 | `migration/ui-coexistence-architecture.md` | routing, session boundary, rollback, retirement criteria |
-| 4 | `api/api-deployment-routing-inventory.md` | source vs runtime endpoint, 10 ช่องว่าง runtime |
-| 5 | `security/external-api-security-boundary.md` | 17+ evidence, 15 gaps, 11 improvements |
-| 6 | `api/api-consumer-impact-and-change-governance.md` | change class C0–C4, approval flow |
-| 7 | `integration/integration-reliability-matrix.md` | 14 integrations + retry policy ต่อ operation class |
-| 8 | `integration/event-processing-state-machine.md` | 11 states, lease/reaper, dead letter, replay |
-| 9 | `performance/production-nonfunctional-requirements.md` | NFR + ป้ายกำกับตัวเลข + benchmark plan |
-| 10 | `deployment/24x7-high-availability-and-disaster-recovery.md` | HA/DR/deployment/rollback/ops |
-| 11 | `database/legacy-writer-inventory.md` | writer ต่อตาราง + hidden writer |
-| 12 | `database/credit-data-lineage-and-source-of-truth.md` | 4 write paths + 5 hypotheses (ไม่ตัดสิน SoT) |
-| 13 | `phase-3-gap-closure-report.md` | เอกสารนี้ |
-
-**ADR ใหม่ (5):** `adr/ADR-016-full-modernization-scope-and-ui-coexistence.md`, `ADR-017-event-processing-guarantee.md`, `ADR-018-external-api-security-boundary.md`, `ADR-019-24x7-availability-and-dr.md`, `ADR-020-legacy-write-ownership-transfer.md`
-
----
-
-## 4. Files Updated (5)
-
-| ไฟล์ | สิ่งที่เพิ่ม |
+| ไฟล์ | เนื้อหา |
 |---|---|
-| `database/oracle-dba-request-package.md` | §7 ใหม่: writer audit, credit sample (masked), NLS/JDBC, network, backup/restore, DBA-Q-13…22 |
-| `need-clarification.md` | CLR-046…CLR-059 + ปรับสถานะ 8 รายการ + รายการที่ห้ามปิด |
-| `architecture-decision-baseline.md` | 6 decision ใหม่, P-18…P-23, §7.1 doc map |
+| `api/api-consumer-inventory-template.md` | template + register (7 รายยืนยัน, ~58 UNKNOWN) |
+| `api/api-contract-regression-plan.md` | execution plan + gate G-1…G-8 + quirk Q-1…Q-10 |
+| `database/database-cutover-readiness.md` | Gate DB-1…DB-8 + expand/contract + reconciliation |
+| `integration/integration-recovery-runbook.md` | runbook RB-01…RB-08 ต่อ integration |
+| `security/network-flow-and-security-requirements.md` | flow inventory template + NR-01…NR-10 + zone model |
+| `operations/monitoring-and-incident-response.md` | metrics/alerts/dashboards, severity (PROPOSED), on-call, secret/cert rotation |
+| `roadmap/sprint-0-entry-gate.md` | Gate A/B/C (Documentation / Spike / Implementation Ready) |
+| `technical-spikes/spike-boot-java-compat.md` | Java/Boot/SOAP stack (S-1…S-8) |
+| `technical-spikes/spike-poc-database.md` | PostgreSQL candidate test matrix |
+| `technical-spikes/spike-poc-isolation.md` | isolation proof + negative test |
+| `technical-spikes/spike-api-contract-test-harness.md` | harness design + C-1…C-13 |
+| `technical-spikes/spike-worker-outbox.md` | lease/claim/crash/idempotency (W-1…W-12) |
+| `technical-spikes/spike-cicd-security.md` | pipeline P-1…P-12 + negative test |
+| `operations/README.md`, `technical-spikes/README.md` | index + กติกา |
+
+### 2.3 สร้างใหม่ — ADR
+
+`adr/ADR-016` (scope + UI coexistence) · `ADR-017` (event processing) · `ADR-018` (external API security boundary) · `ADR-019` (24x7 HA/DR) · `ADR-020` (write ownership transfer) — **PROPOSED ทั้งหมด**
+
+### 2.4 แก้ไข
+
+| ไฟล์ | สิ่งที่เพิ่ม/แก้ |
+|---|---|
+| `README.md` | Phase 3 map + operations/technical-spikes + status |
+| `architecture-decision-baseline.md` | decision ใหม่ 6 ข้อ, P-18…P-23, §7.1 doc map |
+| `need-clarification.md` | CLR-046…CLR-063, ปรับสถานะเดิม, §4.5 gate mapping |
+| `consistency-report.md` | §8 Phase 3 (X-14…X-20, V-13…V-23) |
 | `roadmap/sprint-readiness-checklist.md` | Gate G (G-1…G-10) + sprint mapping |
+| `database/oracle-dba-request-package.md` | §7 writer audit / credit sample / NLS / backup / DBA-Q-13…22 |
 | `adr/README.md` | index ADR-016…020 |
+| `migration|api|integration|database|security|deployment|performance/README.md` | index ของไฟล์ใหม่ |
 
 ---
 
-## 5. Legacy Modules ที่ตรวจพบ
+## 3. Findings สำคัญ
 
-| Component | จำนวน | หมายเหตุ |
-|---|---|---|
-| Java files | 3,160 | 897 เป็น snapshot/sample → live 2,263 |
-| PHP files | 657 | 126 snapshot → live 531 (root 120) |
-| JSP (web root) | 7 | **`util.jsp` มี DML** |
-| Axis `<service>` | 44 | business 37 + demo/admin 7 |
-| **Module (functional)** | **34** | 22 PHP + 10 Java + 2 dead |
-
----
-
-## 6. Migration Coverage
-
-| ตัวชี้วัด | ค่า | Denominator | ยังไม่ครบ |
+| # | Finding | หลักฐาน | ผลต่อแผน |
 |---|---|---|---|
-| Module ที่มี disposition | **34 / 34** | module ที่พบทั้งหมด | — (แต่ owner ยังว่าง) |
-| Module ที่มี target module | 29 / 34 | ทั้งหมด | 5 = retire/no-target (SQL bridge, DDL job, JSP, dead×2) |
-| Module ที่มี evidence path | **34 / 34** | ทั้งหมด | — |
-| Module ที่มี **named owner** | **0 / 34** | ทั้งหมด | ❗ ต้องกรอกก่อนอนุมัติ |
-| Module ที่มี acceptance criteria | 34 / 34 (ระดับ module) | — | criteria เชิงตัวเลขยังไม่มี |
-
-> ❗ Coverage 100% ในเชิง "มี disposition" แต่ **0% ในเชิง "มีเจ้าของ"** — นี่คือช่องว่างที่สำคัญที่สุดที่เหลือ
+| F-1 | จำนวน module จริง = **31** (19 PHP + 10 Java + 2 dead) ไม่ใช่ ~120 | นับจาก source | roadmap/effort ต้องปรับ |
+| F-2 | SOAP business service = **37** (จาก 44 declaration) | `server-config.wsdd` | ลด scope ที่ต้อง port |
+| F-3 | `CUSTOMER` เขียนโดย **2 UI PHP**; Java ไม่เขียนเลย | decoded `customer.php`, `process_credit.php`; grep `com/` = 0 | ownership ต้องตัดสิน (CLR-032) |
+| F-4 | `SUB_CREDIT_LIMIT` เขียนโดย **Java เท่านั้น** (OCS event 200/222, key = MSISDN, type = rate-band) | `InsertEvent.LogCreditLimitEvent` | credit มี 2 data path ที่ไม่ sync |
+| F-5 | Event claim มี CAS แต่ **ไม่มี lease/heartbeat/reaper** | `InsertEvent.LockAsynEvent` | ต้องมี ADR-017 + reaper |
+| F-6 | Legacy UI session แชร์กับ OIDC ไม่ได้ | `login.php` (MD5 + `$_SESSION`) | two-session coexistence (ADR-016) |
+| F-7 | `util.jsp` ที่ web root มี INSERT/UPDATE + debug pages | `util.jsp:287,489`; `ThreadList.jsp`, `fingerprint.jsp` | เพิ่ม MOD-JAVA-JSP-01 (RETIRE) + security gap |
+| F-8 | `process_credit.php` ไม่มี transaction boundary และเรียก Comverse หลัง update DB | decoded source | credit write path เสี่ยง partial state |
+| F-9 | 6 integration เป็น financial/irreversible | reliability matrix §2 | ห้าม auto-retry |
+| F-10 | External API ไม่มี application-layer auth ที่ใดเลย | security boundary §1 | ต้องใช้ network control (ADR-018) |
 
 ---
 
-## 7. API Coverage
+## 4. Blocking Issues
 
-| ตัวชี้วัด | ค่า | Denominator |
+| # | Blocking | CLR | Gate ที่ติด | Owner |
+|---|---|---|---|---|
+| B-1 | ไม่มี named owner ต่อ module/integration | CLR-015, CLR-042 | A-9 | Business + Eng Mgmt |
+| B-2 | `CUSTOMER` ownership + credit source of truth | CLR-032, CLR-040 | C-6, C-7 | Business + Architect + DBA |
+| B-3 | Network/security control inventory | CLR-034, CLR-041 | (security gate) | Network + Security |
+| B-4 | Consumer list + traffic profile | CLR-036 | C-8 | API Owner |
+| B-5 | DB hidden writer audit (trigger/job/grant) | CLR-056 | A-6, C-7 | DBA |
+| B-6 | Credit business rule (`process_credit.php`) + Comverse idempotency | CLR-058, CLR-053 | C-6 | Business + OCS owner |
+| B-7 | HLR commands ที่ห้าม automate | CLR-026 | (provisioning) | Network Ops |
+| B-8 | SLA/SLO/RTO/RPO/maintenance/on-call | CLR-017, CLR-043 | C-10 (go-live) | Business + Ops |
+| B-9 | ไม่มี environment สำหรับ spike (CI/POC DB/Oracle sandbox) | CLR-023, CLR-014, CLR-031 | B-5 | Platform + DBA |
+| B-10 | ไม่มี named owner ของ spike | CLR-063 | B-6 | Eng Mgmt |
+| B-11 | ไม่มี legacy reference environment สำหรับ fixture | — | C-8 | Ops + DBA |
+
+---
+
+## 5. CLR ที่ยังเปิด (สรุป)
+
+| สถานะ | จำนวน | ตัวอย่าง |
 |---|---|---|
-| REST/HTTP endpoint (source) | 13 | 13 ที่พบ |
-| SOAP PHP (NuSOAP) | 11 | 11 |
-| SOAP Java (business) | 37 | 37 (จาก 44 − 7 demo) |
-| JWS | 4 | 4 (dead candidate) |
-| **รวม endpoint ที่มี inventory record** | **65** | 65 |
-| Endpoint ที่รู้ **consumer จริง** | 3 (CBS, CRM callback, `adjustment_sms` ← Java) | 65 |
-| Endpoint ที่มี golden-master fixture | **0** | 65 |
-| Runtime endpoint ที่ยืนยันได้ | **0** | 65 (ต้อง access log) |
-
-**ช่องว่างหลัก:** consumer 62/65 = UNKNOWN, fixture 0/65, runtime path 0/65 → **compat layer ยังเริ่มไม่ได้**
+| **BLOCKING** | 10 | CLR-015, 026, 032, 034, 036, 040, 041, 053, 056, 058, 063 |
+| OPEN (ไม่บล็อกทันที) | 30+ | CLR-013, 017…025, 027…031, 033, 035, 037…039, 042…052, 054, 055, 057, 059…062 |
+| PARTIALLY ANSWERED | 4 | CLR-003, 036, 042, 045 |
+| **CLOSED / VERIFIED ใน Phase 3** | **0** | ✅ ถูกกติกา (ห้ามปิดด้วยการอนุมาน) |
 
 ---
 
-## 8. Integration Coverage
+## 6. Technical Spikes ที่ต้องทำ
 
-| ตัวชี้วัด | ค่า |
-|---|---|
-| Integration ที่ระบุ | **14** |
-| มี endpoint/timeout จาก config | 12 / 14 |
-| มี retry ที่พบใน legacy | 1 / 14 (HLR เท่านั้น) |
-| มี idempotency mechanism ที่ยืนยันได้ | 1 / 14 (CBS `EXTERNAL_FILE_RECORD_NR`) |
-| มี compensation | 1 / 14 (`RechargeRollBack`) |
-| มี reconciliation job | 1 / 14 (`HLR_VALIDITY` table) |
-| มี named owner | **0 / 14** |
-| Operation ที่เป็น financial/irreversible | **6** → ห้าม auto-retry |
-
----
-
-## 9. Database Writer Coverage
-
-| ตัวชี้วัด | ค่า | Denominator |
-|---|---|---|
-| ตารางที่มี DML จาก application (พิสูจน์ได้) | **20** | 20 |
-| ตารางที่มี writer มากกว่า 1 component | **4** (`CUSTOMER` 2, `NORMALISED_EVENT` 3+DDL, `PAYMENT` 2, `ATTACH_HISTORY` 2) | — |
-| ตารางที่ยืนยันว่า **ไม่มี** writer จาก app | 10 (reference/master data) | — |
-| ตารางที่ยัง **UNKNOWN** | 6 (`NORMALISED_EVENT_1479/1481/1481_2`, `NORMALISED_EVENT_TEMP`, `BULK_LOAD×3`, `SCG`, `PCF` type) | — |
-| Hidden writer ที่ต้องให้ DBA ตรวจ | **7 รายการ** (trigger, scheduler, cron, external app, manual SQL, bridge caller, ETL) | — |
-| ตารางที่มี transaction boundary ชัดเจน | **0** (PHP ไม่พบ transaction) | — |
-
-> 🔎 ข้อจำกัดที่บันทึกไว้: `execData.php`/`getdata.php` รับชื่อตารางจาก client → static analysis **พิสูจน์ไม่ได้ทั้งหมด** ต้องใช้ DB audit
-
----
-
-## 10. Security Findings
-
-| ระดับ | จำนวน | ตัวอย่าง |
-|---|---|---|
-| **Critical** | 6 | no auth บน external API, generic DML bridge, generic SELECT bridge, `adjustment_sms` ไม่มี auth, DDL จาก web, SQL injection |
-| High | 6 | MD5, ไม่มี CSRF, JSP ที่ web root, Axis admin/SOAPMonitor, ไม่มี authorization ต่อ operation, ไม่มี actor audit |
-| Medium | 3 | `allowedMethods="*"`, ไม่มี rate limit, PII ใน log/echo |
-| **รวม gaps** | **15** | |
-| Improvements ที่เสนอ (ไม่เปลี่ยน contract) | 11 | allowlist, mTLS, rate limit, audit, anomaly detection |
-| Improvements ที่ **เป็น breaking** (ห้ามทำตอนนี้) | 2 | ลบ debug echo, ปิด bridge endpoint |
-
-**สถานะ:** `SECURITY_BOUNDARY_INCOMPLETE` — ไม่สามารถสรุปว่าปลอดภัยหรือไม่ จนกว่า Network/Security จะให้ control inventory (CLR-034/041)
-
----
-
-## 11. 24x7 Architecture Findings
-
-| หัวข้อ | ผล |
-|---|---|
-| ตัวเลขที่ `CONFIRMED` | 2 ค่าเท่านั้น (DB pool 4–32, worker 4/64) |
-| SLA / RTO / RPO | **ไม่มี** → `REQUIRES_BUSINESS_APPROVAL` (CLR-017) |
-| SPOF ที่ใหญ่ที่สุด | Oracle (ต้อง DBA ยืนยัน HA/Data Guard) |
-| Legacy HA mechanism | ไม่มี (in-process pool, session บนเครื่องเดียว) |
-| Deployment strategy ที่เสนอ | rolling (default) / blue-green (major) / canary (compat) |
-| Zero-downtime conditions | 7 ข้อ — ยังไม่ผ่านข้อ 1, 2, 4 |
-| On-call / maintenance policy | **ไม่มี** → บล็อก go-live (CLR-043) |
-| DR drill | ไม่มีข้อมูล |
-
----
-
-## 12. NEED_CLARIFICATION Summary
-
-| สถานะ | จำนวน | รายการสำคัญ |
-|---|---|---|
-| **BLOCKING** | 8 | CLR-015, CLR-026, CLR-032, CLR-034, CLR-036, CLR-040, CLR-041, CLR-053, CLR-056, CLR-058 (บางส่วน) |
-| OPEN (ไม่บล็อก POC) | 25+ | CLR-013, 017, 018, 019, 020, 021, 022, 023, 024, 025, 027, 028, 029, 030, 031, 033, 035, 037, 038, 039, 042, 043, 044, 045, 046…059 |
-| PARTIALLY ANSWERED | 4 | CLR-003, CLR-036, CLR-042, CLR-045 |
-| **CLOSED / VERIFIED ใน Phase 3** | **0** | ✅ ถูกต้องตามกติกา (ห้ามปิดเอง) |
-| รายการใหม่ใน Phase 3 | **14** | CLR-046…CLR-059 |
-
----
-
-## 13. Blocking Items (ต้องแก้ก่อน proceed)
-
-| # | Blocking | ผลกระทบ | ใครต้องแก้ |
+| Spike | ต้องพิสูจน์ | Blocking สำหรับ | สถานะ |
 |---|---|---|---|
-| B-1 | **ไม่มี named owner ต่อ module/ตาราง** (CLR-015) | cutover ไม่ได้ | Business Owner |
-| B-2 | **`CUSTOMER` ownership + source of truth** (CLR-032/040) | production write path ไม่ได้ | Business + Architect + DBA |
-| B-3 | **Network/security control inventory** (CLR-034/041) | ยืนยัน exposure ไม่ได้ | Network + Security |
-| B-4 | **Consumer list + traffic** (CLR-036) | compat layer + retire ไม่ได้ | API Owner |
-| B-5 | **DB hidden writer audit** (CLR-056) | ownership transfer ไม่ได้ | DBA |
-| B-6 | **Credit business rule** (CLR-058, CLR-053) | implement credit ไม่ได้ | Business + OCS owner |
-| B-7 | **HLR commands ที่ห้าม automate** (CLR-026) | provisioning adapter ไม่ได้ | Network Ops |
-| B-8 | **On-call/maintenance/SLA** (CLR-017/043) | go-live ไม่ได้ | Business + Ops |
+| 1. Boot/Java/SOAP | version + SOAP fidelity (CXF/Axis2/sidecar) | ADR-003 finalize, port SOAP | `NOT_EXECUTED` |
+| 2. POC database | PostgreSQL candidate ผ่านเกณฑ์ | ADR-004 finalize | `NOT_EXECUTED` |
+| 3. POC isolation | ไม่มีทางถึง Oracle + synthetic only | Sprint 0 | `NOT_EXECUTED` |
+| 4. Contract harness | จับ diff ได้จริง (negative test) | compat layer | `NOT_EXECUTED` |
+| 5. Worker/outbox | lease/crash/idempotency | worker implementation | `NOT_EXECUTED` |
+| 6. CI/CD security | gate เป็น blocking + fail ได้จริง | Sprint 0 | `NOT_EXECUTED` |
+
+> ❗ **ไม่มีผลลัพธ์ใดถูกบันทึกใน Phase นี้** — ทุกช่องเป็น `PENDING`
 
 ---
 
-## 14. Architecture Decisions ที่เสนอ (รออนุมัติ)
+## 7. Sprint 0 Entry Gate (สรุป)
 
-| ADR | เรื่อง | สถานะ |
+| ระดับ | สถานะ | เหตุผล |
 |---|---|---|
-| ADR-016 | Full scope + UI coexistence (two independent sessions) | **PROPOSED** |
-| ADR-017 | Event processing: at-least-once + lease/reaper | **PROPOSED** |
-| ADR-018 | External API security boundary (network compensating controls) | **PROPOSED** |
-| ADR-019 | 24x7 availability/deployment/DR | **PROPOSED** (RTO/RPO NOT DECIDED) |
-| ADR-020 | Write ownership transfer บังคับด้วย DB privilege | **PROPOSED** |
+| **A. Documentation Ready** | 🟡 **PARTIAL** | เอกสารครบ + unknown บันทึกครบ แต่ human review (A-8) และ named owner (A-9) ยังไม่เกิด |
+| **B. Technical Spike Ready** | ⛔ **NOT READY** | ไม่มี environment (B-5) และไม่มีชื่อผู้รับผิดชอบ (B-6) |
+| **C. Implementation Ready** | ⛔ **NOT READY** | C-1…C-8 ยังไม่ผ่านทั้งหมด |
 
-**ยังไม่ finalize (คงเดิม):** ADR-003 (Boot/Java version), ADR-004 (POC engine), ADR-005 (broker), ADR-006 (logging storage)
+รายละเอียดต่อ gate: `roadmap/sprint-0-entry-gate.md`
 
 ---
 
-## 15. Technical Risks (ใหม่/ยกระดับ)
+## 8. Implementation Readiness
 
-| ID | Risk | ระดับ | ที่มา |
+```text
+Blueprint approval .............. ⛔ ยังไม่มีการอนุมัติ
+Technology version .............. ⛔ spike ยังไม่ทำ
+POC database .................... ⛔ spike ยังไม่ทำ
+POC isolation ................... ⛔ ยังไม่มี CI check
+CI/CD security gate ............. ⛔ ยังไม่มี pipeline
+Credit business rules ........... ⛔ CLR-002/003/032/040/053/058 เปิด
+Ownership (POC slice) ........... ⛔ CLR-032/040/056 เปิด
+API contract harness ............ ⛔ ยังไม่มี + ไม่มี legacy reference env
+Named owners .................... ⛔ 0/31 module, 0/14 integration
+```
+
+**สรุป: NOT Implementation Ready** — ห้ามประกาศ `IMPLEMENTATION_READY`
+
+---
+
+## 9. Recommended Next Action
+
+| ลำดับ | งาน | เจ้าของ | ต้องปิด CLR |
 |---|---|---|---|
-| R-P3-01 | Event ค้าง `-1` สะสม (ไม่มี reaper) | **High** | `InsertEvent` |
-| R-P3-02 | `CUSTOMER` มี 2 UI เขียนทับกันระหว่าง coexist | **High** | decoded source |
-| R-P3-03 | `CUSTOMER` vs `SUB_CREDIT_LIMIT` ไม่ sync | **High** | lineage analysis (H-5) |
-| R-P3-04 | `process_credit.php` ไม่มี transaction → partial state + Comverse fail | **High** | decoded source |
-| R-P3-05 | `util.jsp` (web root) มี DML | **High** | `util.jsp:287,489` |
-| R-P3-06 | Retire `execData` เร็ว → legacy UI 120 ไฟล์หยุด | **High** | decoded `credit.php` |
-| R-P3-07 | Static analysis มองไม่เห็น writer ผ่าน generic bridge | Medium | ข้อจำกัดวิธี |
-| R-P3-08 | Auth สองชุด → operator สับสน/session ค้าง | Medium | ADR-016 |
+| 1 | **Human Architecture Review** ของ Phase 3 (อนุมัติ/แก้/ตีกลับ) | Project Owner | — |
+| 2 | แต่งตั้ง named owner ต่อ module/integration + owner ของ spike | Eng Mgmt + Business | CLR-015, 042, 063 |
+| 3 | ส่ง `database/oracle-dba-request-package.md` §7 ให้ DBA | Project Owner → DBA | CLR-014, 048, 055, 056 |
+| 4 | ขอ access log 30–90 วัน (sanitized) + firewall/proxy config | Ops + Network | CLR-036, 044 |
+| 5 | ขอ network flow + security control inventory | Network + Security | CLR-034, 041 |
+| 6 | Business workshop: credit rule + `CUSTOMER`/`SUB_CREDIT_LIMIT` | Business + Architect | CLR-032, 040, 058, 059 |
+| 7 | จัด environment สำหรับ spike (CI runner, POC DB; Oracle sandbox ถ้าอนุมัติ) | Platform + DBA | CLR-023, 031 |
+| 8 | รัน spike 3 (isolation) + 6 (CI/CD) ก่อน — ไม่ต้องรอ Oracle | Dev + Platform | — |
+| 9 | เก็บ golden master fixture (ต้องมี legacy reference env) | Dev + Ops | CLR-036 |
+| 10 | หลังอนุมัติ + gate ผ่าน → Sprint 0 | ทั้งทีม | — |
 
 ---
 
-## 16. Human Decisions Required
-
-| # | ต้องการ decision | ตัวเลือก | ผู้อนุมัติ |
-|---|---|---|---|
-| D-1 | อนุมัติ Blueprint Phase 3 ทั้งชุด | อนุมัติ / แก้ไข / ตีกลับ | Project Owner |
-| D-2 | UI coexistence model | Option A (สอง session) / อื่น | Project Owner + Architect |
-| D-3 | Event guarantee | at-least-once (แนะนำ) / อื่น | Architect + Business |
-| D-4 | Security posture ของ legacy API | network compensating controls / ระงับการ expose | Security + Business |
-| D-5 | `CUSTOMER` ownership | A/B/C/D (ADR-009 §2) | Business + Architect |
-| D-6 | ลำดับ module ที่จะ migrate | ตาม CLR-016 | Business |
-| D-7 | SLA/RTO/RPO | ต้องกำหนด | Business + Ops |
-| D-8 | อนุมัติส่ง DBA request package | ใช่/ไม่ | Project Owner |
-
----
-
-## 17. Validation Results
+## 10. Validation Results
 
 | # | การตรวจ | ผล |
 |---|---|---|
-| 1 | Legacy source ไม่ถูกแก้ | ✅ `git status` ไม่มีไฟล์ใต้ `legacy/` |
-| 2 | ไม่มี production code / migration script | ✅ ไม่มีไฟล์นอก `documentation/` |
-| 3 | ไม่มี secret/credential ในเอกสาร | ✅ ค่า password ถูก redact ทั้งหมด (`<REDACTED>`) |
-| 4 | Markdown internal links | ✅ ตรวจแล้ว (ดู §17.1) |
-| 5 | ไม่มีอักขระ CJK/จีนในเอกสารใหม่ | ✅ ตรวจแล้ว |
-| 6 | ADR index ตรงกับไฟล์ | ✅ 15 → 20 (ADR-014 สงวน) |
-| 7 | Baseline สอดคล้องกับ ADR | ✅ เพิ่ม P-18…P-23 + §7.1 |
-| 8 | NEED_CLARIFICATION สอดคล้องทุกเอกสาร | ✅ CLR ที่อ้างในเอกสารใหม่มีอยู่ในทะเบียน |
-| 9 | ทุก module มี disposition | ✅ 34/34 |
-| 10 | ทุก API มี inventory record | ✅ 65/65 (runtime = UNKNOWN ระบุชัด) |
-| 11 | ทุก integration มี reliability record | ✅ 14/14 |
-| 12 | ทุก writer มี evidence หรือ UNKNOWN | ✅ |
-| 13 | Batch/scheduled job ไม่ถูกละเลย | ✅ ระบุ 4 + CLR-046 |
-
-### 17.1 รายละเอียดการตรวจ link/encoding
-
-- ตรวจ link ทุกไฟล์ `.md` ใต้ `documentation/08-modernization-blueprint/`
-- ตรวจว่าไม่มีลิงก์ชี้ไฟล์ที่ไม่มีอยู่
-- ตรวจ encoding ว่าไม่มีอักขระจีน/ญี่ปุ่น/เกาหลีหลุดเข้าเอกสาร (พบและแก้ระหว่างทาง 5 บรรทัด ใน 5 ไฟล์)
+| 1 | Markdown internal links | ✅ broken = 0 |
+| 2 | ADR index ↔ ไฟล์ | ✅ 20 ADR (ADR-014 สงวน) |
+| 3 | Baseline ↔ ADR | ✅ P-18…P-23, §7.1 |
+| 4 | API contract ↔ compat strategy/harness | ✅ |
+| 5 | DB ownership ↔ migration strategy | ✅ |
+| 6 | Integration reliability ↔ worker design | ✅ |
+| 7 | Security boundary ↔ authentication architecture | ✅ |
+| 8 | Sprint plan ↔ readiness | ✅ Gate A–G + Entry Gate A/B/C |
+| 9 | CLR/ISM ↔ evidence | ✅ ไม่มี CLR ถูกปิด |
+| 10 | Legacy source ไม่ถูกแก้ | ✅ 0 ไฟล์ |
+| 11 | ไม่มี production code / migration script | ✅ |
+| 12 | ไม่มี secret/credential เพิ่ม | ✅ (redact ทั้งหมด) |
+| 13 | ไม่มีผลทดสอบที่แต่งขึ้น | ✅ spike = `NOT_EXECUTED` |
+| 14 | จำนวน module สอดคล้องทุกเอกสาร | ✅ 31 (19 PHP + 10 Java + 2 dead) |
 
 ---
 
-## 18. Git Commit
+## 11. Git Delivery
 
 | รายการ | ค่า |
 |---|---|
 | Branch | `feature/phase-2-modernization-blueprint` |
-| Commit | สร้างในขั้นตอนสุดท้ายของ Phase 3 (ดู `git log -1`) |
+| Commit message | `docs(modernization): complete phase 3 blueprint gap closure` |
 | ไฟล์ที่ commit | เฉพาะ `documentation/08-modernization-blueprint/**` |
+| Commit SHA | ดู `git log -1 --format=%H` |
 | Push | **ยังไม่ push** — รอคำสั่ง Project Owner |
-
-> เหตุผลที่ยังไม่ push: การ push ไป remote เป็นการกระทำภายนอกที่ต้องได้รับการยืนยัน แม้ branch นี้จะเคย push มาก่อน
 
 ---
 
-## 19. Recommended Next Phase
+## 12. สถานะสุดท้าย
 
-| ลำดับ | งาน | เหตุผล |
-|---|---|---|
-| 1 | **Human Architecture Review** ของ Phase 3 (D-1…D-8) | gate ตามกำหนด |
-| 2 | ส่ง `database/oracle-dba-request-package.md` (§7) ให้ DBA | ปลด CLR-014/048/055/056 + credit sample |
-| 3 | ขอ access log 30–90 วัน (sanitized) จาก Ops | ปลด CLR-036 + runtime endpoint |
-| 4 | ขอ network flow/security control จาก Network+Security | ปลด CLR-034/041/044 |
-| 5 | Business workshop: credit rule + owner | ปลด CLR-032/040/058 |
-| 6 | Phase 4: Golden-master fixture collection (non-prod legacy) | เริ่ม compat layer ได้ |
-| 7 | หลังอนุมัติ: Sprint 0 (harness + isolation) ตาม Gate A–G | เริ่ม implementation |
+# `PHASE_3_DOCUMENTATION_READY_FOR_HUMAN_REVIEW`
 
-> ❗ **ห้ามเริ่ม Sprint 0 ก่อนได้อนุมัติ Blueprint อย่างเป็นทางการ**
+เหตุผลที่เลือกสถานะนี้ (ไม่ใช่ `BLOCKED` หรือ `INCOMPLETE`):
+- เอกสารครบทุก Workstream ตามที่กำหนด
+- ช่องว่างที่เหลือถูกบันทึกเป็น CLR พร้อม owner ที่ต้องตอบ
+- ไม่มีงานส่วนใดถูก "เดา" เพื่อให้ดูเสร็จ
+
+เหตุผลที่ **ไม่ใช่** `IMPLEMENTATION_READY`:
+- Gate C-1…C-8 ยังไม่ผ่าน (spike ไม่ได้ทำ, ไม่มี owner, credit rule ไม่ยืนยัน)

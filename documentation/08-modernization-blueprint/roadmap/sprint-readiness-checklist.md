@@ -15,7 +15,7 @@
 | Oracle sandbox | ⛔ ไม่มี | Phase 1 spike, Phase 4 |
 | API inventory | 🟡 v1 (จาก source) — ขาด consumer/traffic | compat layer |
 | Ownership (`CUSTOMER`) | ⛔ OPEN (CLR-032/040) | production write path (ไม่บล็อก POC) |
-| Module inventory | ✅ 34 modules + disposition | — |
+| Module inventory | ✅ 31 modules + disposition | — |
 | UI coexistence decision | 🟡 ADR-016 PROPOSED — รออนุมัติ | Sprint 1.3 (UI) |
 | Event processing design | 🟡 ADR-017 PROPOSED — รออนุมัติ | Worker sprint |
 | External API security controls | ⛔ ไม่มีข้อมูล (CLR-034/041) | exposure/compat cutover |
@@ -124,3 +124,17 @@
 2. ถ้ามีข้อ ⛔ ที่บล็อกงาน → **หยุดและรายงาน** ไม่ใช่ "ทำส่วนอื่นไปก่อน" โดยไม่แจ้ง
 3. ห้าม downgrade เกณฑ์เพื่อให้ sprint เริ่มได้
 4. checklist นี้อัปเดตได้ แต่ต้องผ่าน approval (เป็นส่วนของ baseline)
+
+---
+
+## Sprint 0 Entry Gate (3 ระดับ)
+
+Phase 3 เพิ่ม gate ระดับโครงการที่ต้องผ่าน **ก่อน** Gate A–G ของ sprint แรก:
+
+| ระดับ | เอกสาร | สถานะ |
+|---|---|---|
+| A. Documentation Ready | [`sprint-0-entry-gate.md`](sprint-0-entry-gate.md) §2 | 🟡 PARTIAL |
+| B. Technical Spike Ready | [`sprint-0-entry-gate.md`](sprint-0-entry-gate.md) §3 | ⛔ NOT READY |
+| C. Implementation Ready | [`sprint-0-entry-gate.md`](sprint-0-entry-gate.md) §4 | ⛔ NOT READY |
+
+> Gate A–G ในเอกสารนี้ = ระดับ sprint · Entry Gate = ระดับโครงการ (ต้องผ่านทั้งคู่)

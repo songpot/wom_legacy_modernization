@@ -19,7 +19,7 @@ Project Owner ยืนยัน (A1/A2) ว่า:
 - Legacy auth = PHP session + MD5 (`login.php`) — **แชร์กับ OIDC ไม่ได้**
 - Legacy Java ไม่มี UI (มีเฉพาะ `AxisServlet`, `AdminServlet`, `SOAPMonitor`)
 - PHP เขียน Oracle โดยตรง (ไม่ผ่าน API ของ Java) — ทั้งสอง runtime ใช้ DB เดียวกัน
-- มี 34 module (22 PHP + 10 Java + 2 dead) — ดู `migration/legacy-module-migration-matrix.md`
+- มี 31 module (19 PHP + 10 Java + 2 dead) — ดู `migration/legacy-module-migration-matrix.md`
 
 ADR-001 (Modular Monolith) และ ADR-009 (coexistence/ownership) กำหนด boundary ระดับ module/ตาราง แต่ **ยังไม่มี decision เรื่อง UI coexistence และ session boundary**
 

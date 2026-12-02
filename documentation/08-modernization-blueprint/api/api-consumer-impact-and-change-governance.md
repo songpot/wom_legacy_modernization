@@ -176,3 +176,18 @@ flowchart TD
 | CLR-045 | approval workflow + named approver + notice period | API Owner + Consumer |
 | CLR-043 | operational model (change window) | Business + Ops |
 | CLR-052 | ช่องทางสื่อสาร/ระบบ ticket ที่ใช้จริง (ใหม่) | PMO |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนดชั้นการเปลี่ยนแปลง API และกระบวนการอนุมัติ |
+| **Scope** | ทุก API ที่ external consumer ใช้ |
+| **Evidence / Source** | contract freeze (ADR-015), consumer register |
+| **Decision / Recommendation** | C0–C4 change class; C2+ ต้องมี consumer approval + regression test |
+| **Open Questions** | CLR-036 (consumer list), CLR-039 (ผู้มีอำนาจอนุมัติ) |
+| **Risks** | อนุมัติโดยไม่มี consumer ยืนยัน → ระบบภายนอกพังโดยไม่รู้ |
+| **Acceptance Criteria** | ทุก change มี class + ผู้อนุมัติ + test evidence ก่อน merge |
+| **Related Documents** | `api-consumer-inventory-template.md`, `api-contract-regression-plan.md`, ADR-015 |

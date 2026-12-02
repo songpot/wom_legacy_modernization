@@ -212,3 +212,18 @@ flowchart TB
 ## 11. Open Items
 
 CLR-017, CLR-018, CLR-019, CLR-023, CLR-024, CLR-025, CLR-028, CLR-043, CLR-054, ADR-005 (broker), ADR-019 (HA/DR decision)
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | ออกแบบ HA/DR/deployment สำหรับบริการ 24x7 |
+| **Scope** | replica, scaling, rolling deploy, readiness/liveness, drain, backup/restore, DR |
+| **Evidence / Source** | ADR-012, ADR-019, legacy single-instance behavior |
+| **Decision / Recommendation** | multi-replica stateless + worker drain + rolling deploy (ADR-019); RTO/RPO รออนุมัติ |
+| **Open Questions** | CLR-017 (RTO/RPO), CLR-023 (cluster), CLR-043 (on-call) |
+| **Risks** | DR ไม่เคยทดสอบ; worker drain ไม่ครบ → งานหาย |
+| **Acceptance Criteria** | มี DR test plan + drain procedure + readiness/liveness spec |
+| **Related Documents** | ADR-019, `../operations/monitoring-and-incident-response.md`, `../technical-spikes/spike-cicd-security.md` |

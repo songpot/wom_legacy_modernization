@@ -298,3 +298,18 @@ sequenceDiagram
 | CLR-055 | event ที่ค้าง `-1` ใน production มีเท่าไร (**ใหม่ — ต้อง DBA**) | DBA + Ops |
 | ADR-005 | broker selection | Architect |
 | ADR-017 (ใหม่) | event processing guarantee & storage | Architect |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนด state machine ของ event processing ที่ปลอดภัยภายใต้ concurrency |
+| **Scope** | event ingestion → claim → process → success/retry/fail/manual |
+| **Evidence / Source** | `InsertEvent.java` (CAS, ไม่มี lease), `EVENT_CLASS_CODE` semantics |
+| **Decision / Recommendation** | at-least-once + lease + reaper + idempotency (ADR-017); ไม่มี exactly-once |
+| **Open Questions** | CLR-018 (ปริมาณ), CLR-055 (event ค้าง), ADR-005 (broker) |
+| **Risks** | lease/reaper ผิด → งานซ้ำหรือค้างถาวร |
+| **Acceptance Criteria** | ทุก transition มีเงื่อนไข + ผู้กระทำ + audit; duplicate ถูกตรวจได้ |
+| **Related Documents** | ADR-017, `integration-reliability-matrix.md`, `../technical-spikes/spike-worker-outbox.md` |

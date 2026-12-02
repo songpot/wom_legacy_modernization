@@ -32,3 +32,11 @@
 | [`credit-data-lineage-and-source-of-truth.md`](credit-data-lineage-and-source-of-truth.md) | 4 write paths + hypothesis (ยังไม่ตัดสิน SoT) |
 
 `oracle-dba-request-package.md` เพิ่ม §7 (writer audit, credit sample, NLS/JDBC, backup/restore, DBA-Q-13…22)
+
+### รอบสอง — Gap Closure (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`database-cutover-readiness.md`](database-cutover-readiness.md) | Gate DB-1…DB-8, expand/contract, reconciliation, rollback |
+
+> ทุกตารางยังเป็น **NOT_READY** จนกว่า CLR-032/040/056 จะปิด

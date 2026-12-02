@@ -195,3 +195,18 @@ flowchart TB
 | CLR-040 | แหล่งความจริงระหว่าง `CUSTOMER` vs `SUB_CREDIT_LIMIT` | Business + DBA | **BLOCKING** |
 | CLR-058 | business rule ของ `process_credit.php` (**ใหม่**) | Business | OPEN |
 | CLR-059 | rate-band code 8 ค่า + OCS event 200/222 semantics (**ใหม่**) | OCS/CBS owner | OPEN |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | แสดงเส้นทางข้อมูล credit ทั้งหมดและระบุว่า SoT ยังไม่ถูกตัดสิน |
+| **Scope** | `CUSTOMER.auto_credit_limit`, `SUB_CREDIT_LIMIT`, event 200/222, Comverse |
+| **Evidence / Source** | decoded `process_credit.php`, `InsertEvent.LogCreditLimitEvent`, RATE_BAND |
+| **Decision / Recommendation** | ไม่เลือก SoT — บันทึกเป็น hypothesis H-1…H-5 + CLR |
+| **Open Questions** | CLR-032 (ownership), CLR-040 (SoT), CLR-053 (Comverse), CLR-058 (business rule) |
+| **Risks** | ตัดสิน SoT ผิด → ตัวเลข credit ไม่ตรงกับ OCS |
+| **Acceptance Criteria** | ทุก write path มีหลักฐาน; ไม่มีข้อความสรุป SoT ที่ไม่มีเจ้าของยืนยัน |
+| **Related Documents** | `legacy-writer-inventory.md`, `database-cutover-readiness.md`, ADR-020, ADR-009 |

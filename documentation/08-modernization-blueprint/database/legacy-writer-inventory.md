@@ -136,3 +136,18 @@
 | CLR-055 | event ที่ค้าง `-1` | DBA + Ops |
 | CLR-056 | DB audit/trigger/scheduler ที่มีอยู่ (**ใหม่**) | DBA |
 | CLR-057 | ใครดูแล master data (`REFERENCE_*`, `SERVICE_TYPE`) (**ใหม่**) | Business + DBA |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | ระบุว่า component ใดเขียน/อ่านตารางใดใน `CAT_RTC_OM` |
+| **Scope** | 20 ตารางที่มี app DML จาก source |
+| **Evidence / Source** | grep DML ใน Java/PHP/JSP + decoded PHP |
+| **Decision / Recommendation** | multi-writer 4 ตาราง; hidden writer 7 ตารางต้องยืนยันกับ DBA |
+| **Open Questions** | CLR-056 (trigger/job/grant), CLR-048 |
+| **Risks** | hidden writer ไม่ถูกพบ → dual write โดยไม่รู้ |
+| **Acceptance Criteria** | ทุกตารางมี writer list + หลักฐาน; hidden writer ยืนยันหรือระบุ UNKNOWN |
+| **Related Documents** | `credit-data-lineage-and-source-of-truth.md`, `table-to-module-ownership-matrix.md`, ADR-020 |

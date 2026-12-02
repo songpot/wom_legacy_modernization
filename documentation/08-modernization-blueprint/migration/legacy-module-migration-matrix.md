@@ -29,7 +29,7 @@
 | JWS endpoints | 4 | `*.jws` |
 | PHP SOAP endpoint ไฟล์ | 7 | ดู `api/01-legacy-api-contract-inventory.md` |
 | JSP ที่ web root | 7 | `*.jsp` (`util.jsp`, `ThreadList.jsp`, `fingerprint.jsp`, `happyaxis.jsp`, `SAM.jsp`, `i18nLib.jsp`, `index.jsp`) |
-| **Module ที่ระบุในเอกสารนี้** | **34** | 22 PHP + 10 Java + 2 dead-code |
+| **Module ที่ระบุในเอกสารนี้** | **31** | 19 PHP + 10 Java + 2 dead-code |
 
 ### 0.1 การแก้ความเข้าใจจาก Discovery
 
@@ -43,7 +43,7 @@
 
 ---
 
-## 1. สรุป Module ทั้งหมด (34 modules)
+## 1. สรุป Module ทั้งหมด (31 modules)
 
 **สถานะหลักฐาน:** `S` = Source-confirmed · `I` = Inferred · `U` = Unknown · `D` = Dead/Unused candidate
 
@@ -96,6 +96,47 @@
 | MOD-DEAD-02 | Versioned snapshots | `*.\YYYY-MM-DD*.java` (766), `*.YYYY-MM-DD*.php` (126) | ชื่อไฟล์ลงวันที่ = สำเนาเก็บย้อนหลัง ไม่ถูก compile/include | `S` (ชื่อไฟล์) |
 
 > ⚠️ **MOD-DEAD-02 ยังไม่ยืนยัน 100%** — PHP ที่ `require` ไฟล์ที่มีวันที่ (เช่น `sy.php` → `sy_fix.php`) ต้องตรวจทีละไฟล์ ก่อนลบ (CLR-047)
+
+### 1.4 Summary Matrix (รูปแบบมาตรฐาน Phase 3)
+
+> คอลัมน์ตามข้อกำหนด Phase 3 · `Migration Strategy` ใช้คำศัพท์ **REPLACE / WRAP / RETAIN TEMPORARILY / RETIRE** เท่านั้น
+> ตารางนี้เป็น **index** — รายละเอียด (tables/APIs/dependencies/acceptance) อยู่ใน §2
+
+| Legacy Component | Legacy Technology | Business Capability | New Module | Migration Strategy | Dependencies | Risk | Status |
+|---|---|---|---|---|---|---|---|
+| MOD-PHP-IAM-01 | PHP 5/7 + session | Authentication (MD5) + permission bootstrap | `iam` | REPLACE | DB `ATLANTA_OPERATOR`/`PROFILE` | สูง (MD5, ไม่มี CSRF) | Source-confirmed |
+| MOD-PHP-IAM-02 | PHP UI | Operator/profile/menu admin | `iam` | REPLACE | MOD-PHP-IAM-01, `PROFILE_MENU` | กลาง (role mapping) | Source-confirmed |
+| MOD-PHP-SQL-01 | PHP generic SQL bridge | SELECT/DML/sequence passthrough | ❌ ไม่มี | **RETAIN TEMPORARILY → RETIRE** | legacy UI ทั้งหมด | **สูงมาก** (no auth, generic DML) | Source-confirmed |
+| MOD-PHP-CUS-01 | PHP UI | Customer master + credit columns | `customer` (+`credit` columns) | REPLACE | ownership CLR-032 | **สูง** (column overlap) | Source-confirmed |
+| MOD-PHP-CRE-01 | PHP UI + service | Credit limit management + Comverse call | `credit` | REPLACE | MOD-PHP-SQL-01, CLR-058 | **สูง** (business rule ไม่ชัด) | Source-confirmed |
+| MOD-PHP-PAY-01 | PHP UI | Payment/hotbill | `payment` | REPLACE | `PAYMENT` semantics | กลาง | Source-confirmed |
+| MOD-PHP-PRD-01 | PHP UI | Product/package master | `customer` (reference) | REPLACE | master data owner | กลาง | Source-confirmed |
+| MOD-PHP-REF-01 | PHP UI | Reference/lookup data | `customer` (reference) | **RETAIN TEMPORARILY** | CLR-057 | กลาง | Source-confirmed |
+| MOD-PHP-EVT-01 | PHP UI | Event inquiry/dashboard | `event` (read model) | REPLACE | index strategy | กลาง | Source-confirmed |
+| MOD-PHP-ATT-01 | PHP UI | Attachment/map upload | `attachment` | REPLACE | no FK (orphan) | กลาง | Source-confirmed |
+| MOD-PHP-INT-01 | PHP REST (path dispatch) | MSISDN validity, MSIM, SIM profile | `provisioning`/`integration` | WRAP | HLR, ADR-015 | **สูง** (quirk Q-1…Q-7) | Source-confirmed |
+| MOD-PHP-INT-02 | NuSOAP | Customer/MSIM inquiry (external) | `customer`+`integration` | WRAP | WSDL, CLR-036 | **สูง** | Source-confirmed |
+| MOD-PHP-INT-03 | NuSOAP | PCF/reorder | `order`+`integration` | WRAP | PCF, order flow | **สูง** | Source-confirmed |
+| MOD-PHP-INT-04 | HTTP/SOAP bridge | IMS/OCS/SCG proxy | `integration` | WRAP | vendor XML fidelity | **สูง** | Source-confirmed |
+| MOD-PHP-INT-05 | PHP + NuSOAP | SMS send | `integration` | WRAP | SMS gateway | กลาง | Source-confirmed |
+| MOD-PHP-BAT-01 | PHP (HTTP-triggered) | Event adjust + SMS | `event`+`integration` | REPLACE | no auth (internal caller) | **สูง** | Source-confirmed |
+| MOD-PHP-OPS-01 | PHP + DDL | Partition maintenance (`DROP PARTITION`) | `event` (retention job) | RETIRE | CLR-019, DBA | **สูง** (ทำข้อมูลหาย) | Source-confirmed |
+| MOD-PHP-OPS-02 | PHP | Error event reprocess | `event` | **RETAIN TEMPORARILY** | CLR-046 (ผู้เรียกไม่ทราบ) | กลาง | Inferred |
+| MOD-PHP-PLT-01 | PHP + bundled lib | NuSOAP runtime/layout | — | RETIRE | แทนด้วย stack ใหม่ | กลาง | Source-confirmed |
+| MOD-JAVA-CBS-01 | Axis 1.x SOAP | 32 CBS operations (inbound) | `integration`+`order`/`credit` | WRAP | ADR-003 U-1 | **สูง** (namespace fidelity) | Source-confirmed |
+| MOD-JAVA-PRV-01 | Axis SOAP | HSS/SDP/WO/OrderItem/UVC | `provisioning` | WRAP | vendor WSDL | **สูง** | Source-confirmed |
+| MOD-JAVA-CB-01 | Axis SOAP | CRM callback | `integration` | WRAP | CRM contract | กลาง | Source-confirmed |
+| MOD-JAVA-ASY-01 | Java in-process pool | Async execution engine | `apps/worker` | REPLACE | ADR-017 | **สูง** (no lease) | Source-confirmed |
+| MOD-JAVA-NTF-01 | Java | Notify CRM/iSAg/SMS/WO-RTC | `integration`+`event` | REPLACE | per-system retry | **สูง** (SMS irreversible) | Source-confirmed |
+| MOD-JAVA-EVT-01 | JDBC | Event persistence + claim + credit tap | `event`+`credit` | REPLACE | `MY_NEXTVAL`, RATE_BAND | **สูง** | Source-confirmed |
+| MOD-JAVA-HLR-01 | Telnet :7776 | HLR/UDM provisioning | `provisioning` | REPLACE | CLR-026, network | **สูง** (non-idempotent mutation) | Source-confirmed |
+| MOD-JAVA-WO-01 | JDBC | Work-order queue (`SCG`/`PCF`) | `order` | REPLACE | CLR-048 | กลาง | Source-confirmed |
+| MOD-JAVA-PLT-01 | Java libs | DB pool/XML/TLS/hashmap | `infrastructure` | REPLACE | — | ต่ำ | Source-confirmed |
+| MOD-JAVA-JSP-01 | JSP (web root) | ❌ ไม่มี (มี DML + debug pages) | ❌ ไม่มี | RETIRE | CLR-051 | **สูง** (ถ้า reachable) | Source-confirmed |
+| MOD-DEAD-01 | Axis samples | ❌ ไม่มี | — | RETIRE | — | ต่ำ | Dead candidate |
+| MOD-DEAD-02 | Versioned snapshots | ❌ ไม่มี | — | RETIRE | CLR-047 | กลาง (ลบผิด) | Dead candidate |
+
+**สรุป:** WRAP **8** · REPLACE **18** · RETAIN TEMPORARILY **2** · RETIRE **5** = **31** (module ID ไม่ซ้ำ; บาง module มีเงื่อนไขเปลี่ยนสถานะตามเวลา)
 
 ---
 
@@ -225,3 +266,18 @@ flowchart LR
 - `api/api-deployment-routing-inventory.md` — endpoint inventory
 - `integration/integration-reliability-matrix.md` — integration ต่อระบบ
 - `api/01-legacy-api-contract-inventory.md` — contract เดิม
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | ระบุว่า legacy component ทุกตัวถูกรองรับด้วย module ใด ด้วยกลยุทธ์ใด |
+| **Scope** | ทุก Java/PHP module, REST/SOAP endpoint, worker, job, DDL job, external integration ที่พบใน source |
+| **Evidence / Source** | source tree `legacy/` (Java 2,263 live LOC / PHP 531 live) + `server-config.wsdd` + decoded PHP |
+| **Decision / Recommendation** | 31 module: WRAP 8 / REPLACE 18 / RETAIN TEMPORARILY 2 / RETIRE 5 — ยังไม่มี owner ยืนยัน |
+| **Open Questions** | CLR-015 (owner), CLR-042 (owner integration), CLR-047 (dead code), CLR-051 (JSP) |
+| **Risks** | module ตกหล่น/นับผิด; RETIRE ก่อน consumer = 0 ทำให้ระบบภายนอกพัง |
+| **Acceptance Criteria** | ทุกแถวมี New Module หรือ RETIRE + หลักฐาน; ไม่มีแถวว่างโดยไม่มี NEED_CLARIFICATION |
+| **Related Documents** | `legacy-module-disposition-report.md`, `../api/01-legacy-api-contract-inventory.md`, `../integration/integration-reliability-matrix.md`, ADR-016 |

@@ -46,3 +46,21 @@ Related decisions / references
 - ห้ามแก้ ADR ที่ APPROVED แล้วให้เปลี่ยนความหมาย — ต้องออก ADR ใหม่ที่ `supersede`
 - ADR-004 ฉบับนี้ **แทน** ข้อความ "Database: existing Oracle (เดียว)" ที่เคยอยู่ใน `05-architecture/03`
 - ADR-004 ยังคงชื่อเดิม (เลขเดิม) แต่เนื้อหาฉบับ revise ระบุชัดว่าเป็น POC→Oracle strategy
+
+
+## Document Contract ของ ADR
+
+ADR ใช้เทมเพลตมาตรฐานของ ADR (Status / Context / Decision / Consequences / Evidence / Alternatives / Related) ซึ่งครอบ 8 องค์ประกอบของ Phase 3 ดังนี้
+
+| องค์ประกอบ Phase 3 | ที่อยู่ใน ADR |
+|---|---|
+| Purpose | Context (บริบทและปัญหา) |
+| Scope | Decision + Consequences |
+| Evidence / Source | Evidence (ไฟล์/บรรทัดอ้างอิง) |
+| Decision / Recommendation | Decision |
+| Open Questions | Consequences → Follow-up / U-items |
+| Risks | Consequences (Negative) |
+| Acceptance Criteria | Consequences (Verification) |
+| Related Documents | Related / Supersedes |
+
+> ADR-001…020 ที่เป็น `ACCEPTED` แล้วจะไม่ถูกแก้ความหมาย — การเปลี่ยน decision ต้องมี ADR ใหม่ (ADR-014 สงวนไว้)

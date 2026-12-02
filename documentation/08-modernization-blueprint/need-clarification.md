@@ -168,6 +168,29 @@ flowchart LR
 
 ---
 
+### 4.4 รายการใหม่รอบสอง (Phase 3 · Workstream E/F)
+
+| ID | คำถาม | เหตุผล / หลักฐาน | ผู้ตอบ | สถานะ | บล็อกอะไร |
+|---|---|---|---|---|---|
+| CLR-060 | มี consumer ที่ POST เข้า `.php` UI โดยตรง (ไม่ผ่าน browser) หรือไม่ | PHP UI รับ `$_POST`/`$_GET` โดยไม่มี authz; ถ้ามี external POST field name = contract ที่ไม่ documented | Ops + API Owner | OPEN | UI migration / retire |
+| CLR-061 | TLS/certificate: termination point, owner, lifetime, rotation process (รวม internal TLS ที่ WOM เรียก CBS/SMS) | `TLSSocketFactory.java` เป็น custom; ไม่พบ cert policy | Security | OPEN | security requirement NR-07, rotation |
+| CLR-062 | องค์กรมี observability stack อะไรอยู่แล้ว (metrics/logs/traces) ที่ใช้ซ้ำได้ | legacy มีเฉพาะ log4j ไฟล์; ไม่รู้ว่ามี Grafana/ELK/APM องค์กรหรือไม่ | Platform | OPEN | operations design |
+| CLR-063 | ผู้รับผิดชอบ (named owner) ของ technical spike ทั้ง 6 และลำดับ/timebox | spike ทั้ง 6 เป็น blocking Gate B-6 แต่ยังไม่มีชื่อ | Eng Mgmt | OPEN (BLOCKING) | Sprint 0 |
+
+### 4.5 Gate ที่ยังไม่ผ่าน (โยงกับ `roadmap/sprint-0-entry-gate.md`)
+
+| Gate | สถานะ | CLR ที่ต้องปิด |
+|---|---|---|
+| A-8 Human review | ⛔ | — (รอ Project Owner) |
+| A-9 Named owner ต่อ module/integration | ⛔ | CLR-015, CLR-042 |
+| B-5 Environment สำหรับ spike | ⛔ | CLR-023, CLR-014, CLR-031 |
+| B-6 Named owner ของ spike | ⛔ | CLR-063 |
+| C-2 Technology version | ⛔ | ADR-003 (spike) |
+| C-6 Credit business rules | ⛔ | CLR-002/003/032/040/053/058 |
+| C-8 Contract harness | ⛔ | CLR-036 + legacy reference env |
+
+---
+
 ## 5. กติกาการปิด CLR
 
 1. คำตอบต้องมาจาก **เจ้าของข้อมูล** (ไม่ใช่การอนุมานของทีม)

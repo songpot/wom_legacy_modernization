@@ -151,3 +151,18 @@
 - `api/03-api-contract-test-strategy.md` — test
 - `security/external-api-security-boundary.md` — security controls รอบ endpoint เหล่านี้
 - `api/api-consumer-impact-and-change-governance.md` — change process
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | แยก source endpoint ออกจาก runtime endpoint และกำหนด routing |
+| **Scope** | 65 endpoint ที่พบ (PHP REST/bridge/SOAP, Java Axis, JSP) |
+| **Evidence / Source** | route tables ใน source + `server-config.wsdd` + context path |
+| **Decision / Recommendation** | ยึด runtime path เดิม; ห้ามเปลี่ยน path/context โดยไม่มี approval (C3/C4) |
+| **Open Questions** | CLR-036 (traffic จริง), CLR-038 (WAF path) |
+| **Risks** | runtime path ต่างจาก source (rewrite) ทำให้ contract test ผิดเป้า |
+| **Acceptance Criteria** | ทุก endpoint มี source path, runtime path, owner, สถานะยืนยัน |
+| **Related Documents** | `01-legacy-api-contract-inventory.md`, `02-api-compatibility-strategy.md`, ADR-015 |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | `EVIDENCE_BASED_DRAFT` |
-| **Scope** | ทุก module ใน `migration/legacy-module-migration-matrix.md` (34 modules) |
+| **Scope** | ทุก module ใน `migration/legacy-module-migration-matrix.md` (31 modules) |
 | **Purpose** | อธิบายว่าแต่ละ component จะ **Replace / Wrap / Retire** เพราะเหตุใด |
 | **วันที่** | 2026-12-02 |
 
@@ -30,9 +30,10 @@
 | **Wrap** (contract frozen) | 8 | MOD-JAVA-CBS-01, MOD-JAVA-PRV-01, MOD-JAVA-CB-01, MOD-PHP-INT-01, INT-02, INT-03, INT-04, MOD-PHP-INT-05 |
 | **Replace** | 18 | IAM-01/02, CUS-01, CRE-01, PAY-01, PRD-01, REF-01, EVT-01, ATT-01, BAT-01, OPS-02, JAVA-ASY-01, NTF-01, EVT-01, HLR-01, WO-01, PLT-01, PHP-PLT-01 |
 | **Retire** | 5 | MOD-PHP-SQL-01 (retire หลัง consumer = 0), MOD-PHP-OPS-01 (DDL job), **MOD-JAVA-JSP-01** (JSP ที่ web root), MOD-DEAD-01, MOD-DEAD-02 |
-| **ยังไม่ตัดสิน** | 3 | `event_dummy.php`, `process_send_error_event.php`, `hlr.php` (ดู §4) |
+| **RETAIN TEMPORARILY** | 0 module (เชิง module) | ใช้กับ endpoint/sub-item ที่ยังไม่ยืนยัน: `event_dummy.php`, `process_send_error_event.php` (MOD-PHP-OPS-02), `hlr.php` (ดู §3.4) |
 
-> ตัวเลขรวม = 34 (บาง module มี disposition หลัก + เงื่อนไข)
+> ตัวเลขรวม = **31 module** (8 Wrap + 18 Replace + 2 RETAIN TEMPORARILY + 5 Retire) — ตรงกับ `legacy-module-migration-matrix.md` §0 และ §1.4
+> `RETAIN TEMPORARILY` ใช้กับ module/sub-item ที่ยังไม่มีหลักฐานพอ — **ไม่นับซ้ำ** ในผลรวม
 
 ---
 
@@ -128,3 +129,18 @@
 | Retire `SQL bridge` เร็วเกินไป | legacy UI ทั้ง 120 ไฟล์หยุดทำงานทันที | ปิดเฉพาะหลัง UI ถูก Replace + feature flag |
 | Dead-code ลบผิด | ฟีเจอร์หายเงียบ | ตรวจ require graph + staging run |
 | `SCG`/`PCF` เป็น synonym → DELETE ผิด object | ข้อมูล queue หาย | DBA ยืนยันก่อน (CLR-048) |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | อธิบายเหตุผล disposition ต่อ module (ทำไม Wrap/Replace/Retain/Retire) |
+| **Scope** | 31 module ใน matrix |
+| **Evidence / Source** | source-level inspection ต่อ module |
+| **Decision / Recommendation** | 8 Wrap · 18 Replace · 2 RETAIN TEMPORARILY · 5 Retire (ยังไม่ final จนมี owner + approval) |
+| **Open Questions** | CLR-015, CLR-047, CLR-051, CLR-057 (reference data) |
+| **Risks** | Retire ผิดลำดับทำให้ผู้ใช้/ระบบภายนอกหยุดทำงาน |
+| **Acceptance Criteria** | ทุก disposition มีเหตุผล + เงื่อนไข exit; RETIRE ทุกตัวมีหลักฐาน + ผู้อนุมัติ |
+| **Related Documents** | `legacy-module-migration-matrix.md`, ADR-016, ADR-020 |

@@ -37,3 +37,7 @@
 | ไฟล์ | เนื้อหา |
 |---|---|
 | [`external-api-security-boundary.md`](external-api-security-boundary.md) | direct-to-WOM boundary, 15 gaps, compensating controls |
+
+| [`network-flow-and-security-requirements.md`](network-flow-and-security-requirements.md) | flow inventory (IN/OUT/INT) + requirement NR-01…NR-10 + zone model |
+
+> ยังไม่มีข้อมูล firewall/proxy/allowlist จริง (CLR-034/041/044) — เอกสารนี้เป็น **requirement + template** ไม่ใช่ config ที่ยืนยันแล้ว

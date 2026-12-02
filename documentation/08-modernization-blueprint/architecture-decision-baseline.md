@@ -162,7 +162,7 @@
 
 | หัวข้อ | เอกสาร | สถานะ |
 |---|---|---|
-| Module migration mapping | `migration/legacy-module-migration-matrix.md` (34 modules) | EVIDENCE_BASED_DRAFT |
+| Module migration mapping | `migration/legacy-module-migration-matrix.md` (31 modules) | EVIDENCE_BASED_DRAFT |
 | Disposition | `migration/legacy-module-disposition-report.md` | EVIDENCE_BASED_DRAFT |
 | UI coexistence | `migration/ui-coexistence-architecture.md` | PROPOSED (ADR-016) |
 | API routing | `api/api-deployment-routing-inventory.md` | RUNTIME GAPS OPEN |

@@ -75,7 +75,7 @@
 
 | หัวข้อ | เอกสาร | ADR |
 |---|---|---|
-| Module migration (34 modules) + disposition | `migration/legacy-module-migration-matrix.md`, `legacy-module-disposition-report.md` | — |
+| Module migration (31 modules) + disposition | `migration/legacy-module-migration-matrix.md`, `legacy-module-disposition-report.md` | — |
 | UI coexistence (two independent sessions) | `migration/ui-coexistence-architecture.md` | **ADR-016** |
 | API routing (source vs runtime) | `api/api-deployment-routing-inventory.md` | ADR-015 |
 | External API security boundary | `security/external-api-security-boundary.md` | **ADR-018** |
@@ -87,6 +87,21 @@
 | Legacy writer inventory | `database/legacy-writer-inventory.md` | — |
 | Credit lineage (SoT ยังไม่ตัดสิน) | `database/credit-data-lineage-and-source-of-truth.md` | ADR-009/020 |
 | Write ownership transfer (DB privilege) | — | **ADR-020** |
+
+### 5.1 รอบสอง — Gap Closure (Phase 3)
+
+| หัวข้อ | เอกสาร | ADR / Gate |
+|---|---|---|
+| API consumer register + template | `api/api-consumer-inventory-template.md` | ADR-015 |
+| API contract regression execution plan | `api/api-contract-regression-plan.md` | ADR-015 · Gate G-1…G-8 |
+| DB cutover readiness | `database/database-cutover-readiness.md` | ADR-020 · Gate DB-1…DB-8 |
+| Integration recovery runbook | `integration/integration-recovery-runbook.md` | ADR-017 · RB-01…RB-08 |
+| Network flow + security requirements | `security/network-flow-and-security-requirements.md` | ADR-018 · NR-01…NR-10 |
+| Monitoring & incident response | `operations/monitoring-and-incident-response.md` | ADR-019 |
+| Sprint 0 Entry Gate (A/B/C) | `roadmap/sprint-0-entry-gate.md` | Gate A/B/C |
+| Technical spikes ×6 (แผน) | `technical-spikes/README.md` | ADR-003/004/017/012 |
+
+> Technical spikes ทั้ง 6 ฉบับมีสถานะ **`NOT_EXECUTED`** — เป็นแผน ไม่มีผลทดสอบ
 
 > ❗ Phase 3 **ยังไม่เปลี่ยนสถานะเป็น IMPLEMENTATION_APPROVED** — ต้องผ่าน Human Architecture Review ก่อน
 

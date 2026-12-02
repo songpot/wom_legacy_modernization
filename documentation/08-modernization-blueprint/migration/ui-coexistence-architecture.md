@@ -259,3 +259,18 @@ flowchart TB
 | CLR-049 | browser baseline ขององค์กร | frontend support matrix |
 | CLR-050 | support model/ทีม helpdesk | training plan |
 | CLR-013 | role/permission ของ legacy profile | role mapping |
+
+---
+
+## Document Contract
+
+| หัวข้อ | เนื้อหา |
+|---|---|
+| **Purpose** | กำหนดวิธีให้ legacy UI และ new UI ทำงานร่วมกันได้จน migrate ครบ |
+| **Scope** | routing, auth/session, ownership ของข้อมูล, rollback, retirement criteria |
+| **Evidence / Source** | `login.php` (MD5 + `$_SESSION`), `main.php`, menu structure, ADR-007 |
+| **Decision / Recommendation** | สอง session แยก (PHP session + OIDC/BFF) — ไม่แชร์ session; route ด้วย prefix |
+| **Open Questions** | CLR-013 (ผู้ใช้), CLR-060 (POST เข้า .php) |
+| **Risks** | ผู้ใช้สับสน/deep link ผิดระบบ; dual write ถ้า ownership ไม่ชัด |
+| **Acceptance Criteria** | ทุกหน้าจอมีเจ้าของ; ไม่มี dual write; rollback ทำได้ต่อ module |
+| **Related Documents** | ADR-016, ADR-009, `legacy-module-migration-matrix.md`, `../security/authentication-architecture.md` |
