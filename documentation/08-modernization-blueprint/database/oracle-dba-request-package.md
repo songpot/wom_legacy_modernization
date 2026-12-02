@@ -132,6 +132,90 @@ JDBC driver:           UNKNOWN
 NLS:                   UNKNOWN
 Privileges:            ยังไม่ขอ / ยังไม่อนุมัติ
 Compatibility suite:   BLOCKED (ต้องมี ENV-1 ก่อน)
+Writer audit:          NOT REQUESTED (เพิ่มใน Phase 3 — ดู §7)
+Backup/restore policy: UNKNOWN (เพิ่มใน Phase 3 — ดู §7.5)
 ```
 
 > จนกว่าจะได้ ENV-1: ทุกข้อใน `oracle-compatibility-test-plan.md` มีสถานะ **BLOCKED** และห้ามอ้างความเข้ากันได้กับ Oracle
+
+---
+
+## 7. Phase 3 additions (คำขอใหม่จากผลการวิเคราะห์ source)
+
+> คำขอในหัวข้อนี้ **ใหม่** หลังตรวจ source จริงใน Phase 3 — ไม่ได้อยู่ในชุดเดิม
+> ทุกข้อเป็น **การขอข้อมูล/การยืนยัน** ไม่ใช่การขอแก้ database
+
+### 7.1 Writer / Object verification (ความสำคัญสูงสุด)
+
+| # | ขออะไร | ทำไม (หลักฐาน) | ผู้อนุมัติ | Phase | ถ้าไม่ได้ |
+|---|---|---|---|---|---|
+| 7.1.1 | `DBA_TAB_PRIVS` + `DBA_COL_PRIVS` ของ schema `CAT_RTC_OM` (ใครมีสิทธิ์อะไร) | source ยืนยันว่า legacy เขียน `CUSTOMER` จาก 2 UI + `SUB_CREDIT_LIMIT` จาก Java → ต้องรู้ว่ามี account ใดอีก | DBA + Security | Phase 3 (ตอนนี้) | ตัดสิน ownership ไม่ได้ (CLR-056) |
+| 7.1.2 | `DBA_TRIGGERS`, `DBA_SOURCE`, `DBA_DEPENDENCIES` ที่อ้างตาราง credit/event | อาจมี trigger เขียนตารางโดยไม่ผ่าน application (hidden writer) | DBA | Phase 3 | อาจมี dual writer ที่มองไม่เห็น |
+| 7.1.3 | `DBA_SCHEDULER_JOBS` + job log ที่แตะ `NORMALISED_EVENT`, `CUSTOMER`, `SUB_CREDIT_LIMIT` | legacy มี `maintain_partition.php` (DDL) และอาจมี DB job | DBA | Phase 3 | partition/cleanup ชนกับระบบใหม่ |
+| 7.1.4 | `SCG` และ `PCF` เป็น TABLE หรือ SYNONYM/VIEW (ระบุ object type + owner) | `WoUtil.java` ทำ `DELETE FROM SCG` 121 ครั้ง / `PCF` 62 ครั้ง โดยไม่มี DDL ใน dump | DBA | Phase 3 | อาจ DELETE ผิด object (CLR-048) |
+| 7.1.5 | object type + row count (โดยประมาณ) ของ `NORMALISED_EVENT_1479`, `_1481`, `_1481_2`, `NORMALISED_EVENT_TEMP`, `BULK_LOAD*` | ไม่พบ DML ใน source → อาจเป็น archive/partition ที่ยังใช้ | DBA | Phase 3 | ownership/migration ผิด (CLR-039) |
+| 7.1.6 | ระบุว่า `MY_NEXTVAL` และ `GET_NEW_SEQ_VAL_P` เป็น procedure/function อะไร (signature, owner) | Java เรียก `{? = call MY_NEXTVAL(?)}`; PHP เรียก `GET_NEW_SEQ_VAL_P ?,?` | DBA | Phase 3 | สร้างระบบใหม่ที่ gen id ไม่ตรง (UNK-016) |
+| 7.1.7 | Row count ของ `NORMALISED_EVENT` ที่ `EVENT_CLASS_CODE = -1` (ค้างประมวลผล) | legacy ไม่มี reaper → event อาจค้างสะสม | DBA + Ops | Phase 3 | migrate แล้วพา poison ไปทั้งชุด (CLR-055) |
+
+### 7.2 Credit data sample (sanitized)
+
+| # | ขออะไร | ทำไม | ข้อจำกัด |
+|---|---|---|---|
+| 7.2.1 | ตัวอย่าง 10–20 แถวที่ join `CUSTOMER` และ `SUB_CREDIT_LIMIT` ด้วย MSISDN โดย **mask** เลขหมาย/ชื่อ | พิสูจน์ว่า 2 ตาราง sync กันหรือไม่ (H-5) | ต้อง mask 100%, ห้าม export ออกนอกสภาพแวดล้อมที่อนุมัติ |
+| 7.2.2 | จำนวนแถว `CUSTOMER` ที่มี `AUTO_CREDIT_LIMIT` ไม่เท่ากับ `SUB_CREDIT_LIMIT.AMOUNT` (aggregate count เท่านั้น) | วัดขนาดปัญหาโดยไม่ต้องเห็นข้อมูล | aggregate only |
+| 7.2.3 | Distinct values ของ `CUSTOMER.CREDIT_LIMIT_TYPE` (NUMBER) และ `SUB_CREDIT_LIMIT.CREDIT_LIMIT_TYPE` (VARCHAR2) | ยืนยัน mapping 2 ชนิดข้อมูล (CLR-003) | distinct only |
+| 7.2.4 | ตัวอย่าง 5 แถว `CREDIT_HISTORY` + `CREDIT_SEARCH` (mask) | ยืนยันว่าเป็น "กฎ" หรือ "ประวัติ" (H-3/H-4) | mask |
+
+> ❗ **ห้าม:** ขอ full export, ขอ credential, หรือคัดลอกข้อมูลออกนอก environment ที่ DBA อนุมัติ
+
+### 7.3 NLS / Character set / Driver (ย้ำ + ขยาย)
+
+| # | ขออะไร | ทำไม |
+|---|---|---|
+| 7.3.1 | `NLS_DATABASE_PARAMETERS` (โดยเฉพาะ `NLS_CHARACTERSET`, `NLS_LANGUAGE`, `NLS_DATE_FORMAT`, `NLS_SORT`) | `maintain_partition.php` อ่าน `NLS_DATABASE_PARAMETERS`; ภาษาไทย + DATE semantics |
+| 7.3.2 | Oracle JDBC driver ที่องค์กรอนุมัติ (เวอร์ชัน + ที่มา + license) | ADR-003 ยังไม่ finalize; ต้องรู้ว่า ojdbc รุ่นใดรองรับ |
+| 7.3.3 | ข้อจำกัดการใช้ `DATE` (ไม่มีเวลา) กับ timezone ของระบบ | `CREDIT_START_DATE`/`LAST_MODIFIED` เป็น DATE |
+| 7.3.4 | Partitioning ของ `NORMALISED_EVENT` (range/list? interval?) + retention ที่ตกลง | `maintain_partition.php` DROP PARTITION — ต้องรู้ policy จริง |
+
+### 7.4 Connection / Network
+
+| # | ขออะไร | ทำไม |
+|---|---|---|
+| 7.4.1 | Connection pool ที่ production ใช้จริง (min/max) และ session limit ต่อ schema | config ใน repo เป็น dev (`MinPool=4`,`MaxPool=32`) |
+| 7.4.2 | Network path ที่อนุญาตให้เชื่อม (VIP/host/port) + ข้อกำหนด firewall สำหรับ pod ใหม่ | `DB.properties` ชี้ dev host — production ต้องยืนยัน |
+| 7.4.3 | Service account แยกสำหรับระบบใหม่ (least privilege) ทำได้หรือไม่ + กระบวนการขอ | ADR-020 ต้องบังคับ ownership ด้วย privilege |
+| 7.4.4 | Resource limit / consumer group สำหรับระบบใหม่ (ถ้ามี) | ป้องกัน query ใหม่กระทบ legacy |
+
+### 7.5 Backup / Restore / DR
+
+| # | ขออะไร | ทำไม |
+|---|---|---|
+| 7.5.1 | RMAN policy (full/incremental), retention, ที่เก็บ | ADR-019 ต้องรู้ว่า DR ทำได้แค่ไหน |
+| 7.5.2 | ผล restore test ครั้งล่าสุด + วันที่ | พิสูจน์ว่า backup ใช้ได้จริง |
+| 7.5.3 | มี standby (Data Guard/RAC) หรือไม่ + สถานะ | DB เป็น SPOF ที่ใหญ่ที่สุด |
+| 7.5.4 | RTO/RPO ที่ DBA ทำได้จริง (ข้อเสนอ) | ใช้ประกอบการตัดสินของธุรกิจ (CLR-017) |
+| 7.5.5 | ข้อจำกัดการ restore ตารางเดี่ยว (point-in-time per table) | จำเป็นสำหรับ rollback ระดับ module |
+
+### 7.6 คำถามใหม่ (DBA-Q-13…DBA-Q-22)
+
+| ID | คำถาม | บล็อก |
+|---|---|---|
+| DBA-Q-13 | `SCG`/`PCF` เป็น table หรือ synonym และ owner คือใคร | writer inventory (CLR-048) |
+| DBA-Q-14 | มี trigger ใดเขียน `CUSTOMER`, `SUB_CREDIT_LIMIT`, `NORMALISED_EVENT` หรือไม่ | hidden writer (CLR-056) |
+| DBA-Q-15 | มี `DBMS_SCHEDULER` job ที่ DROP PARTITION หรือ purge event หรือไม่ | retention/coexistence |
+| DBA-Q-16 | `MY_NEXTVAL` / `GET_NEW_SEQ_VAL_P` signature + concurrency behavior | id generation |
+| DBA-Q-17 | จำนวน event ค้าง `EVENT_CLASS_CODE=-1` และอายุมากสุด | migration risk (CLR-055) |
+| DBA-Q-18 | `CUSTOMER` และ `SUB_CREDIT_LIMIT` มีข้อมูลไม่ตรงกันกี่แถว (aggregate) | credit lineage (CLR-040) |
+| DBA-Q-19 | Service account สำหรับระบบใหม่แยกได้หรือไม่ และใช้ least privilege ได้แค่ไหน | ADR-020 |
+| DBA-Q-20 | Partitioning strategy + retention ของ `NORMALISED_EVENT` ที่ใช้จริง | event design |
+| DBA-Q-21 | ผล restore test ล่าสุด + RTO/RPO ที่ทำได้ | ADR-019 |
+| DBA-Q-22 | มี schema อื่น/DB link ที่อ่าน `CAT_RTC_OM` หรือไม่ | ยืนยัน C2 |
+
+### 7.7 สิ่งที่ **ไม่** ขอ (โดยเจตนา)
+
+| ❌ | เหตุผล |
+|---|---|
+| Production credential | ข้อห้ามของโครงการ |
+| สิทธิ์แก้ DDL บน production | ยังไม่อยู่ใน Phase นี้ |
+| Full data export | PDPA + ไม่จำเป็น |
+| การเปลี่ยน partition policy ตอนนี้ | ต้องรอ retention decision (CLR-019) |

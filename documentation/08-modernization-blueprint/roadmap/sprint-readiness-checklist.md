@@ -15,6 +15,12 @@
 | Oracle sandbox | ⛔ ไม่มี | Phase 1 spike, Phase 4 |
 | API inventory | 🟡 v1 (จาก source) — ขาด consumer/traffic | compat layer |
 | Ownership (`CUSTOMER`) | ⛔ OPEN (CLR-032/040) | production write path (ไม่บล็อก POC) |
+| Module inventory | ✅ 34 modules + disposition | — |
+| UI coexistence decision | 🟡 ADR-016 PROPOSED — รออนุมัติ | Sprint 1.3 (UI) |
+| Event processing design | 🟡 ADR-017 PROPOSED — รออนุมัติ | Worker sprint |
+| External API security controls | ⛔ ไม่มีข้อมูล (CLR-034/041) | exposure/compat cutover |
+| 24x7 operational model | ⛔ ไม่มี on-call/SLA (CLR-043/017) | go-live (ไม่บล็อก POC) |
+| Legacy writer audit (DB) | ⛔ ยังไม่ขอ DBA (CLR-056) | production write path |
 
 ---
 
@@ -79,6 +85,21 @@
 | F-4 | Observability stack (metrics/logs/traces) | ⛔ |
 | F-5 | Definition of Done + AI review gates ประกาศให้ทีม | ✅ `07-operations/02` |
 
+## 6.1 Gate G — Phase 3 Architecture (ใหม่)
+
+| # | เงื่อนไข | สถานะ | บล็อก |
+|---|---|---|---|
+| G-1 | ADR-016 (scope + UI coexistence) อนุมัติ | ⛔ PROPOSED | Sprint 1.3 (UI) |
+| G-2 | Module Routing Registry ถูกสร้าง + เจ้าของ | ⛔ | UI canary |
+| G-3 | Role mapping จาก `PROFILE_MENU` จริง (CLR-013) | ⛔ | Sprint 1.3 |
+| G-4 | ADR-017 (event guarantee) อนุมัติ | ⛔ PROPOSED | Worker implementation |
+| G-5 | Retry policy ต่อ integration อนุมัติ (CLR-042) | ⛔ | Worker/integration |
+| G-6 | ADR-018 (security boundary) + control inventory (CLR-034/041) | ⛔ | compat cutover |
+| G-7 | ADR-019 + on-call/maintenance policy (CLR-043) | ⛔ | go-live |
+| G-8 | ADR-020 + DBA writer audit (CLR-056) + owner (CLR-032) | ⛔ | production write |
+| G-9 | Golden master fixture ครบ endpoint ที่แตะ | ⛔ | compat layer |
+| G-10 | NFR ตัวเลขที่อนุมัติได้ (SLA/RTO/RPO) | ⛔ | go-live |
+
 ---
 
 ## 7. Sprint-by-sprint minimum
@@ -89,9 +110,11 @@
 | 0.2 (pipeline/fixtures) | B-1, F-1, D-3, D-4 |
 | 1.1 (credit domain CRUD) | B-1, B-2, B-3, C-5 |
 | 1.2 (API) | B-1, E-2, E-5 |
-| 1.3 (UI) | E-1, E-3 |
-| 3.x (compat layer) | B-2, D-2…D-6 |
-| 4.x (Oracle hardening) | C-1…C-6 |
+| 1.3 (UI) | E-1, E-3, **G-1, G-2, G-3** |
+| 2.x (worker) | **G-4, G-5** |
+| 3.x (compat layer) | B-2, D-2…D-6, **G-6, G-9** |
+| 4.x (Oracle hardening) | C-1…C-6, **G-8** |
+| go-live | C-1…C-6, **G-7, G-10** |
 
 ---
 

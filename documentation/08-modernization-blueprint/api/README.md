@@ -12,3 +12,10 @@
 2. **Auth เดิมต้องคงเดิม** — OIDC+BFF ใช้กับ Web UI เท่านั้น (ADR-007)
 3. **ไม่มี `COMPATIBLE` โดยไม่มีหลักฐานการทดสอบ** — ค่าเริ่มต้น `NOT_TESTED`
 4. **ไม่ประดิษฐ์ behavior** — ที่ไม่รู้ → `NEED_CLARIFICATION`
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`api-deployment-routing-inventory.md`](api-deployment-routing-inventory.md) | Source endpoint vs Runtime endpoint + routing rules |
+| [`api-consumer-impact-and-change-governance.md`](api-consumer-impact-and-change-governance.md) | Change class C0–C4, approval workflow, versioning |

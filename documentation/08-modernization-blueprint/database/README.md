@@ -23,3 +23,12 @@
 3. **New object ต้องอนุมัติ** (C1/C2) ก่อนสร้าง
 4. **Ownership 4 มิติ** — CAP ≠ WO (ADR-009)
 5. **ไม่มีความเข้ากันได้ที่ยังไม่ทดสอบ** (ADR-013)
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`legacy-writer-inventory.md`](legacy-writer-inventory.md) | ใครเขียนตารางอะไร + hidden writer |
+| [`credit-data-lineage-and-source-of-truth.md`](credit-data-lineage-and-source-of-truth.md) | 4 write paths + hypothesis (ยังไม่ตัดสิน SoT) |
+
+`oracle-dba-request-package.md` เพิ่ม §7 (writer audit, credit sample, NLS/JDBC, backup/restore, DBA-Q-13…22)

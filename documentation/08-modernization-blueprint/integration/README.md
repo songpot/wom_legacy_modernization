@@ -30,3 +30,10 @@
 5. ทุก call → integration log (ADR-006 L2) + trace
 6. Credential จาก secret reference เท่านั้น (ADR-008)
 7. Contract test ต่อระบบ + recorded fixtures (ไม่ยิง production)
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`integration-reliability-matrix.md`](integration-reliability-matrix.md) | 14 integration + retry policy ต่อ operation class |
+| [`event-processing-state-machine.md`](event-processing-state-machine.md) | 11 states, lease/reaper, dead letter, replay |

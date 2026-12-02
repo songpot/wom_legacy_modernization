@@ -1,7 +1,7 @@
 # NEED_CLARIFICATION Register (Phase 2)
 
 > Superset ของ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md)
-> เพิ่ม CLR-013…CLR-045 (Phase 2 decisions + Phase 2 review + project-owner answers) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
+> เพิ่ม CLR-013…CLR-045 (Phase 2) + **CLR-046…CLR-059 (Phase 3)** และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
 
 
@@ -119,7 +119,56 @@ flowchart LR
     D --> F[Sprint 3+: deployment design final]
 ```
 
-## 4. กติกาการปิด CLR
+## 4. Phase 3 — รายการใหม่ (CLR-046…CLR-059) และการปรับสถานะ
+
+> เพิ่มใน Phase 3 (2026-12-02) จากผลการตรวจ source จริง
+> **ห้ามปิดรายการใดเป็น VERIFIED/CLOSED โดยไม่มีหลักฐานจากเจ้าของข้อมูล** — การพบข้อความในเอกสารที่ทีมเขียนเองไม่นับ
+
+### 4.1 รายการใหม่
+
+| ID | คำถาม | เหตุผล / หลักฐานที่ทำให้ต้องถาม | ผู้ตอบ | สถานะ | บล็อกอะไร |
+|---|---|---|---|---|---|
+| CLR-046 | Batch/scheduled job ที่รันจริงมีอะไรบ้าง (cron/ scheduler ภายนอก) และ `event_dummy.php` / `process_send_error_event.php` / `maintain_partition.php` / `adjustment_sms.php` ถูกเรียกจากไหน | ไม่พบ scheduler ใน source (ISM-04); `WOM.properties` ชี้ `event_dummy.php` เป็น notify target | Ops | OPEN | Batch migration, partition policy |
+| CLR-047 | ไฟล์ versioned snapshot (`*.YYYY-MM-DD.*` 766 Java + 126 PHP) และไฟล์ที่ถูก `require` แบบมีวันที่ ยังถูกใช้งานหรือไม่ | `sy.php` → `sy_fix.php` แสดงว่าอาจมีไฟล์วันที่ที่ยังถูกเรียก | Dev Lead + Ops | OPEN | Dead-code cleanup |
+| CLR-048 | `SCG` และ `PCF` เป็น TABLE, SYNONYM หรือ VIEW (owner?) | `WoUtil.java` ทำ `DELETE FROM SCG` 121 ครั้ง, `PCF` 62 ครั้ง แต่ไม่มี DDL ใน dump | DBA | OPEN | Writer inventory, queue design |
+| CLR-049 | Browser/OS baseline ที่องค์กรรองรับสำหรับ UI ใหม่ | legacy ใช้ jQuery/bootstrap เก่า — ไม่มีข้อมูลนโยบาย | IT/Frontend lead | OPEN | Frontend support matrix |
+| CLR-050 | Support model: ใครดูแล operator ระหว่าง coexist, ช่องทาง, SLA ของ helpdesk | ต้องมีคู่มือสองระบบ + แยกปัญหา session/สิทธิ์ | Business + IT Support | OPEN | Training/Support plan |
+| CLR-051 | debug/utility endpoint ที่เข้าถึงได้จริง: `check_env.php`, `util.jsp`, `ThreadList.jsp`, `fingerprint.jsp`, `happyaxis.jsp`, `/SOAPMonitor` | `util.jsp` มี DML (`tm_document_numbers`, `account_history`); JSP อยู่ web root | Ops + Security | OPEN | Security hardening scope |
+| CLR-052 | ช่องทางสื่อสาร/ระบบ ticket ที่ใช้จริงสำหรับ change notice (อีเมล/ITSM/meeting) | governance ต้องมี notice period ที่วัดได้ | PMO | OPEN | API change governance |
+| CLR-053 | Comverse `SubscriberUpdateBalanceInstance` idempotent หรือไม่ และมี compensation API หรือไม่ | `process_credit.php` update `CUSTOMER` ก่อนเรียก Comverse → ถ้า fail ข้อมูลไม่ตรง | OCS/Comverse owner | OPEN (BLOCKING สำหรับ credit write) | Credit write path |
+| CLR-054 | Runbook/manual recovery ที่มีอยู่จริง + หลักฐานว่า legacy เรียงลำดับ event ต่อ entity หรือไม่ | ไม่พบ runbook; worker pool + CAS ไม่รับประกัน ordering | Ops | OPEN | Event design, DR |
+| CLR-055 | มี event ค้าง `EVENT_CLASS_CODE=-1` กี่รายการ และจะจัดการตอน migrate อย่างไร | legacy ไม่มี reaper → ค้างถาวรได้ | DBA + Ops | OPEN | Event migration |
+| CLR-056 | มี trigger / DB scheduler job / DB link / grant ที่เขียนหรืออ่านตาราง credit/event หรือไม่ | hidden writer ที่ source มองไม่เห็น | DBA | OPEN (BLOCKING) | Ownership (ADR-020) |
+| CLR-057 | ใครดูแล master data (`REFERENCE_CODE`, `REFERENCE_TYPE`, `SERVICE_TYPE`, `CUSTOMER_NODE_TYPE`, `PRODUCT_HISTORY`, `MENU`, `PROFILE_MENU`) | ไม่พบ DML จาก app → อาจดูแลด้วยมือ/DBA | Business + DBA | OPEN | Reference module ownership |
+| CLR-058 | business rule ของ `process_credit.php` (คำนวณ limit จาก `credit_history` ตาม `billed_amount` แล้วเขียน `CUSTOMER.auto_credit_limit`) | decoded source — logic ซับซ้อนที่สุดของ credit | Business Owner | OPEN (BLOCKING สำหรับ credit) | Credit rules, POC scope |
+| CLR-059 | ความหมายของ rate-band 8 ค่า (`C_DEMO_ALL_FEE_LIMIT`, `C_BILLCYCLE_CUTOFF_LIMIT`, `C_BILL_CYCLE_LIMIT`, `W_DYNAMIC_LIMIT`, `W_NON_FIX_LIMIT`, `C_BILL_CYCLE_LIMIT_Hybrid`, `W_DYNAMIC_LIMIT_Hybrid`, `W_NON_FIX_LIMIT_Hybrid`) + OCS event 200/222 | `InsertEvent.FilterAndLogCreditLimtEvent` ใช้ค่าเหล่านี้เป็น `CREDIT_LIMIT_TYPE` | OCS/CBS owner | OPEN | Credit lineage mapping |
+
+### 4.2 การปรับสถานะของรายการเดิม (Phase 3)
+
+| CLR | สถานะใหม่ | เหตุผล (หลักฐานจาก source) |
+|---|---|---|
+| CLR-003 | **PARTIALLY ANSWERED** | พบว่า `CUSTOMER.CREDIT_LIMIT_TYPE = NUMBER(11)` แต่ `SUB_CREDIT_LIMIT.CREDIT_LIMIT_TYPE = VARCHAR2(50)` และเก็บ rate-band code → ยังต้องให้ธุรกิจยืนยันความหมาย |
+| CLR-032 | ยัง **OPEN (BLOCKING)** | พบหลักฐานว่า `CUSTOMER` ถูกเขียนโดย 2 UI PHP (`customer.php`, `process_credit.php`) แต่ยังไม่มีการตัดสิน owner |
+| CLR-036 | **PARTIALLY ANSWERED** | ยืนยัน consumer ได้บางรายจาก config/source (Java → `adjustment_sms.php`, CRM callback, CBS) แต่ยังไม่มีรายชื่อ/traffic ครบ |
+| CLR-037 | ยัง **OPEN** | ยังยืนยันไม่ได้ว่า `simota_ws.php` เป็น mock ที่ใช้งานจริง |
+| CLR-039 | ยัง **OPEN** | ไม่พบ DML ต่อ `NORMALISED_EVENT_1479/1481*` — ไม่ได้ทำให้ปิดได้ |
+| CLR-040 | ยัง **OPEN (BLOCKING)** | พบว่าเป็นคนละ key (ID vs PRIMARY_IDENTITY) และคนละ writer → ต้องธุรกิจตัดสิน |
+| CLR-042 | **PARTIALLY ANSWERED** | พบ timeout/retry บางค่าจาก properties แต่ไม่มี recovery policy/ผู้รับผิดชอบ |
+| CLR-045 | ยัง **PARTIALLY ANSWERED** | บทบาทอนุมัติทราบแล้ว แต่รายชื่อ/notice period/ช่องทางยังไม่มี (ดู CLR-052) |
+
+### 4.3 รายการที่ยัง **ห้ามปิด**
+
+| CLR | เหตุผล |
+|---|---|
+| CLR-014 | ต้องได้จาก DBA เท่านั้น (ห้ามอนุมานจาก dump header) |
+| CLR-015 | ต้องมีชื่อ business owner จริงต่อตาราง |
+| CLR-026 | ต้องได้จาก Network Ops (ความปลอดภัยเครือข่าย) |
+| CLR-034 / CLR-041 | ต้องได้จาก Network + Security (ไม่อยู่ใน source) |
+| CLR-040 | ต้องมี business rule + ข้อมูลจริง (sanitized) |
+
+---
+
+## 5. กติกาการปิด CLR
 
 1. คำตอบต้องมาจาก **เจ้าของข้อมูล** (ไม่ใช่การอนุมานของทีม)
 2. บันทึกเป็น decision log พร้อมวันที่/ผู้อนุมัติ

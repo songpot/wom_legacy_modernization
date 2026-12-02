@@ -1,7 +1,7 @@
 # Architecture Decision Baseline
 
 > **เอกสารนี้คือ source of truth ของการตัดสินใจ** — ถ้าขัดกับเอกสารใน `01-…07-` ให้ใช้เอกสารนี้
-> ปรับปรุงล่าสุด: Phase 2 (การตัดสินใจชุด "WOM Next Phase 2")
+> ปรับปรุงล่าสุด: **Phase 3 — Blueprint Gap Closure** (2026-12-02): เพิ่ม ADR-016…ADR-020 และหลักการ P-18…P-23
 > ทุกการเปลี่ยนแปลงต้องผ่าน ADR + อนุมัติ (ห้ามแก้เงียบ)
 
 ## 0. สถานะการอนุมัติ
@@ -19,6 +19,12 @@
 | Authentication | **OIDC + BFF สำหรับ Web UI เท่านั้น** | — | provider (Keycloak/Entra/อื่น) |
 | External API auth | **ต้องคงเดิมทุก API** (ห้ามบังคับ OIDC) | — | กลไกของแต่ละ API (CLR-034) |
 | External API contract | **FROZEN — ห้ามเปลี่ยน** (ADR-015) | — | — |
+| Modernization scope | **Full (Java+PHP+UI+API+Worker+Batch)** (ADR-016) | — | ลำดับ module (CLR-016) |
+| UI coexistence | **Two independent sessions** (ADR-016) | — | role mapping (CLR-013) |
+| Event processing | **At-least-once + lease/reaper** (ADR-017) | — | broker (ADR-005) |
+| External API security | **Compensating controls ที่ network** (ADR-018) | — | control inventory (CLR-034/041) |
+| 24x7 / DR | active-active ใน site + rolling deploy (ADR-019) | **RTO/RPO NOT DECIDED** | infra confirmation |
+| Write ownership transfer | **บังคับด้วย DB privilege** (ADR-020) | — | owner ของ `CUSTOMER` (CLR-032) |
 | Integration config | UI + version + approval + secret refs | — | — |
 | Legacy coexistence | table-level ownership | — | ลำดับ cutover ต่อ module |
 | Runtime | Docker/Harbor/K8s/NGINX Ingress | — | cluster topology |
@@ -44,6 +50,12 @@
 | P-15 | **ห้ามประกาศ technology version/storage/engine ว่า final โดยไม่มีหลักฐาน** | ADR-003/004/006 | ต้องมี spike/benchmark + ADR update |
 | P-16 | **ทุกอย่างที่ยังไม่รู้ → NEED_CLARIFICATION** ไม่ใช่ assumption | ทั้งชุด | ตรวจใน consistency review |
 | P-17 | Credit POC ใช้ **synthetic data + POC DB เท่านั้น** และห้ามสรุปว่า = Oracle compatible | ADR-004, ADR-013 | POC isolation + compat suite แยก |
+| P-18 | **Legacy UI และ New UI ใช้ session คนละชุด** — ห้ามอ้าง single sign-on ข้ามระบบ | ADR-016 | UX/training + ห้ามทำ session bridge ที่แก้ legacy |
+| P-19 | **ห้ามอ้าง exactly-once** — ใช้ at-least-once + idempotency เท่านั้น | ADR-017 | grep gate ใน CI |
+| P-20 | **Retry policy ต่อ operation class** ห้ามใช้ค่ากลางตัวเดียว | ADR-017, decision B3 | policy test ต่อ integration |
+| P-21 | **Write ownership ต้องบังคับด้วย DB privilege** ไม่ใช่ข้อตกลง | ADR-020 | `DBA_TAB_PRIVS` audit |
+| P-22 | **ห้ามเพิ่ม auth ให้ legacy consumer** แม้เพื่อความปลอดภัย — ต้องใช้ network control | ADR-007, ADR-018 | contract test |
+| P-23 | **24x7 ต้องมี on-call + maintenance policy** ก่อน go-live | ADR-019 | readiness gate |
 
 ## 2. Technology Baseline
 
@@ -145,6 +157,25 @@
 - [ ] Code review + **human review gate**
 - [ ] อัปเดตเอกสาร (ADR/register/API spec)
 - [ ] ไม่มี secret ใน repo, ไม่มี `eval`, ไม่มี dynamic SQL จาก input
+
+## 7.1 Phase 3 — เอกสารที่ผูกกับ baseline นี้
+
+| หัวข้อ | เอกสาร | สถานะ |
+|---|---|---|
+| Module migration mapping | `migration/legacy-module-migration-matrix.md` (34 modules) | EVIDENCE_BASED_DRAFT |
+| Disposition | `migration/legacy-module-disposition-report.md` | EVIDENCE_BASED_DRAFT |
+| UI coexistence | `migration/ui-coexistence-architecture.md` | PROPOSED (ADR-016) |
+| API routing | `api/api-deployment-routing-inventory.md` | RUNTIME GAPS OPEN |
+| External API security | `security/external-api-security-boundary.md` | ANALYSIS + PROPOSED (ADR-018) |
+| Change governance | `api/api-consumer-impact-and-change-governance.md` | PROCESS_DEFINED |
+| Integration reliability | `integration/integration-reliability-matrix.md` (14 integrations) | EVIDENCE_BASED |
+| Event state machine | `integration/event-processing-state-machine.md` | PROPOSED (ADR-017) |
+| NFR | `performance/production-nonfunctional-requirements.md` | SKELETON (ตัวเลขยังอนุมัติไม่ได้) |
+| 24x7 HA/DR | `deployment/24x7-high-availability-and-disaster-recovery.md` | PROPOSED (ADR-019) |
+| Legacy writers | `database/legacy-writer-inventory.md` | EVIDENCE_BASED |
+| Credit lineage | `database/credit-data-lineage-and-source-of-truth.md` | ANALYSIS (ไม่ตัดสิน SoT) |
+| Oracle DBA package | `database/oracle-dba-request-package.md` (§7 ใหม่) | REQUEST READY |
+| Gap closure summary | `phase-3-gap-closure-report.md` | **PHASE_3_BLUEPRINT_GAP_CLOSURE_READY_FOR_HUMAN_REVIEW** |
 
 ## 8. การทบทวน baseline
 

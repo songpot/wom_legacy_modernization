@@ -10,3 +10,9 @@
 2. วัดบน workload ตัวแทน (synthetic ที่มีลักษณะใกล้จริง)
 3. วัดทั้ง POC (PG) และ Oracle sandbox แยกกัน — ห้ามสรุปรวม
 4. Performance เป็น gate ก่อน cutover (ไม่ใช่ phase ท้าย)
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`production-nonfunctional-requirements.md`](production-nonfunctional-requirements.md) | NFR + ป้ายกำกับตัวเลข + benchmark plan |

@@ -14,3 +14,9 @@
 5. **Zero-downtime** deploy (rolling + readiness + graceful shutdown)
 
 > ❌ เอกสารชุดนี้เป็น **ดีไซน์** — ไม่มีการ deploy ในงานนี้
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`24x7-high-availability-and-disaster-recovery.md`](24x7-high-availability-and-disaster-recovery.md) | HA/DR, rolling-blue-green-canary, rollback, ops model |

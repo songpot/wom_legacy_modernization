@@ -31,3 +31,9 @@
 | DAST | OWASP ZAP (baseline+auth) | 0 High บน staging |
 | IaC | kube-linter/Checkov | 0 high |
 | SQL lint | custom rules | 0 |
+
+## Phase 3 additions (2026-12-02)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`external-api-security-boundary.md`](external-api-security-boundary.md) | direct-to-WOM boundary, 15 gaps, compensating controls |

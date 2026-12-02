@@ -20,6 +20,11 @@
 | [ADR-013](ADR-013-database-compatibility.md) | **Database compatibility (POC ↔ Oracle)** | APPROVED (หลักการ) | สถานะรายการ = NOT_TESTED จนมีหลักฐาน |
 | ADR-014 | *(สงวนเลข — ยังไม่มีเอกสาร)* | — | จะใช้สำหรับ broker/logging storage เมื่อตัดสิน |
 | [ADR-015](ADR-015-legacy-rest-api-compatibility.md) | **Legacy REST API contract compatibility (freeze)** | APPROVED (หลักการ) | inventory ยังไม่ครบ (CLR-034…037) |
+| [ADR-016](ADR-016-full-modernization-scope-and-ui-coexistence.md) | **Full modernization scope + UI coexistence (two independent sessions)** | PROPOSED | Phase 3 · ต้องอนุมัติก่อน Sprint 1 UI |
+| [ADR-017](ADR-017-event-processing-guarantee.md) | **Event processing: at-least-once + lease/reaper state machine** | PROPOSED | Phase 3 · ห้ามอ้าง exactly-once |
+| [ADR-018](ADR-018-external-api-security-boundary.md) | **Direct-to-WOM external API security boundary** | PROPOSED | Phase 3 · รอ Network/Security (CLR-034/041) |
+| [ADR-019](ADR-019-24x7-availability-and-dr.md) | **24x7 availability, deployment & DR** | PROPOSED / RTO-RPO NOT DECIDED | Phase 3 · ตัวเลขรออนุมัติ |
+| [ADR-020](ADR-020-legacy-write-ownership-transfer.md) | **Legacy write ownership transfer (DB privilege enforced)** | PROPOSED | Phase 3 · `CUSTOMER` ยัง OPEN |
 
 ## เทมเพลต ADR
 

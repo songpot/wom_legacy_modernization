@@ -31,7 +31,8 @@
 | [`migration/`](migration/README.md) | Migration risks, coexistence & cutover/reconciliation |
 | [`roadmap/`](roadmap/README.md) | Roadmap + Sprint plan |
 | [`risk-register.md`](risk-register.md) | ความเสี่ยงระดับโครงการ |
-| [`need-clarification.md`](need-clarification.md) | CLR-013…CLR-040 + ISM-01…12 (infrastructure assumptions) |
+| [`need-clarification.md`](need-clarification.md) | CLR-013…CLR-059 + ISM-01…12 (infrastructure assumptions) |
+| [`phase-3-gap-closure-report.md`](phase-3-gap-closure-report.md) | **Phase 3 gap closure report** — สถานะ `PHASE_3_BLUEPRINT_GAP_CLOSURE_READY_FOR_HUMAN_REVIEW` |
 
 ## 2. การตัดสินใจที่ถือเป็น baseline (สรุป)
 
@@ -69,5 +70,24 @@
 - ❌ deploy ไป K8s/Harbor
 - ❌ เชื่อมต่อ Production Oracle
 - ❌ แก้ไข legacy source
+
+## 5. Phase 3 (2026-12-02) — สิ่งที่เพิ่ม
+
+| หัวข้อ | เอกสาร | ADR |
+|---|---|---|
+| Module migration (34 modules) + disposition | `migration/legacy-module-migration-matrix.md`, `legacy-module-disposition-report.md` | — |
+| UI coexistence (two independent sessions) | `migration/ui-coexistence-architecture.md` | **ADR-016** |
+| API routing (source vs runtime) | `api/api-deployment-routing-inventory.md` | ADR-015 |
+| External API security boundary | `security/external-api-security-boundary.md` | **ADR-018** |
+| Change governance | `api/api-consumer-impact-and-change-governance.md` | ADR-015 |
+| Integration reliability (14 integrations) | `integration/integration-reliability-matrix.md` | — |
+| Event state machine (at-least-once + lease) | `integration/event-processing-state-machine.md` | **ADR-017** |
+| NFR (24x7) | `performance/production-nonfunctional-requirements.md` | ADR-019 |
+| HA/DR + deployment | `deployment/24x7-high-availability-and-disaster-recovery.md` | **ADR-019** |
+| Legacy writer inventory | `database/legacy-writer-inventory.md` | — |
+| Credit lineage (SoT ยังไม่ตัดสิน) | `database/credit-data-lineage-and-source-of-truth.md` | ADR-009/020 |
+| Write ownership transfer (DB privilege) | — | **ADR-020** |
+
+> ❗ Phase 3 **ยังไม่เปลี่ยนสถานะเป็น IMPLEMENTATION_APPROVED** — ต้องผ่าน Human Architecture Review ก่อน
 
 **Gate ถัดไป:** Human approval ของ Blueprint นี้ → Sprint 0 (harness + isolation) → Sprint 1 (Credit slice บน POC DB)
