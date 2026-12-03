@@ -1,7 +1,8 @@
 # Architecture Decision Baseline
 
 > **เอกสารนี้คือ source of truth ของการตัดสินใจ** — ถ้าขัดกับเอกสารใน `01-…07-` ให้ใช้เอกสารนี้
-> ปรับปรุงล่าสุด: **Phase 3 — Blueprint Gap Closure** (2026-12-02): เพิ่ม ADR-016…ADR-020 และหลักการ P-18…P-23
+> ปรับปรุงล่าสุด: **Credit POC implementation** (2026-12-03): เพิ่ม ADR-021 (POC-scope decisions) — ไม่เปลี่ยน ADR-003/004/006/007
+> ก่อนหน้า: **Phase 3 — Blueprint Gap Closure** (2026-12-02): เพิ่ม ADR-016…ADR-020 และหลักการ P-18…P-23
 > ทุกการเปลี่ยนแปลงต้องผ่าน ADR + อนุมัติ (ห้ามแก้เงียบ)
 
 ## 0. สถานะการอนุมัติ
@@ -25,6 +26,7 @@
 | External API security | **Compensating controls ที่ network** (ADR-018) | — | control inventory (CLR-034/041) |
 | 24x7 / DR | active-active ใน site + rolling deploy (ADR-019) | **RTO/RPO NOT DECIDED** | infra confirmation |
 | Write ownership transfer | **บังคับด้วย DB privilege** (ADR-020) | — | owner ของ `CUSTOMER` (CLR-032) |
+| Credit POC (vertical slice) | **สร้างและทดสอบแล้วบน PostgreSQL แยก** (ADR-021) | — | **ไม่ใช่ production decision**; Oracle compatibility = NOT_TESTED |
 | Integration config | UI + version + approval + secret refs | — | — |
 | Legacy coexistence | table-level ownership | — | ลำดับ cutover ต่อ module |
 | Runtime | Docker/Harbor/K8s/NGINX Ingress | — | cluster topology |

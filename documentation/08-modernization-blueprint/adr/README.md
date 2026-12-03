@@ -25,6 +25,7 @@
 | [ADR-018](ADR-018-external-api-security-boundary.md) | **Direct-to-WOM external API security boundary** | PROPOSED | Phase 3 · รอ Network/Security (CLR-034/041) |
 | [ADR-019](ADR-019-24x7-availability-and-dr.md) | **24x7 availability, deployment & DR** | PROPOSED / RTO-RPO NOT DECIDED | Phase 3 · ตัวเลขรออนุมัติ |
 | [ADR-020](ADR-020-legacy-write-ownership-transfer.md) | **Legacy write ownership transfer (DB privilege enforced)** | PROPOSED | Phase 3 · `CUSTOMER` ยัง OPEN |
+| [ADR-021](ADR-021-credit-poc-implementation.md) | **Credit POC implementation decisions** (versions, permissive rules, sample provenance) | PROPOSED (POC scope) | ไม่เปลี่ยน ADR-003/004/006/007 · หลักฐานใน `../credit-poc/` |
 
 ## เทมเพลต ADR
 

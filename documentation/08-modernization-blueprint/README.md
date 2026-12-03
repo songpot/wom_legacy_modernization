@@ -103,6 +103,17 @@
 
 > Technical spikes ทั้ง 6 ฉบับมีสถานะ **`NOT_EXECUTED`** — เป็นแผน ไม่มีผลทดสอบ
 
+### 5.2 Credit POC — implemented vertical slice (2026-12-03)
+
+| หัวข้อ | เอกสาร | สถานะ |
+|---|---|---|
+| Credit POC implementation (10 docs) | `credit-poc/README.md` | **IMPLEMENTED (POC)** · ADR-021 |
+| Implementation report + limitations | `credit-poc/credit-poc-implementation-report.md` | 13 backend tests, lint/typecheck/build, Playwright E2E ผ่าน |
+| Sample data mapping (`NORMALISED_EVENT.sql`) | `credit-poc/credit-poc-sample-data-mapping.md` | ไม่มี credit field → CLR-064 |
+| Business rule register | `credit-poc/credit-poc-business-rule-register.md` | ไม่ enforce UNCONFIRMED/ASSUMPTION |
+
+> POC นี้ **ไม่เปลี่ยนสถานะ Blueprint** และ **ไม่พิสูจน์ Oracle compatibility** — เป็น vertical slice บน PostgreSQL แยก
+
 > ❗ Phase 3 **ยังไม่เปลี่ยนสถานะเป็น IMPLEMENTATION_APPROVED** — ต้องผ่าน Human Architecture Review ก่อน
 
 **Gate ถัดไป:** Human approval ของ Blueprint นี้ → Sprint 0 (harness + isolation) → Sprint 1 (Credit slice บน POC DB)

@@ -2,6 +2,7 @@
 
 > Superset ของ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md)
 > เพิ่ม CLR-013…CLR-045 (Phase 2) + **CLR-046…CLR-059 (Phase 3)** และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
+> เพิ่ม **CLR-064…CLR-069** จากผลการทำ Credit POC (2026-12-03, `credit-poc/`)
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
 
 
@@ -176,6 +177,12 @@ flowchart LR
 | CLR-061 | TLS/certificate: termination point, owner, lifetime, rotation process (รวม internal TLS ที่ WOM เรียก CBS/SMS) | `TLSSocketFactory.java` เป็น custom; ไม่พบ cert policy | Security | OPEN | security requirement NR-07, rotation |
 | CLR-062 | องค์กรมี observability stack อะไรอยู่แล้ว (metrics/logs/traces) ที่ใช้ซ้ำได้ | legacy มีเฉพาะ log4j ไฟล์; ไม่รู้ว่ามี Grafana/ELK/APM องค์กรหรือไม่ | Platform | OPEN | operations design |
 | CLR-063 | ผู้รับผิดชอบ (named owner) ของ technical spike ทั้ง 6 และลำดับ/timebox | spike ทั้ง 6 เป็น blocking Gate B-6 แต่ยังไม่มีชื่อ | Eng Mgmt | OPEN (BLOCKING) | Sprint 0 |
+| CLR-064 | ข้อมูล credit ตัวอย่างจากแหล่งใด (credit amount/type/effective date) | `legacy/sql/NORMALISED_EVENT.sql` เป็น event/HLR table ไม่มีคอลัมน์ credit เลย; POC import ได้เฉพาะ identity/name และปล่อย credit field เป็น NULL | Business Owner + Data Owner | OPEN (BLOCKING สำหรับ realistic sample) | POC seed data, credit test data |
+| CLR-065 | ยืนยันหรือปฏิเสธ V-1 (amount ≥ 0) และ V-3 (end ≥ start) | ทั้งสองเป็น ASSUMPTION ใน `credit-poc-specification.md`; POC ไม่ enforce ตามข้อกำหนด | Business Owner | OPEN | validation rules, production DDL |
+| CLR-066 | อนุญาตให้ reactivate credit record ที่ INACTIVE หรือไม่ และใครอนุมัติ | POC มีเฉพาะ soft deactivate; ไม่มี reactivate endpoint | Business Owner | OPEN | lifecycle design |
+| CLR-067 | สกุลเงินของ credit limit (THB เดียวหรือหลายสกุล) | legacy credit tables ไม่มี currency column | Business Owner | OPEN | data model, UI |
+| CLR-068 | audit retention, PII masking และสิทธิ์เข้าถึง audit | POC เก็บ before/after เป็น JSON text ครบถ้วน ไม่มี retention/masking | Security + Compliance | OPEN | audit design (ADR-006), PDPA |
+| CLR-069 | production schema จะคง `CUSTOMER.CUSTOMER_NAME NOT NULL` หรือยอมให้ NULL | POC ใช้ nullable เพราะ sample ไม่มีชื่อ; ถ้า production NOT NULL ต้องมีกติกา name source | Data Owner + DBA | OPEN | Oracle migration mapping |
 
 ### 4.5 Gate ที่ยังไม่ผ่าน (โยงกับ `roadmap/sprint-0-entry-gate.md`)
 
