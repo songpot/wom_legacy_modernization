@@ -1,1 +1,12 @@
 legacy/
+data/sample/
+.poc-worktree-backup/
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+*.tsbuildinfo
+dev.log
+dev.pid
+.env*.local
