@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wom_poc}
+      POSTGRES_USER: ${POSTGRES_USER:-wom}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wom_poc_password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wom} -d ${POSTGRES_DB:-wom_poc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [poc]
+
+  api:
+    build: ./apps/api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-wom_poc}
+      DB_USERNAME: ${POSTGRES_USER:-wom}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-wom_poc_password}
+      POC_SEED_ENABLED: ${POC_SEED_ENABLED:-true}
+      POC_OPERATOR_PASSWORD: ${POC_OPERATOR_PASSWORD:-Operator#2026}
+      POC_VIEWER_PASSWORD: ${POC_VIEWER_PASSWORD:-Viewer#2026}
+      POC_SAMPLE_CSV: /sample/normalised_event_identities.csv
+      POC_SAMPLE_MAX_RECORDS: ${POC_SAMPLE_MAX_RECORDS:-2000}
+      POC_SYNTHETIC_FALLBACK_RECORDS: ${POC_SYNTHETIC_FALLBACK_RECORDS:-200}
+    volumes:
+      - ./data/sample:/sample:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [poc]
+
+  web:
+    build: ./apps/web
+    environment:
+      API_BASE_URL: http://api:8080
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [poc]
+
+volumes:
+  pgdata:
+
+networks:
+  poc:
+    driver: bridge
