@@ -551,5 +551,9 @@ test.describe("Base Info and Security", () => {
 
     await expect(page).toHaveURL(/\/event-info\/event$/);
     await expect(page.getByTestId("event-search-panel")).toBeVisible();
+
+    await page.getByTestId("logout-button").click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByTestId("login-page")).toBeVisible();
   });
 });

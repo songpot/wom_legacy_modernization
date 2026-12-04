@@ -21,6 +21,9 @@ export function MainNavigation() {
 
       <div className="wom-header__tools">
         <EnvironmentSelector />
+        <Link className="wom-logout" data-testid="logout-button" href="/login">
+          Logout
+        </Link>
       </div>
     </header>
   );

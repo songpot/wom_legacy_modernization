@@ -21,6 +21,7 @@ Reference key: `legacy/ui/<n>.png` are the screenshots supplied for this phase.
 | Blue gradient header with white **WOM** mark | CSS gradient `#1a72c9 → #1257a8`, italic bold mark | 2, 6–25, 28–30 |
 | Menus `Event Info ▾ Base Info ▾ Security ▾` | Ant Design horizontal menu with dropdown submenus | 2, 6–25 |
 | `PROV ▾` selector, right aligned | Inert selector (PROV/SIT/UAT/DEV), white text | 2, 6–25 |
+| `Logout` red-outlined button | Next to the selector; navigates to `/login` (no session to clear) | — |
 | Cyan section bar per panel | `#00a1cf`, white semibold title | all |
 | Breadcrumb + footer note | Small breadcrumb, footer marks the mockup as synthetic | — |
 

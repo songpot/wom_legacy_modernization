@@ -120,6 +120,23 @@ body {
   color: #ffffff;
 }
 
+.wom-logout {
+  border: 1px solid #ff6b6b;
+  border-radius: 3px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  padding: 2px 10px;
+  text-decoration: none;
+}
+
+.wom-logout:hover {
+  background: var(--wom-red);
+  border-color: var(--wom-red);
+  color: #ffffff;
+}
+
 /* ---------- Content ---------- */
 
 .wom-shell {

@@ -46,7 +46,8 @@ node scripts/capture-screenshots.mjs   # refresh documentation/screenshots
 
 ## What the mockup reproduces
 
-- Login card (`Realtime PROV`) over the blue map-style background; Login opens Event Search.
+- Login card (`Realtime PROV`) over the blue map-style background; Login opens Event Search,
+  and the header's red-outlined `Logout` button returns to the login screen.
 - Blue header with the WOM mark, `Event Info / Base Info / Security` menus and the `PROV`
   selector (inert).
 - Cyan section bars, white work area, compact tables with cyan headers, alternating rows.
@@ -88,6 +89,7 @@ labelled synthetic — **not** WOM production data. See `mock-data-dictionary.md
 - Export is a mock UTF-8 CSV, not an `.xlsx` workbook.
 - Lot size 250, the summary/dashboard aggregation rules and the System derivation from the
   event-type prefix are assumptions (see `open-questions.md`).
-- Login accepts any credentials; there is no session, guard or logout.
+- Login accepts any credentials and Logout only navigates back to `/login`; there is no
+  session, guard or credential check.
 
 > Not production ready. The mockup reproduces layout and workflow, not legacy business rules.

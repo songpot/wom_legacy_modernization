@@ -39,7 +39,7 @@ Resolved items are kept for traceability.
 | OQ-27 | Enable? column | Meaning of `Enable?` in Reference Code (ทำงาน / ไม่ทำงาน). | Thai status text only |
 | OQ-28 | ReOrder / Go Next Step | What do the two Error-only buttons do (reprocess? move the event to the next step?) and who may use them? | Placeholder buttons with an explanatory message |
 | OQ-29 | Recallback | What does the Success-only `Recallback` button do? Confirmation, target system, result handling? | Placeholder button with an explanatory message |
-| OQ-30 | Login / session | Real authentication source, password policy, session timeout, logout and role-based menu visibility. | Any credentials open Event Search; no session, guard or logout |
+| OQ-30 | Login / session | Real authentication source, password policy, session timeout, logout behaviour and role-based menu visibility. | Any credentials open Event Search; the header `Logout` button returns to `/login`; no session or guard |
 | OQ-31 | Add / Edit / Delete | Real persistence, validation rules, duplicate checks, audit trail and permission checks for the new panels. | Save validates obvious required fields then shows a mock notice; grids unchanged |
 | OQ-32 | Menu tree | Allowed depth, how Parent Menu restricts Level, and what Show Flag/Order control. | Two levels shown; Parent Menu lists top-level menus only |
 | OQ-33 | Profile roles | Whether Level and Permission come from the menu tree, and the exact permission set. | Six role rows per profile, Menu + View/Insert/Update/Delete |
