@@ -5,16 +5,10 @@
  * API route and there is no persistence: a browser reload restores the seed.
  */
 
-import {
-  formatBuddhistDate,
-  formatBuddhistDateTime,
-  MISSING_VALUE,
-} from "@/lib/datetime";
+import { formatBuddhistDateTime, MISSING_VALUE } from "@/lib/datetime";
+import { getEventClassName } from "@/mocks/event-info/event-classes";
 import { MOCK_EVENT_HISTORY } from "@/mocks/event-info/event-history";
 import { MOCK_DATA_NOTICE, MOCK_EVENTS } from "@/mocks/event-info/events";
-import {
-  getEventClassName,
-} from "@/mocks/event-info/event-classes";
 import { getEventTypeName } from "@/mocks/event-info/event-types";
 import type {
   EventExportFile,
@@ -27,8 +21,8 @@ import type {
   MockEditableEventFields,
 } from "@/types/event-info";
 
-/** Legacy "lot" size assumed for the mockup; see open-questions.md (OQ-03). */
-export const LOT_SIZE = 100;
+/** Legacy lot size is undocumented; see OQ-03. */
+export const LOT_SIZE = 250;
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 export { PAGE_SIZE_OPTIONS };
@@ -37,12 +31,8 @@ export { PAGE_SIZE_OPTIONS };
 const eventStore: EventRecord[] = MOCK_EVENTS.map((event) => ({ ...event }));
 
 function contains(haystack: string | null | undefined, needle: string): boolean {
-  if (!needle) {
-    return true;
-  }
-  if (!haystack) {
-    return false;
-  }
+  if (!needle) return true;
+  if (!haystack) return false;
   return haystack.toLowerCase().includes(needle.toLowerCase());
 }
 
@@ -62,27 +52,23 @@ export function matchesCriteria(event: EventRecord, criteria: EventSearchCriteri
   return true;
 }
 
-function compareValues(
-  left: EventRecord,
-  right: EventRecord,
-  field: EventSortField,
-): number {
+function compareValues(left: EventRecord, right: EventRecord, field: EventSortField): number {
   const leftValue = left[field];
   const rightValue = right[field];
 
-  if (leftValue === null || leftValue === "") return rightValue === null || rightValue === "" ? 0 : 1;
+  if (leftValue === null || leftValue === "") {
+    return rightValue === null || rightValue === "" ? 0 : 1;
+  }
   if (rightValue === null || rightValue === "") return -1;
 
-  if (field === "charge") {
-    return Number(leftValue) - Number(rightValue);
-  }
+  if (field === "charge") return Number(leftValue) - Number(rightValue);
   if (field === "eventStartDate") {
     return Date.parse(String(leftValue)) - Date.parse(String(rightValue));
   }
 
   const leftText = String(leftValue);
   const rightText = String(rightValue);
-  if (/^\d+$/.test(leftText) && /^\d+$/.test(rightText)) {
+  if (/^-?\d+$/.test(leftText) && /^-?\d+$/.test(rightText)) {
     return Number(leftText) - Number(rightText);
   }
   return leftText.localeCompare(rightText, "th");
@@ -93,9 +79,7 @@ function sortEvents(
   field: EventSortField | null | undefined,
   order: EventSearchOptions["sortOrder"],
 ): EventRecord[] {
-  if (!field || !order) {
-    return rows;
-  }
+  if (!field || !order) return rows;
   const direction = order === "ascend" ? 1 : -1;
   return [...rows].sort((left, right) => direction * compareValues(left, right, field));
 }
@@ -155,9 +139,8 @@ export function updateMockEvent(
   patch: Partial<MockEditableEventFields>,
 ): EventRecord | null {
   const index = eventStore.findIndex((event) => event.normalisedEventId === normalisedEventId);
-  if (index < 0) {
-    return null;
-  }
+  if (index < 0) return null;
+
   const current = eventStore[index]!;
   const updated: EventRecord = {
     ...current,
@@ -171,16 +154,13 @@ export function updateMockEvent(
 
 function csvCell(value: string | number | null | undefined): string {
   const text = value === null || value === undefined ? "" : String(value);
-  if (/[",\n;]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
-  }
+  if (/[",\n;]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }
 
 function toCsv(headers: string[], rows: (string | number | null)[][]): string {
   const lines = [headers.map(csvCell).join(",")];
   rows.forEach((row) => lines.push(row.map(csvCell).join(",")));
-  // UTF-8 BOM so Excel opens Thai text correctly.
   return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
@@ -190,7 +170,7 @@ function exportTimestamp(): string {
   return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
 }
 
-/** Mock "Export to Excel": a UTF-8 CSV download of the given rows. */
+/** Mock "export to Excel": a UTF-8 CSV download of the given rows. */
 export function exportEvents(rows: EventRecord[]): EventExportFile {
   const headers = [
     "External File Record Nr",
@@ -201,7 +181,6 @@ export function exportEvents(rows: EventRecord[]): EventExportFile {
     "Event Class",
     "Event Type",
     "Charge",
-    "Status",
   ];
   const body = rows.map((event) => [
     event.externalFileRecordNr,
@@ -211,13 +190,25 @@ export function exportEvents(rows: EventRecord[]): EventExportFile {
     formatBuddhistDateTime(event.eventStartDate),
     getEventClassName(event.eventClassCode),
     getEventTypeName(event.eventTypeCode),
-    event.charge === null ? "" : event.charge.toFixed(2),
-    event.status,
+    event.charge === null ? "" : event.charge,
   ]);
 
   return {
     filename: `event-info-export-${exportTimestamp()}.csv`,
     content: toCsv(headers, body),
+    mimeType: "text/csv;charset=utf-8",
+  };
+}
+
+/** Generic mock export used by the summary/dashboard/security grids. */
+export function exportRows(
+  filenamePrefix: string,
+  headers: string[],
+  rows: (string | number | null)[][],
+): EventExportFile {
+  return {
+    filename: `${filenamePrefix}-${exportTimestamp()}.csv`,
+    content: toCsv(headers, rows),
     mimeType: "text/csv;charset=utf-8",
   };
 }
@@ -241,20 +232,19 @@ export function exportEventDetail(
     ["Process Start Date", formatBuddhistDateTime(event.processStartDate)],
     ["Process End Date", formatBuddhistDateTime(event.processEndDate)],
     ["Reply Date", formatBuddhistDateTime(event.replyDate)],
-    ["Event Class Code", event.eventClassCode],
-    ["Event Type Code", event.eventTypeCode],
+    ["Event Class Code", getEventClassName(event.eventClassCode)],
+    ["Event Type Code", getEventTypeName(event.eventTypeCode)],
     ["Event Sub Type Code", event.eventSubTypeCode ?? ""],
-    ["Reply Class Code", event.replyClassCode ?? ""],
+    ["Reply Class Code", getEventClassName(event.replyClassCode)],
     ["Reply Message", event.replyMessage ?? ""],
     ["Error Message ID", event.errorMessageId ?? ""],
     ["Error Message", event.errorMessage ?? ""],
-    ["Event History Id", history.length === 0 ? MISSING_VALUE : ""],
   ];
 
   history.forEach((entry) => {
     rows.push([
       `History ${entry.id}`,
-      `${formatBuddhistDate(entry.eventStartDate)} / ${entry.eventClassCode} / ${entry.eventTypeCode} / ${entry.errorMessage ?? ""}`,
+      `${formatBuddhistDateTime(entry.eventStartDate)} / ${getEventClassName(entry.eventClassCode)} / ${getEventTypeName(entry.eventTypeCode)} / ${entry.errorMessage ?? MISSING_VALUE}`,
     ]);
   });
 

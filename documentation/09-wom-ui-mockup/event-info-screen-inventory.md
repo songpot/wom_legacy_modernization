@@ -1,100 +1,140 @@
 # Event Info — Screen Inventory
 
-Provenance key:
+Reference key: `legacy/ui/<n>.png` are the screenshots supplied for this phase.
 
-- **S** — element named in the supplied phase specification / reference screenshots description.
-- **L** — legacy naming preserved verbatim (menu names, field labels).
-- **A** — assumption made for the mockup (recorded in `open-questions.md`).
+## 1. Login (`27.png`)
 
-## 1. Application shell (all screens)
+| Element | Implementation |
+| --- | --- |
+| White page, centred card near the top | 448px card, 60px top padding |
+| `Realtime PROV` cyan title bar | `#00a1cf`, white semibold text |
+| Blue map-style background | CSS radial/linear gradients (no supplied image asset) |
+| `user` / `password` inputs | Full-width white inputs, `password` masked |
+| `Login` button | Light-blue `#5bc0de`; opens `/event-info/event` (no validation, no session) |
 
-| Element | Description | Source |
+`/` now redirects to `/login`.
+
+## 2. Application shell (all screens after login)
+
+| Element | Implementation | Reference |
 | --- | --- | --- |
-| Blue header bar with WOM mark | Identity block, deep-blue gradient `#0b3a6f → #082b54`, 3px accent border | S, A (exact colours) |
-| Brand text "Event Info" + "Legacy Modernization · UI Mockup" | Context label | A |
-| Main navigation: **Event Info / Base Info / Security** | Horizontal menu with dropdown submenus | S, L |
-| Event Info submenu: Event, Event Summary, Event Dashboard, Event Dashboard By System, SY | Preserved menu names and order | S, L |
-| Environment selector (`PROV`) | Mock selector; options PROV / SIT / UAT / DEV, none connected | S, A (option list) |
-| User chip `MOCK operator` | Static mock identity — no authentication exists | S, A |
-| Breadcrumb `Event Info / Event` | Navigation context | A |
-| Page title | Blue page heading per screen | S |
-| Footer note | States that only synthetic data is used | A |
+| Blue gradient header with white **WOM** mark | CSS gradient `#1a72c9 → #1257a8`, italic bold mark | 2, 6–25, 28–30 |
+| Menus `Event Info ▾ Base Info ▾ Security ▾` | Ant Design horizontal menu with dropdown submenus | 2, 6–25 |
+| `PROV ▾` selector, right aligned | Inert selector (PROV/SIT/UAT/DEV), white text | 2, 6–25 |
+| Cyan section bar per panel | `#00a1cf`, white semibold title | all |
+| Breadcrumb + footer note | Small breadcrumb, footer marks the mockup as synthetic | — |
 
-`Base Info` and `Security` are top-level navigation entries that lead to clearly marked
-placeholder screens; no business behaviour is invented for them.
+## 3. Event Info > Event — Event Search (`2.png`, `3.png`)
 
-## 2. Event Info > Event — Event Search (`/event-info/event`)
+| Element | Implementation |
+| --- | --- |
+| Panel `Event Search` | Cyan header, white body |
+| 8 fields in a 4-column grid | Normalised Event Id, Parent Normalised Event Id, External File Record Nr, A Party Id, From Event Date, To Event Date, Event Class Code, Event Type Code |
+| Date/time pickers | `DD/MM/BBBB HH:mm:ss`, 24-hour, Buddhist Era |
+| Class/Type dropdowns | Event Class = Queue/Process/Success/Error; Event Type = 20 legacy names |
+| Action row | `Search` (green), `Reset` (orange), `export to Excel` (blue) — **no Previous/Next Lot** |
+| `Lot 1` bar | Cyan bar above the grid, with a synthetic-data note on the right |
+| Grid toolbar | `แสดงข้อมูล [10] ต่อหน้า จากทั้งหมด 250 รายการ` + right-aligned `ค้นหา:` box |
+| 9-column grid | External File Record Nr, A Party Id, B Party Id, C Party Id, Event Start Date, Event Class, Event Type, Charge, Edit |
+| Header | Cyan, bold, white, sortable columns with sort carets |
+| Rows | Compact, alternating `#eaf7fd`, icon-only edit button |
+| Pager | `แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ` with หน้าแรก / ก่อนหน้า / 1 2 3 4 5 / ถัดไป / หน้าสุดท้าย |
 
-### 2.1 Event Search panel
+Lot navigation is gone from the panel; the screen keeps the legacy `Lot 1` results bar and
+only loads the first 250 matching records.
 
-| Element | Description | Source |
-| --- | --- | --- |
-| Panel with blue section header "Event Search" | Legacy-style panel header | S |
-| Eight search fields | Labels exactly as specified (see field inventory) | S, L |
-| 4-column responsive grid | 4 / 2 / 1 columns at ≥1180 / ≥720 / smaller widths | S |
-| Labels above fields | Ant Design vertical form layout | S |
-| DateTime pickers for `From Event Date` / `To Event Date` | 24-hour time, Buddhist Era display | S |
-| Dropdowns for `Event Class Code` / `Event Type Code` | Populated from local dictionaries | S |
-| Buttons `Reset`, `Search` | Right-aligned panel footer | S |
-| Inline validation | `To Event Date` must be on or after `From Event Date` | S |
+## 4. Event Detail (`4.png`, `5.png`, `28.png`) — full page
 
-### 2.2 Event Search Results panel
+| Element | Implementation |
+| --- | --- |
+| Cyan bar `Event Detail` | With the normalised event id on the right |
+| 20 label/input rows | Labels left (bold), legacy-style text boxes right |
+| Event Class / Event Type / Reply Class | Disabled dropdowns (values read from the record) |
+| Event History grid | Toolbar (page size, counter, quick search), cyan header, Thai pager |
+| Footer — every class | `Save` (cyan), `Cancel` (orange), `export to Excel` (blue) |
+| Footer — Error class (`28.png`) | adds `ReOrder` (red) and `Go Next Step` (green) |
+| Footer — Success class | adds `Recallback` (green) |
+| Grep | **Removed** from all Event Detail pages |
+| Editable fields | Reprocessed Count, A Party Name, Reply Message, Error Message (mock only) |
 
-| Element | Description | Source |
-| --- | --- | --- |
-| Section header "Event Search Results" | Blue header | S |
-| Synthetic-data note and total record count | "Synthetic mock data · Total records: 243" | S |
-| `Previous Lot` / `Next Lot` | Lot navigation with disabled bounds | S |
-| Lot summary | `Lot 1 of 3 · records 1–25 · 100 in this lot · 243 matching` | S, A (wording) |
-| `Export to Excel` | Mock CSV download of the whole filtered set | S, A (file format) |
-| Data grid, 9 columns | See field inventory | S, L |
-| Sortable columns | Click header to sort asc/desc; unsorted on load | S |
-| Page size selector | 10 / 25 / 50 / 100 | S |
-| Pagination | Scoped to the current lot; page resets on new search or sort | S, A |
-| Alternating row backgrounds | `#f5f8fc` on even rows | S |
-| Horizontal scroll | Table scrolls below ~1130px of column width | S |
-| Row `Edit` action | Opens Event Detail for that record | S |
-| Empty state | "No events match the search criteria." and disabled export | S |
+`ReOrder`, `Go Next Step` and `Recallback` are placeholders that state their behaviour is
+undocumented (OQ-28, OQ-29).
 
-Deleted / not implemented on purpose: any additional search field, bulk action,
-column chooser, saved searches, drill-down links or charts.
+## 5. Event Summary (`6.png`)
 
-## 3. Event Detail (modal over the results)
+- Panel `Normalised Event Summary Search`: External File Record Nr, A Party Id, From/To
+  Event Date, Event Source, Event Class Code, Event Type Code; `Search`, `Reset`,
+  `export to Excel`.
+- Grid `Event Class | Event Type | Total`, sortable, aggregated from the same mock events.
 
-| Element | Description | Source |
-| --- | --- | --- |
-| Modal title `Event Detail — <Normalised Event Id>` with status tag | FAILED / SUCCESS tag | S, A (tag) |
-| Info banner | Mock editing is session-only | A |
-| Section **Event Identity** | 6 fields | S (fields), A (grouping) |
-| Section **Party** | 3 fields | S, A |
-| Section **Event Dates** | 4 fields | S, A |
-| Section **Classification** | 4 fields | S, A |
-| Section **Reply and Error** | 3 fields | S, A |
-| Section **Event History** | 5-column grid | S, L |
-| Footer `Cancel` | Closes the modal, returns to the previous result state | S |
-| Footer `Export to Excel` | Mock CSV of the detail + history | S, A (format) |
-| Footer `Apply mock edits` | Applies session-only edits | A |
-| Footer green `Action (label TBC)` | Undocumented green button, marked as placeholder | S, A (label) |
+## 6. Event Dashboard (`7.png`)
 
-Four fields are mock-editable: `Reprocessed Count`, `A Party Name`, `Reply Message`,
-`Error Message`. Every other detail field is read-only, because no update rules were
-confirmed (`OQ-07`).
+- Panel `Event Dashboard Search`: From/To Event Date, Event Class Code, System.
+- Actions: `Search`, `Last 3 Hours`, `Previous Day`, `Last Week`, `Reset`, `Auto Refresh`,
+  `export to Excel`.
+- Grid `Event Type | Queue | Process | Success | Error`, counts derived from event classes.
+- Quick ranges are relative to the latest mock event, so they always show data.
 
-## 4. Placeholder screens
+## 7. Event Dashboard By System (`8.png`)
 
-| Route | Title | Note shown |
-| --- | --- | --- |
-| `/event-info/event-summary` | Event Summary | No behaviour supplied for this phase |
-| `/event-info/event-dashboard` | Event Dashboard | No behaviour supplied |
-| `/event-info/event-dashboard-by-system` | Event Dashboard By System | No behaviour supplied |
-| `/event-info/sy` | SY | Menu meaning unknown (`OQ-05`) |
-| `/base-info` | Base Info | Top-level placeholder only |
-| `/security` | Security | Top-level placeholder only |
+- Same date filters and quick ranges (no System filter, no Auto Refresh).
+- Grid `System | Queue | Process | Success | Error` for WOM, HLR, OCS, SCG, UDM, IMS, PCF.
 
-Placeholders use the same shell, a blue header with a `PLACEHOLDER` tag and an Ant Design
-warning alert. They contain no invented data or controls.
+## 8. SY Info (`9.png`)
 
-## 5. Screens not in scope
+- `A Party Id` field and `FIX SY` (green) button; the result line states that no SY service
+  is connected.
 
-Credit Management, Event Summary/Dashboard content, Base Info and Security screens,
-authentication, and any real environment switch.
+## 9. Base Info > Reference Type (`10.png`, `16.png`, `17.png`)
+
+| Element | Implementation |
+| --- | --- |
+| Search panel | `Reference Type` input, `Search`, `Add` |
+| Grid | No, Type Id, Type Label, Abbreviation, Description, Last Modified, Edit (13 rows) |
+| Add panel (`16.png`) | Cyan `Reference Type` bar over a dark backdrop; Type Label*, Abbreviation*, Description*; `Save` (cyan) / `Cancel` (red) |
+| Edit panel (`17.png`) | Same panel prefilled from the selected row; saving shows a mock notice |
+
+## 10. Base Info > Reference Code (`11.png`, `12.png`, `18.png`, `19.png`)
+
+| Element | Implementation |
+| --- | --- |
+| Search panel | `Reference Type` dropdown (EVENT_CLASS default), `Reference Code` input, `Search`, `Add` |
+| Grid | No, Full Name, Short Name, Detail, Reference Type, Reference Code, Last Modified, Enable?, Edit |
+| Add prerequisite | Pressing `Add` with no Reference Type shows `กรุณาเลือก Reference Type ก่อนกดปุ่ม Add` and opens nothing |
+| Add panel (`18.png`) | Full Name*, Short Name*, Detail (textarea), Child Attribute Code, Enable? (`Disable` default); `Save` (cyan) / `Close` (red) |
+| Edit panel (`19.png`) | Prefilled panel; `Save` / `Close` |
+
+## 11. Security > Profile Info (`13.png`, `20.png`, `21.png`, `22.png`)
+
+| Element | Implementation |
+| --- | --- |
+| Search + grid | `Profile` filter, `Search`, `Add`; Profile, Description, Last Modified, Edit |
+| Add panel (`20.png`) | Profile Name*, Description, empty role grid, `Save` / `Add` / `Cancel` |
+| Edit panel (`21.png`) | Prefilled profile plus the role grid (Event Info level 1 and its five children level 2, permission `View Insert Update Delete`) with Edit/Delete per row |
+| Role panel (`22.png`) | Nested panel without a cyan bar: `Menu` dropdown, `Permission` checkboxes (View/Insert/Update/Delete), `Save` / `Cancel` |
+
+## 12. Security > Menu (`14.png`, `29.png`, `30.png`)
+
+| Element | Implementation |
+| --- | --- |
+| Search panel | System, Level, Menu; `Search`, `Add` |
+| Grid | Menu ID, Menu Name, Description, URL, Level, Order, System, Parent Menu, Last Modified, แก้ไข, ลบ; 51 menus |
+| Tree expansion (`14.png`) | Top-level rows carry a green ⊕ / red ⊖ toggle; expanding shows the child menus in a nested grid with the same columns |
+| Add panel (`29.png`) | Prefilled next Menu ID, Menu Name*, Description, URL*, Level*, Order, System, Show Flag, Parent Menu; `บันทึก` (cyan) / `ยกเลิก` (red) |
+| Edit panel (`30.png`) | Menu ID disabled, all other fields prefilled; `บันทึก` / `ยกเลิก` |
+
+## 13. Security > User Info (`15.png`, `23.png`, `24.png`, `25.png`)
+
+| Element | Implementation |
+| --- | --- |
+| Search panel | `User Name`, `Profile`, `Search`, `Add`, `export to Excel` |
+| Grid | User Name, Login Name, Profile, Status, Edit, Change Password |
+| Add panel (`23.png`) | Operator Id (disabled), User Name*, Login Name*, Profile, โทรศัพท์ (ที่ทำงาน), โทรศัพท์ (มือถือ), e-mail, Status (`-- เลือก --`); `Save` / `Cancel` |
+| Edit panel (`24.png`) | Prefilled with the user's values and `ใช้งาน` status |
+| Change Password (`25.png`) | Operator Id (disabled), User Name, Login Name, password*, comfirm password*; `Save` / `Cancel`; mismatch is rejected |
+
+## 14. Out of scope
+
+Credit Management, legacy "Customer" and "Payment" menu entries (visible in the Menu screen
+but not part of the supplied Event Info screens), real authentication/session, real SY, and
+any backend or database integration.

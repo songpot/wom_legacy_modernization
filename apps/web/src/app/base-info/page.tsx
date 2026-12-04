@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/components/layout/PlaceholderScreen";
+import { redirect } from "next/navigation";
 
 export default function BaseInfoPage() {
-  return <PlaceholderScreen route="/base-info" section="Base Info" />;
+  redirect("/base-info/reference-type");
 }

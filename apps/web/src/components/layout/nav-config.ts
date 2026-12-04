@@ -1,4 +1,4 @@
-/** Navigation structure copied from the legacy top-level menu. */
+/** Navigation structure reproduced from the legacy screenshots (legacy/ui/*.png). */
 
 export interface NavLeaf {
   /** Route used as the Ant Design menu key. */
@@ -23,36 +23,72 @@ export const EVENT_INFO_ITEMS: NavLeaf[] = [
   { key: "/event-info/sy", label: "SY" },
 ];
 
-export const MAIN_NAV_GROUPS: NavGroup[] = [
-  { key: "event-info", label: "Event Info", children: EVENT_INFO_ITEMS },
-  { key: "base-info", label: "Base Info", children: [{ key: "/base-info", label: "Base Info" }] },
-  { key: "security", label: "Security", children: [{ key: "/security", label: "Security" }] },
+export const BASE_INFO_ITEMS: NavLeaf[] = [
+  { key: "/base-info/reference-type", label: "Reference Type" },
+  { key: "/base-info/reference-code", label: "Reference Code" },
 ];
 
-/** Pages that exist as clearly marked placeholders in this phase. */
-export const PLACEHOLDER_ROUTES: Record<string, { title: string; note: string }> = {
+export const SECURITY_ITEMS: NavLeaf[] = [
+  { key: "/security/profile", label: "Profile" },
+  { key: "/security/menu", label: "Menu" },
+  { key: "/security/user", label: "User" },
+];
+
+export const MAIN_NAV_GROUPS: NavGroup[] = [
+  { key: "event-info", label: "Event Info", children: EVENT_INFO_ITEMS },
+  { key: "base-info", label: "Base Info", children: BASE_INFO_ITEMS },
+  { key: "security", label: "Security", children: SECURITY_ITEMS },
+];
+
+export const PAGE_TITLES: Record<string, { title: string; breadcrumb: string; section: string }> = {
+  "/event-info/event": {
+    title: "Event Search",
+    breadcrumb: "Event Info / Event",
+    section: "Event Info",
+  },
   "/event-info/event-summary": {
-    title: "Event Summary",
-    note: "Menu entry preserved from the legacy application. Business behaviour has not been provided for this phase, so the screen is a placeholder.",
+    title: "Normalised Event Summary Search",
+    breadcrumb: "Event Info / Event Summary",
+    section: "Event Info",
   },
   "/event-info/event-dashboard": {
-    title: "Event Dashboard",
-    note: "Menu entry preserved from the legacy application. Dashboard metrics and layout have not been provided for this phase, so the screen is a placeholder.",
+    title: "Event Dashboard Search",
+    breadcrumb: "Event Info / Event Dashboard",
+    section: "Event Info",
   },
   "/event-info/event-dashboard-by-system": {
-    title: "Event Dashboard By System",
-    note: "Menu entry preserved from the legacy application. System breakdown rules have not been provided for this phase, so the screen is a placeholder.",
+    title: "Event Dashboard By System Search",
+    breadcrumb: "Event Info / Event Dashboard By System",
+    section: "Event Info",
   },
   "/event-info/sy": {
-    title: "SY",
-    note: "Menu entry preserved from the legacy application. The meaning of this menu item is unknown, so the screen is a placeholder pending clarification (OQ-05).",
+    title: "SY Info",
+    breadcrumb: "Event Info / SY",
+    section: "Event Info",
   },
-  "/base-info": {
-    title: "Base Info",
-    note: "Top-level navigation placeholder only. No Base Info screens were supplied for this phase.",
+  "/base-info/reference-type": {
+    title: "Reference Type Info",
+    breadcrumb: "Base Info / Reference Type",
+    section: "Base Info",
   },
-  "/security": {
-    title: "Security",
-    note: "Top-level navigation placeholder only. No Security screens were supplied for this phase.",
+  "/base-info/reference-code": {
+    title: "รหัสอ้างอิง",
+    breadcrumb: "Base Info / Reference Code",
+    section: "Base Info",
+  },
+  "/security/profile": {
+    title: "Profile Info",
+    breadcrumb: "Security / Profile",
+    section: "Security",
+  },
+  "/security/menu": {
+    title: "Menu",
+    breadcrumb: "Security / Menu",
+    section: "Security",
+  },
+  "/security/user": {
+    title: "User Info",
+    breadcrumb: "Security / User",
+    section: "Security",
   },
 };

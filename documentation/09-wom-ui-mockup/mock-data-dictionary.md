@@ -1,111 +1,131 @@
 # Mock Data Dictionary
 
-> **All data in this phase is synthetic.** It is generated deterministically at module
-> load and does not represent WOM production records, nor any extract from the legacy
-> database. Fields were named after the legacy screens only.
+> **All data is synthetic.** Identifiers, timestamps, party ids and messages are generated
+> to match the *shape* of the values visible in `legacy/ui/*.png`. Nothing here is an
+> extract from the WOM legacy database.
 
 ## Location
 
 ```
-apps/web/src/mocks/event-info/
-  events.ts          # 243 synthetic events (generated)
-  event-history.ts   # Event History per event (generated)
-  event-classes.ts   # placeholder Event Class dictionary
-  event-types.ts     # placeholder Event Type dictionary
-apps/web/src/services/event-info-service.ts   # search / detail / update / export adapter
+apps/web/src/mocks/
+  event-info/events.ts         # 1000 events (generated, seeded)
+  event-info/event-history.ts  # per-event history rows (generated)
+  event-info/event-classes.ts  # EVENT_CLASS reference codes
+  event-info/event-types.ts    # event type names observed in the screenshots
+  reference-data.ts            # reference types/codes, profiles, menus, users
+  profile-roles.ts             # profile → menu role rows for Security > Profile
+apps/web/src/services/
+  event-info-service.ts        # search / detail / edit / export adapter
+  event-analytics-service.ts   # summary and dashboard aggregations
 ```
 
-The dataset is a module-level array; the service keeps a mutable copy so mock edits work
-without persistence. A reload restores the seed. There is no API route and no storage.
+The service keeps a mutable copy of the events so mock edits work without persistence; a
+reload restores the seed. Add/edit panels never persist (OQ-31). No API route, no storage,
+no fake backend.
 
-## Dataset shape
+## Event dataset
 
 | Property | Value |
 | --- | --- |
-| Records | 243 |
-| Lot size | 100 (3 lots) |
-| Page size default | 25 |
-| Time span | 2026-10-01 08:00 +07:00, one event every 173 minutes |
-| Failed events | every 4th record (61) |
-| Events with parent | every 5th record after the fifth |
-| Empty B Party Id | every 6th record |
-| Empty C Party Id | two out of three records |
-| Empty A Party Name | every 9th record |
-| Null Charge | every 11th record |
-| Zero Charge | every 7th record (not overlapping nulls) |
-| Reprocessed events | every 13th record (1–3 reprocesses) |
-| Event History rows | failed events 2–3, successful 0–2 |
+| Records | 1000 |
+| Lot size | 250 (only lot 1 is displayed; navigation was removed) |
+| Default page size | 10 |
+| Time span | 2026-12-03 00:00:00 +07:00, one event every ~5 s |
+| Classes | Queue first, Error every 8th, Process every 13th, Success otherwise |
+| Event types | 20 legacy names (see dictionary) |
+| History rows | failed events 10, successful 0–12, queue/process 3 |
+| Seed | deterministic LCG (`20261203`) |
 
-Generated with a fixed linear-congruential seed (`20261203`), therefore identical on every
-load and on every machine.
+### Event fields
 
-## Event record
-
-| Field | Type | Generation rule |
-| --- | --- | --- |
-| `normalisedEventId` | string | `410000000000 + index` |
-| `parentNormalisedEventId` | string \| null | index ≥ 5 and index % 5 = 0 → index − 5 |
-| `externalFileRecordNr` | string | `880000000000 + index` |
-| `originalFileRecordNr` | string \| null | same as external, or index − 1 when reprocessed |
-| `fileRecordNr` | string | `770000000000 + index` |
-| `reprocessedCount` | number | 0, or 1–3 for every 13th record |
-| `aPartyId` | string | `A3000000000 + (index % 37)` → 37 distinct parties |
-| `aPartyNetworkId` | string \| null | `NET001…NET012`, null every 8th |
-| `aPartyName` | string \| null | Thai company names, null every 9th |
-| `bPartyId` | string \| null | `B5000000000 + (index % 21)`, null every 6th |
-| `cPartyId` | string \| null | `C6000000000 + (index % 17)`, only every 3rd |
-| `eventStartDate` | ISO instant (+07:00) | base + 173 min × index |
-| `processStartDate` | ISO instant | start + 1–3 min |
-| `processEndDate` | ISO instant \| null | start + 3–13 min; null for some failed events |
-| `replyDate` | ISO instant \| null | after process end; null every 5th |
-| `eventClassCode` | string | rotates CRD / DBT / RVS / ADJ / ENQ |
-| `eventTypeCode` | string | rotates PAY / TRF / RCP / REV / ADJ / STL |
-| `eventSubTypeCode` | string \| null | STD / URG / BULK, null every 10th |
-| `replyClassCode` | string \| null | ACK / PEND / NACK, null every 6th |
-| `replyMessage` | string \| null | four sample replies, null every 7th |
-| `errorMessageId` | string \| null | `ERR-1000…ERR-1008` for failed events |
-| `errorMessage` | string \| null | four sample errors for failed events |
-| `charge` | number \| null | 0–500.00, 2 decimals; null and 0 patterns above |
-| `status` | `SUCCESS` \| `FAILED` | derived from the failure pattern |
-| `dataOrigin` | `SYNTHETIC` | provenance marker on every record |
-
-## Event History record
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string | `EH-<normalisedEventId>-<n>` |
-| `eventStartDate` | ISO instant | 1–3 hours before the event's start |
-| `eventClassCode` | string | rotates the dictionary |
-| `eventTypeCode` | string | rotates the dictionary |
-| `errorMessage` | string \| null | only on the last history row of a failed event |
+| Field | Shape / rule |
+| --- | --- |
+| `normalisedEventId` | `1316637500 + index` |
+| `parentNormalisedEventId` | index ≥ 10 and index % 10 = 0 → index − 10, else null |
+| `externalFileRecordNr` | every 5th `SR26120300…-00`, otherwise `17500000032…` 17 digits |
+| `originalFileRecordNr` | `1`, or the reprocess counter when reprocessed |
+| `fileRecordNr` | `<n>.<nn>` e.g. `4.12` |
+| `reprocessedCount` | 0, or 1–3 for every 29th event |
+| `aPartyId` | 9-digit numeric (`8300xxxxx`) |
+| `aPartyNetworkId` | 9-digit numeric, null every 4th |
+| `aPartyName` | five sample Thai company names, null every 4th |
+| `bPartyId` / `cPartyId` | 9-digit numeric, null every 6th / two out of three |
+| `eventStartDate` | ISO instant, seconds precision |
+| `processStartDate` / `processEndDate` | a few seconds after the start |
+| `replyDate` | after the process end, null every 11th |
+| `eventClassCode` | `-2` Queue, `-1` Process, `0` Success, `1` Error |
+| `eventTypeCode` | numeric code from the type dictionary |
+| `eventSubTypeCode` | STD / URG / BULK, null every 10th |
+| `replyClassCode` | `0` success or `1` error, null every 17th |
+| `replyMessage` | `SUCCESS0001:Operation is successful` etc. |
+| `errorMessageId` | `0` or `1` |
+| `errorMessage` | legacy-style failure text for Error events |
+| `charge` | plain number (0–500), null every 23rd, zero every 3rd |
+| `status` | `FAILED` for Error class, otherwise `SUCCESS` |
+| `dataOrigin` | `SYNTHETIC` on every record |
 
 ## Dictionaries
 
-**Event Class (placeholder):** `CRD` Credit, `DBT` Debit, `RVS` Reversal, `ADJ`
-Adjustment, `ENQ` Enquiry.
+**EVENT_CLASS** (from the Reference Code screenshot): Queue `-2`, Process `-1`, Success
+`0`, Error `1`, with full names `QUEUE_EVENT`, `PROCESS_EVENT`, `SUCCESS_EVENT`,
+`ERROR_EVENT`.
 
-**Event Type (placeholder):** `PAY` Payment, `TRF` Transfer, `RCP` Receipt, `REV`
-Reversal, `ADJ` Adjustment, `STL` Settlement.
+**Event types** (observed names only): SCG SY, SCG UnSubscribe Product, WOM SubActivation,
+WOM Notify, HLR List, HLR Login, HLR Logout, HLR First Activation, HLR Activate, HLR Multi
+Sim, HLR Change MSISDN, HLR Change IMSI, HLR Terminate By MSISDN, HLR Terminate By IMSI, HLR
+Bar 3Province Southern, HLR Bar IR Voice SMS, HLR Suspend L1 -> Suspend L2, HLR Suspend L2 ->
+Active, OCS Subscriber Activate, OCS ChangeSubInfo.
 
-Both lists are inventions used to exercise dropdowns and grid rendering. The real legacy
-code tables are not known (`OQ-06`); unknown codes would still render as their raw code
-because the lookup falls back to the code itself.
+## Reference data (`reference-data.ts`)
 
-## Dates
+| Set | Rows | Notes |
+| --- | --- | --- |
+| Reference types | 13 | Includes `EVENT_CLASS` (id 65, abbreviation `EVENT CLASS`) |
+| Reference codes | 4 | The EVENT_CLASS codes from `11.png`/`12.png` |
+| Profiles | 6 | Billing, Full Menu, Report, Report Config, Super User, User View Only |
+| Menus | 51 | Five top-level rows (Event Info, Base Info, Security, Report, Report Config); Event Info owns the eight entries from `14.png`; filler rows hang under Base Info |
+| Users | 48 | Operator Id = row index, first user `789078` with `789078@mail.com`; phones blank |
 
-Stored as ISO-8601 instants with `+07:00`. Displayed through dayjs in `Asia/Bangkok` with
-the `buddhistEra` format token `BBBB`, so 2026 renders as **2569**. No value is converted
-to a different instant; only the representation changes. Unparsable raw values would be
-shown verbatim rather than dropped.
+### User fields
 
-## Export format
+| Field | Shape |
+| --- | --- |
+| `operatorId` | Row index as text (`0` for `789078`) |
+| `userName` / `loginName` | From the screenshot list, then `userNNN` |
+| `profile` | One of the six profiles |
+| `phoneWork` / `phoneMobile` | Empty in the mock rows |
+| `email` | Only the first user has `789078@mail.com` |
+| `status` | `Active`, or `Inactive` every 17th row |
 
-Mock exports are UTF-8 CSV with a BOM (Excel-friendly), CRLF line endings and quoted cells
-when needed:
+## Profile roles (`profile-roles.ts`)
 
-- Results export: the nine grid columns plus `Status`, all filtered rows, filename
-  `event-info-export-YYYYMMDD-HHmm.csv`.
-- Detail export: `Field,Value` rows for the 20 detail fields plus history lines,
-  filename `event-info-detail-<id>-YYYYMMDD-HHmm.csv`.
+`getProfileRoles(profile)` returns the six rows shown for **Super User** in `21.png`:
 
-This is not a real `.xlsx` workbook (`OQ-04`).
+| Menu | Level | Permission |
+| --- | --- | --- |
+| Event Info | 1 | View Insert Update Delete |
+| Event | 2 | View Insert Update Delete |
+| Event Sumamry | 2 | View Insert Update Delete |
+| Event Dashboard | 2 | View Insert Update Delete |
+| Event Dashboard By System | 2 | View Insert Update Delete |
+| SY | 2 | View Insert Update Delete |
+
+The same shape is reused for every profile (only the Super User screenshot was supplied).
+The role panel offers 13 menu options and the four permissions as checkboxes.
+
+## Aggregations
+
+- **Summary**: group filtered events by (class, type) → `Total`.
+- **Dashboard**: group filtered events by type → queue/process/success/error counts.
+- **By system**: system is derived from the event-type prefix (HLR / OCS / SCG / WOM,
+  default WOM); UDM/IMS/PCF therefore stay at 0 (OQ-21).
+- Quick ranges use the newest mock event as "now".
+
+## Formats
+
+- Dates are stored as ISO instants with `+07:00` and rendered with dayjs `buddhistEra`
+  (`BBBB`), so 2026 shows as 2569, with seconds and 24-hour time.
+- Exports are UTF-8 CSV with BOM and CRLF:
+  `event-info-export-YYYYMMDD-HHmm.csv`, `event-info-detail-<id>-…csv`,
+  `event-summary-…csv`, `event-dashboard-…csv`, `event-dashboard-by-system-…csv`,
+  `user-info-…csv`.

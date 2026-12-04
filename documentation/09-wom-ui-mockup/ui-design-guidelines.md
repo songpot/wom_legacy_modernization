@@ -2,88 +2,113 @@
 
 ## Direction
 
-*Modern Enterprise Operational System*: the legacy visual identity with modern
-typography, spacing and control consistency. Desktop-first (1440–1600px is the design
-target); the search grid degrades to 2 and 1 columns below 1180px and 720px.
+*Modern Enterprise Operational System* that keeps the legacy identity from
+`legacy/ui/*.png`: blue header, cyan section bars, white working area and compact cyan
+tables. Modernisation is limited to typography, spacing, alignment and control consistency.
+Desktop-first (1600×1000 design target); the search grid falls back to 2 columns below
+1180px and 1 column below 720px.
 
-Deliberately absent: marketing-style cards, gradients beyond the header, charts,
-oversized whitespace, decorative animation, dark mode.
+Deliberately absent: marketing cards, charts, decorative gradients beyond the header and
+login background, large whitespace, animation, dark mode.
 
-## Design tokens
+## Tokens (from the screenshots)
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--wom-navy` | `#0b3a6f` | Header, section headers, titles |
-| `--wom-navy-dark` | `#082b54` | Header gradient end |
-| `--wom-blue` | `#0f5aa8` | Primary buttons, accent borders |
-| `--wom-blue-soft` | `#dfe9f6` | Selected menu item in popups |
-| `--wom-border` | `#cdd9e8` | Panel and table borders |
-| `--wom-text` | `#16283b` | Body text |
-| `--wom-muted` | `#5a6b7d` | Secondary text, `—` placeholders |
-| `--wom-page-bg` | `#eef2f7` | Working area background |
-| `--wom-row-alt` | `#f5f8fc` | Alternating table rows |
-| `--wom-green` | `#1f7a45` | Undocumented placeholder action |
-
-Ant Design theme tokens mirror these: `colorPrimary #0f5aa8`, `borderRadius 4`,
-`fontSize 13`, table header `#e4ecf7` / text `#0b3a6f` / border `#cdd9e8`.
+| Header gradient | `#1a72c9 → #1257a8` | Top bar |
+| `--wom-cyan` | `#00a1cf` | Section bars, table headers, Save, edit buttons, login title |
+| `--wom-cyan-dark` | `#0089b3` | Hover state of cyan controls |
+| `--wom-blue` | `#337ab7` | Export button, dashboard Search |
+| `--wom-blue-light` | `#5bc0de` | Login button, Reset on dashboards |
+| `--wom-green` | `#5cb85c` | Search, Go Next Step, Recallback, FIX SY, menu ⊕ |
+| `--wom-orange` | `#f0ad4e` | Reset, Cancel, Add, Previous Day |
+| `--wom-red` | `#d9534f` | ReOrder, Close, Delete, menu ⊖, required asterisks |
+| `--wom-panel-border` | `#cfe3ef` | Panel and table borders |
+| `--wom-row-alt` | `#eaf7fd` | Alternating rows |
+| `--wom-text` | `#1d2b36` | Body text |
 
 ## Typography
 
-- Stack: `Segoe UI, Sarabun, Noto Sans Thai, Leelawadee UI, system-ui, sans-serif`.
-- Base size 13px; table body 12.5px; table headers 12px/600; page title 20px/600.
-- Identifiers (event ids, party ids, record numbers) use a monospace stack so digits align.
-- Section titles are 12px uppercase with a 3px blue left border.
+- Stack: `Sarabun, Segoe UI, Noto Sans Thai, Leelawadee UI, system-ui` (Thai-first).
+- Base 13px; tables 12.5px; table headers 12px bold white; form labels 12.5px.
+- Form labels use the legacy brick colour `#a94442` with a red `*` for required fields.
+- Identifiers use a monospace stack so record numbers align.
+- Section bars: 12.5px semibold white, 30px tall.
 
-## Layout rules
+## Layout
 
-- Application shell: sticky 56px header, 18–20px content padding, max content width 1480px.
-- Every screen area is a bordered white **panel** with a blue section header — no floating cards.
-- Search form: 4 columns, labels above fields, 16px column gap, 12px row gap.
-- Toolbar above the grid: lot navigation on the left, export on the right.
-- Detail screen: modal 1120px wide, body scrolls inside the viewport (`max-height: 68vh`),
-  footer always visible.
+- Sticky 56px header, 10–12px content padding, panels stacked with 12px gaps.
+- Panel = cyan bar + white body (no floating cards, no shadows).
+- Search forms: 4 columns at desktop, 16–26px gutters, labels above fields.
+- Action rows live under the form in screenshot order (Add/Edit panels: Save, Add, Cancel).
+- Detail: 210px label column + up to 620px input column, single column stack.
+- Grids: page-size selector and counter on the left, quick search on the right.
+- Nested menu grid keeps the same columns and a slightly darker cyan header (`#0b93bd`).
+
+## Add / edit panels
+
+- Wide white panel (max 1100px, 1400px for Profile) over `rgba(32,32,32,0.62)`, 70px from
+  the top — the legacy screenshots show panels, not centred modals.
+- Cyan bar with the panel title and a white `×` close control.
+- Label/control rows: 250px label column, 600px control column, inputs with a muted red
+  border for editable fields and grey for disabled ones.
+- Footer order follows the screenshot: Save (cyan) then Cancel/Close (red); Profile adds
+  Add (orange) between them; Menu uses `บันทึก` / `ยกเลิก`.
+- The nested role panel has no cyan bar (matching `22.png`) and stacks its permission
+  checkboxes vertically.
+- The panel scrolls internally on short viewports; the page behind stays static.
 
 ## Tables
 
-- Compact density: 6px vertical, 8px horizontal cell padding; 1px `#cdd9e8` borders.
-- Blue-tinted header row; alternating body rows.
-- Numeric columns right-aligned with tabular figures; date columns use tabular figures.
-- Horizontal scrolling is allowed; identifiers are never truncated with ellipsis.
-- Sorting uses the standard Ant Design caret pair in the header.
+- Cyan header `#00a1cf`, bold white text, sort carets, 6px/8px cell padding.
+- 1px light-blue borders, alternating `#eaf7fd` rows, cyan hover.
+- Numeric columns right aligned; `—` for missing values; identifiers never ellipsised.
+- Pager below the grid: total line left; หน้าแรก / ก่อนหน้า / pages / ถัดไป / หน้าสุดท้าย right.
 
 ## Controls
 
-- Small controls throughout (`size="small"`), 4px radius, one primary action per area.
-- Date pickers show `DD/MM/BBBB HH:mm` (Buddhist Era, 24-hour).
-- Selects clear with an `×`, placeholder `All …` for filters.
-- Buttons: `Search` primary, `Reset` secondary, `Export to Excel` with download icon,
-  `Cancel` secondary in the detail footer.
+- Small Ant Design controls (28px buttons, 24–28px inputs), 3px radius, subtle shadow.
+- Legacy colour language per action type (green = go, orange = reset/cancel, blue = export,
+  red = destructive/close, cyan = save).
+- Date pickers show `DD/MM/BBBB HH:mm:ss`; selects clear with `×` and `-- เลือก --` placeholder.
+- Icon-only grid actions for Edit (cyan), Delete (red), Change Password (cyan).
+- Menu tree toggle: 15px green ⊕ / red ⊖ circle, 18px slot, available only on rows with
+  children.
 
-## Feedback and states
+## Login
 
-- Inline form error for the date-range rule; no modal for validation.
-- Table empty state and history empty state carry explicit text.
-- Missing values are `—` in muted grey; no invented zeros.
-- A `MOCK` tag in the header and a footer note make the artefact's nature unmistakable.
+- White page, 448px card 60px from the top.
+- Cyan title bar; body uses layered blue gradients to suggest the legacy world map (no
+  supplied background asset).
+- Full-width white inputs, light-blue Login button; no logo beyond the `Realtime PROV` text.
+
+## Feedback
+
+- Mock actions (Save, ReOrder, Go Next Step, Recallback, Add/Edit/Delete, Change Password,
+  FIX SY) show a short message stating that the behaviour is a mockup; nothing pretends to
+  succeed silently.
+- Missing values are `—`; zero values stay `0`.
+- The footer and the `Lot` bar carry the synthetic-data disclaimer.
 
 ## Accessibility
 
-- Landmarks: `header`, `nav[aria-label="Main navigation"]`, `section[aria-label]` per panel.
-- Every input has a visible label bound through Ant Design's form item.
-- Row actions carry `aria-label="Edit event <id>"`; the environment selector has an
-  `aria-label`; the legacy menu is keyboard reachable through Ant Design's Menu.
-- Colour is never the only signal: status is shown as text (`FAILED`/`SUCCESS`) as well as
-  colour; error messages also carry `ERR-` identifiers.
+- Landmarks: `header`, `nav[aria-label="Main navigation"]`, `section[aria-label]` per panel,
+  `main` on the login page.
+- Every filter has a visible label; grid actions have `aria-label` with the record identity.
+- The menu expand control has an `aria-label` describing expand/collapse of that menu.
+- Keyboard reachable menus and controls via Ant Design; date pickers are keyboard operable.
+- Colour is never the only signal: Event Class/Status are textual, error rows keep the text.
 
 ## What changed vs. the legacy screens
 
 | Legacy | Mockup |
 | --- | --- |
-| Default browser fonts and controls | System Thai-capable font stack, modern controls |
-| Dense, uneven spacing | Consistent 12px grid rhythm |
-| Mixed button styles | Standardised primary/secondary hierarchy |
-| Table without clear hierarchy | Blue-tinted header, alternating rows, sortable columns |
-| Flat detail form | Grouped sections with identical labels and order |
-| Fixed-width layout | Responsive 4/2/1 column search grid, horizontally scrollable grid |
+| Tahoma-ish default fonts | Thai-first font stack, consistent sizes |
+| Uneven vertical rhythm | Uniform 6–12px spacing scale |
+| Inconsistent control heights | Single small-control system with legacy colours |
+| Pager as loose links | Same links, grouped and aligned with the record counter |
+| Detail as long bare form | Same field order, aligned label column, grouped history |
+| Fixed-width page | Responsive search grid, horizontally scrollable tables |
+| Ad-hoc popup forms | One panel system with legacy headers and footer order |
 
-Business meaning, labels, menu names and field order were **not** changed.
+Menu names, field labels, field order and the visual colour language were preserved.

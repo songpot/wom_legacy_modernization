@@ -1,63 +1,78 @@
 # Event Info — User Workflow
 
-The required workflow and how the mockup implements it. All state is local React state
-over an in-memory mock store.
+## Login → event search → detail → back
 
-| # | Step | Implementation |
+| # | Step | Behaviour |
 | --- | --- | --- |
-| 1 | Open Event Info | Top navigation **Event Info** → submenu → **Event**; `/` redirects here |
-| 2 | Select Event | Menu selection loads `/event-info/event` with the search workspace |
-| 3 | Enter search criteria | Eight fields; dates use the Buddhist Era picker |
-| 4 | Click Search | Validates the date range, applies filters, resets to lot 1 / page 1 |
-| 5 | View filtered results | Grid shows the filtered set with total count and lot summary |
-| 6 | Change page size | Selector 10 / 25 / 50 / 100; page resets to 1 |
-| 7 | Navigate result pages | Pagination inside the current lot; the lot stays selected |
-| 8 | Navigate lots | **Previous Lot** / **Next Lot** move 100 records at a time; disabled at the ends |
-| 9 | Sort columns | Click a sortable header; third state clears sorting; page resets to 1 |
-| 10 | Export filtered results | `Export to Excel` downloads a mock CSV of **all** filtered rows |
-| 11 | Click Edit on a row | Row action opens Event Detail for that exact record |
-| 12 | View Event Detail | Modal shows the record's values grouped in five sections |
-| 13 | Review Event History | History grid under the detail sections; empty state when none exist |
-| 14 | Modify mock editable fields | `Reprocessed Count`, `A Party Name`, `Reply Message`, `Error Message` |
-| 15 | Cancel and return | `Cancel` closes the modal; search criteria, lot, page, sorting and rows are unchanged |
-| 16 | Reset search criteria | `Reset` clears fields and sorting, restores the full 243-record result set |
+| 1 | Open the application | `/` redirects to `/login` (Realtime PROV) |
+| 2 | Sign in | Any user/password; `Login` opens `/event-info/event` (no session, no guard) |
+| 3 | Enter criteria | Eight legacy fields; dates in Buddhist Era |
+| 4 | Press Search | Validates the date range, filters the local dataset |
+| 5 | Read results | `Lot 1` bar, `แสดงข้อมูล` counter, cyan grid, 10 rows per page |
+| 6 | Change page size | 10 / 25 / 50 / 100 in the grid toolbar |
+| 7 | Page inside the lot | หน้าแรก / ก่อนหน้า / page numbers / ถัดไป / หน้าสุดท้าย |
+| 8 | Filter the visible grid | `ค้นหา:` box above the grid filters the loaded lot instantly |
+| 9 | Sort | Click a sortable header; click again reverses; the comparator includes derived labels |
+| 10 | Export | `export to Excel` downloads a mock CSV of **all** filtered events |
+| 11 | Open a record | Icon **Edit** in the row → full-page **Event Detail** |
+| 12 | Review the record | 20 fields in the legacy order, plus the Event History grid |
+| 13 | Edit mock fields | Reprocessed Count, A Party Name, Reply Message, Error Message persist for the session |
+| 14 | Use the class actions | Error: `ReOrder`, `Go Next Step`; Success: `Recallback` (placeholders) |
+| 15 | Save | `Save` acknowledges the mock edits; `Cancel` returns to the list |
+| 16 | Export the record | `export to Excel` downloads the detail + history as CSV |
+| 17 | Reset | Clears all filters and returns the full 1000-record set |
+
+There is no lot navigation any more: the search panel shows Search / Reset / export only and
+the grid always displays the first lot (250 records).
 
 ## State model
 
 ```
-criteria (applied filters) ─┐
-lot, page, pageSize ────────┼─→ searchEvents() ─→ result {rows, total, lotCount, …}
-sortField, sortOrder ───────┘
-detailEventId ──→ getEventById() + getEventHistory()
-revision (bump after a mock edit) ──→ forces re-query
+criteria ──────────┐
+revision (edits) ──┴─→ filterEvents() → first 250 rows → LegacyTable (paging/sort/quick search)
+
+detailEventId ─→ getEventById() + getEventHistory() → EventDetailView (footer by class)
 ```
 
-- Filters are only applied on **Search**, so typing does not disturb the current results.
-- `Cancel` only closes the detail modal; everything else is preserved by design.
-- Mock edits go through `updateMockEvent()` and bump `revision`, so the grid and the next
-  detail opening show the new values. Reloading the page restores the seed data.
-- Export uses `filterEvents(criteria, sortField, sortOrder)`, i.e. the full filtered set,
-  not just the visible page. Documented assumption (`OQ-04`).
+- Filters apply only on **Search**; typing does not disturb loaded results.
+- `Cancel` on the detail page only clears `detailEventId`.
+- Mock edits call `updateMockEvent()` and bump `revision`; reload restores the seed.
 
-## Validation
+## Base Info / Security add and edit
 
-- `To Event Date` earlier than `From Event Date` shows
-  "To Event Date must be on or after From Event Date" and blocks nothing else.
-- Changing `From Event Date` re-validates `To Event Date` immediately.
-- No other validation exists: numeric formats, lengths and business rules are unconfirmed
-  and therefore not enforced.
+| Screen | Flow |
+| --- | --- |
+| Reference Type | `Add` → empty panel (Type Label, Abbreviation, Description) → Save/Cancel. `Edit` → same panel prefilled |
+| Reference Code | Choose a `Reference Type` (required) → `Add` → panel (Full Name, Short Name, Detail, Child Attribute Code, Enable?) → Save/Close. `Edit` → prefilled panel. Without a Reference Type, Add shows a warning instead of the panel |
+| Profile | `Add` → profile panel with Profile Name, Description and an empty role grid → `Add` opens the role panel (Menu + View/Insert/Update/Delete checkboxes) → Save adds the row to the grid. `Edit` → profile prefilled with six role rows; each row's Edit reopens the role panel; Delete removes the row locally |
+| Menu | `Add` → panel with the next Menu ID, Menu Name, Description, URL, Level, Order, System, Show Flag, Parent Menu → `บันทึก`/`ยกเลิก`. `Edit` → Menu ID disabled, values prefilled. A green ⊕ on a top-level row expands its child menus in a nested grid; ⊖ collapses |
+| User | `Add` → panel with Operator Id (disabled), User Name, Login Name, Profile, phones, e-mail, Status → Save/Cancel. `Edit` → prefilled. `Change Password` → password + confirm panel; mismatched values are rejected |
 
-## Lots and pagination
+All Save buttons validate only the visible required fields and then show a mock notice —
+nothing is written and the grids do not change (OQ-31).
 
-The legacy lot size is unknown. The mockup uses **100 records per lot** and paginates
-inside the current lot (`OQ-03`). With page sizes 10/25/50/100 the lot boundary is always
-a page boundary, so navigation never splits a page across lots.
+## Validation performed by the mockup
 
-## Error and empty states
+- `To Event Date` < `From Event Date` → inline message and no search.
+- Reference Type required before Reference Code `Add`.
+- Reference Type form: Type Label and Abbreviation required.
+- Reference Code form: Full Name and Short Name required.
+- Profile form: Profile Name required.
+- Menu form: Menu Name, URL and Level required.
+- User form: User Name and Login Name required.
+- Change Password: both fields required and must match.
+
+## Empty and loading states
 
 | Situation | Behaviour |
 | --- | --- |
-| No matching records | Empty-state text, total 0, export disabled |
-| Event with no history | "No Event History records for this event." |
-| Missing optional value | `—` placeholder, never a zero or empty string |
-| Absent mock record | Detail modal does not render |
+| No matching records | `ไม่พบข้อมูล` inside the grid, export disabled |
+| Event without history | `ไม่พบข้อมูล Event History` |
+| Empty profile role grid | `ไม่พบข้อมูลที่ต้องการ` |
+| Missing optional value | `—` in muted grey; zeros are preserved |
+
+## Lots
+
+The legacy lot size is unknown (OQ-03). The mock dataset keeps 250 records per lot, but the
+navigation buttons were removed from the screen, so only lot 1 is ever shown. Sorting and
+quick search apply to the loaded lot only.

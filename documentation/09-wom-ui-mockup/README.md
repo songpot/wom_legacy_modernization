@@ -1,81 +1,93 @@
 # WOM Event Info — UI Mockup (Phase 09)
 
-Interactive UI-only mockup of the legacy **WOM Event Info** application, built on the
-Phase 2 modernization blueprint. It is a review artefact: no backend, no database, no
-real environment and no production data.
+Interactive UI-only mockup of the WOM legacy application, rebuilt against the screenshots
+in `legacy/ui/*.png` (1–25 and 27–30). No backend, no database, no authentication and no
+real environment are involved.
 
 - **Branch:** `feature/wom-ui-mockup`
-- **Base:** `feature/phase-2-modernization-blueprint` (commit `8fe3ea8`)
-- **Application:** `apps/web` (Next.js App Router, TypeScript, Ant Design, dayjs)
-- **Status:** `WOM_EVENT_INFO_UI_MOCKUP_READY_FOR_REVIEW` (see `ui-mockup-test-report.md`)
+- **Base:** `feature/phase-2-modernization-blueprint` (`8fe3ea8`)
+- **Application:** `apps/web` — Next.js 16 App Router, TypeScript, Ant Design 6, dayjs
+- **Reference material:** `legacy/ui/`
+- **Status:** `WOM_EVENT_INFO_UI_MOCKUP_READY_FOR_REVIEW`
 
-## What is implemented
+## Screens
 
-| Screen | Route | State |
+| Screen | Route | Legacy reference |
 | --- | --- | --- |
-| Event Search + Results (main workflow) | `/event-info/event` | Implemented |
-| Event Detail (modal) + Event History | opened from a result row | Implemented |
-| Event Summary | `/event-info/event-summary` | Placeholder |
-| Event Dashboard | `/event-info/event-dashboard` | Placeholder |
-| Event Dashboard By System | `/event-info/event-dashboard-by-system` | Placeholder |
-| SY | `/event-info/sy` | Placeholder (menu meaning unknown) |
-| Base Info | `/base-info` | Placeholder |
-| Security | `/security` | Placeholder |
+| Login (Realtime PROV) | `/login` (and `/`) | `27.png` |
+| Event Search + results grid | `/event-info/event` | `2.png`, `3.png` |
+| Event Detail + Event History (full page) | opened from a result row | `4.png`, `5.png`, `28.png` |
+| Normalised Event Summary Search | `/event-info/event-summary` | `6.png` |
+| Event Dashboard Search | `/event-info/event-dashboard` | `7.png` |
+| Event Dashboard By System Search | `/event-info/event-dashboard-by-system` | `8.png` |
+| SY Info | `/event-info/sy` | `9.png` |
+| Reference Type Info (+ add/edit panel) | `/base-info/reference-type` | `10.png`, `16.png`, `17.png` |
+| รหัสอ้างอิง (+ add/edit panel) | `/base-info/reference-code` | `11.png`, `12.png`, `18.png`, `19.png` |
+| Profile Info (+ add/edit, role panel) | `/security/profile` | `13.png`, `20.png`, `21.png`, `22.png` |
+| Menu (expandable tree, add/edit) | `/security/menu` | `14.png`, `29.png`, `30.png` |
+| User Info (+ add/edit, change password) | `/security/user` | `15.png`, `23.png`, `24.png`, `25.png` |
 
-`/` and `/event-info` redirect to `/event-info/event`.
+`/event-info`, `/base-info` and `/security` redirect to their first screen.
 
 ## Run locally
-
-Prerequisites: Node.js 22+, npm 10+.
 
 ```bash
 cd apps/web
 npm install
-npm run dev          # http://127.0.0.1:3100/event-info/event
+npm run dev        # http://127.0.0.1:3100/login
 ```
-
-Other commands:
 
 ```bash
-npm run typecheck    # tsc --noEmit
-npm run build        # production build (static prerender, no server data)
-npm run test:e2e     # Playwright UI tests (starts the dev server on 3100)
+npm run typecheck  # tsc --noEmit
+npm run build      # production build (all routes static)
+npm run test:e2e   # Playwright, 32 tests
+node scripts/capture-screenshots.mjs   # refresh documentation/screenshots
 ```
 
-The app is a static client-side mockup: there is nothing to configure, no `.env`,
-no database and no external service.
+## What the mockup reproduces
+
+- Login card (`Realtime PROV`) over the blue map-style background; Login opens Event Search.
+- Blue header with the WOM mark, `Event Info / Base Info / Security` menus and the `PROV`
+  selector (inert).
+- Cyan section bars, white work area, compact tables with cyan headers, alternating rows.
+- Legacy button colours: green Search/Go Next Step/Recallback, orange Reset/Cancel/Add,
+  blue export, red ReOrder/Close, cyan Save, light-blue Previous Lot.
+- Event Search keeps the eight legacy filters and the `Lot 1` results bar; **Previous Lot
+  and Next Lot were removed** per the latest request.
+- Event Detail footer is class-specific: Save + Cancel + export for every record, plus
+  `ReOrder` and `Go Next Step` for Error events, or `Recallback` for Success events.
+  `Grep` was removed from every Event Detail.
+- Base Info / Security screens open the legacy add/edit panels over a dark backdrop, and
+  the Menu grid expands to show its child menus.
+- Buddhist Era timestamps to the second, Asia/Bangkok presentation.
 
 ## Mock data
 
-All rows are **synthetic** and generated deterministically at module load:
-
-- 243 events, 3 lots of 100, default page size 25.
-- Mixed classes/types, successful and failed events, empty optional fields,
-  zero charges and non-zero charges.
-- 2 Event History rows for every failed event, 0–2 for successful events.
-
-See `mock-data-dictionary.md` for the generation rules and field meanings.
+1000 synthetic events (4 lots of 250), 20 event types and the 4 legacy EVENT_CLASS codes,
+plus synthetic reference/profile/role/menu/user rows. All generated locally and clearly
+labelled synthetic — **not** WOM production data. See `mock-data-dictionary.md`.
 
 ## Documentation map
 
 | Document | Content |
 | --- | --- |
-| `event-info-screen-inventory.md` | Every screen, element and where it came from |
-| `event-info-field-inventory.md` | All field labels, order and behaviour |
-| `event-info-user-workflow.md` | The 16-step workflow and how each step works |
-| `ui-design-guidelines.md` | Visual language, tokens, components, accessibility |
-| `mock-data-dictionary.md` | Mock dataset, dictionaries and constraints |
-| `ui-mockup-test-report.md` | What was executed, results and gaps |
-| `open-questions.md` | Unknowns that need business clarification |
+| `event-info-screen-inventory.md` | Every screen and element vs. its screenshot |
+| `event-info-field-inventory.md` | All fields, columns, forms and controls |
+| `event-info-user-workflow.md` | Workflow, detail actions, CRUD panels |
+| `ui-design-guidelines.md` | Tokens, typography, components, accessibility |
+| `mock-data-dictionary.md` | Dataset, dictionaries, formats |
+| `ui-mockup-test-report.md` | Executed checks, results, fixes, gaps |
+| `open-questions.md` | Business questions still open |
 
 ## Known limitations
 
-- No screenshots were supplied as files with this phase request; labels, menus and
-  layout were reconstructed from the written specification and the legacy naming.
-- Export is a mock UTF-8 CSV download, not a real Excel workbook.
-- Mock edits live in the browser session and disappear on reload.
-- Lot size (100) and lot-scoped pagination are assumptions (`OQ-03`).
-- Event Class / Event Type dictionaries are placeholder values (`OQ-06`).
+- `ReOrder`, `Go Next Step`, `Recallback`, `Save`, `Add`, `Edit`, `Delete`, `Change
+  password`, `FIX SY`, `Auto Refresh` are mock actions: they validate obvious required
+  fields and show a message, but persist nothing (their legacy behaviour is unknown).
+- Add/edit **Save** does not write to the grids; the forms reset on reload.
+- Export is a mock UTF-8 CSV, not an `.xlsx` workbook.
+- Lot size 250, the summary/dashboard aggregation rules and the System derivation from the
+  event-type prefix are assumptions (see `open-questions.md`).
+- Login accepts any credentials; there is no session, guard or logout.
 
-> This is not production ready and must not be used as a specification of legacy
-> business rules by itself.
+> Not production ready. The mockup reproduces layout and workflow, not legacy business rules.

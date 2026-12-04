@@ -1,0 +1,416 @@
+"use client";
+
+import { MinusCircleFilled, PlusCircleFilled, DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { App, Button, Input, Select, Table } from "antd";
+import type { TableProps } from "antd";
+import { useMemo, useState } from "react";
+
+import { LegacyButton } from "@/components/common/LegacyButton";
+import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
+import { LegacyPanel } from "@/components/common/LegacyPanel";
+import { LegacyTable } from "@/components/common/LegacyTable";
+import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
+import { MENUS, type MenuRow } from "@/mocks/reference-data";
+
+interface MenuFilters {
+  system: string | null;
+  level: string;
+  menu: string;
+}
+
+interface MenuFormState {
+  mode: "add" | "edit";
+  menuId: string;
+  menuName: string;
+  description: string;
+  url: string;
+  level: string;
+  order: string;
+  system: string;
+  showFlag: string;
+  parentMenu: string;
+}
+
+const SYSTEM_OPTIONS = ["RTC WOM", "RTC Credit"];
+
+function nextMenuId(): string {
+  const highest = MENUS.reduce((max, row) => Math.max(max, Number(row.menuId) || 0), 0);
+  return String(highest + 1);
+}
+
+export default function MenuPage() {
+  const { message } = App.useApp();
+  const [system, setSystem] = useState<string | null>(null);
+  const [level, setLevel] = useState("");
+  const [menu, setMenu] = useState("");
+  const [filters, setFilters] = useState<MenuFilters>({ system: null, level: "", menu: "" });
+  const [formState, setFormState] = useState<MenuFormState | null>(null);
+
+  const rows = useMemo(() => {
+    return MENUS.filter((row) => {
+      if (filters.system && row.system !== filters.system) return false;
+      if (filters.level && String(row.level) !== filters.level.trim()) return false;
+      if (filters.menu && !row.menuName.toLowerCase().includes(filters.menu.toLowerCase())) {
+        return false;
+      }
+      return true;
+    });
+  }, [filters]);
+
+  // Only top-level rows are rendered; their children appear in the expanded row.
+  const parentRows = useMemo(() => {
+    const parents = rows.filter((row) => !row.parentMenu);
+    return parents.length > 0 ? parents : rows;
+  }, [rows]);
+
+  const childrenOf = (row: MenuRow): MenuRow[] =>
+    MENUS.filter((child) => child.parentMenu === row.menuId).filter((child) => rows.includes(child));
+
+  const patchForm = (patch: Partial<MenuFormState>) => {
+    setFormState((current) => (current ? { ...current, ...patch } : current));
+  };
+
+  const openAdd = () => {
+    setFormState({
+      mode: "add",
+      menuId: nextMenuId(),
+      menuName: "",
+      description: "",
+      url: "",
+      level: "",
+      order: "",
+      system: "",
+      showFlag: "",
+      parentMenu: "",
+    });
+  };
+
+  const openEdit = (row: MenuRow) => {
+    setFormState({
+      mode: "edit",
+      menuId: row.menuId,
+      menuName: row.menuName,
+      description: row.description,
+      url: row.url,
+      level: String(row.level),
+      order: String(row.order),
+      system: row.system,
+      showFlag: "Show",
+      parentMenu: row.parentMenu,
+    });
+  };
+
+  const saveMenu = () => {
+    if (!formState) return;
+    if (!formState.menuName.trim() || !formState.url.trim() || !formState.level.trim()) {
+      message.warning("Menu Name, URL and Level are required.");
+      return;
+    }
+    message.success(
+      formState.mode === "add"
+        ? "Mock save — the new menu is not persisted in this UI mockup."
+        : "Mock save — menu changes are not persisted in this UI mockup.",
+    );
+    setFormState(null);
+  };
+
+  // Ant Design 6 deprecates expandable.expandIcon in favour of components.ExpandIcon.
+  const expandIcon: NonNullable<TableProps<MenuRow>["components"]>["ExpandIcon"] = ({
+    expanded,
+    expandable,
+    record,
+    type,
+    onClick,
+  }) => {
+    if (type !== "row" || !expandable) return <span className="wom-tree-toggle__spacer" />;
+    return (
+      <button
+        aria-label={expanded ? `ย่อเมนู ${record.menuName}` : `ขยายเมนู ${record.menuName}`}
+        className="wom-tree-toggle"
+        data-testid={`menu-expand-${record.menuId}`}
+        onClick={onClick}
+        type="button"
+      >
+        {expanded ? (
+          <MinusCircleFilled style={{ color: "#d9534f" }} />
+        ) : (
+          <PlusCircleFilled style={{ color: "#5cb85c" }} />
+        )}
+      </button>
+    );
+  };
+
+  const childColumns: NonNullable<TableProps<MenuRow>["columns"]> = [
+    { title: "Menu ID", dataIndex: "menuId", key: "menuId", width: 90 },
+    { title: "Menu Name", dataIndex: "menuName", key: "menuName" },
+    { title: "Description", dataIndex: "description", key: "description" },
+    { title: "URL", dataIndex: "url", key: "url" },
+    { title: "Level", dataIndex: "level", key: "level", width: 70, align: "right" },
+    { title: "Order", dataIndex: "order", key: "order", width: 70, align: "right" },
+    { title: "System", dataIndex: "system", key: "system", width: 100 },
+    { title: "Parent Menu", dataIndex: "parentMenu", key: "parentMenu", width: 100 },
+    { title: "Last Modified", dataIndex: "lastModified", key: "lastModified", width: 160 },
+    {
+      title: "แก้ไข",
+      key: "edit",
+      width: 70,
+      render: (_value, row) => (
+        <Button
+          aria-label={`Edit child menu ${row.menuName}`}
+          className="wom-edit-button"
+          icon={<EditOutlined />}
+          onClick={() => openEdit(row)}
+          size="small"
+        />
+      ),
+    },
+    {
+      title: "ลบ",
+      key: "delete",
+      width: 60,
+      render: (_value, row) => (
+        <Button
+          aria-label={`Delete child menu ${row.menuName}`}
+          className="wom-delete-button"
+          icon={<DeleteOutlined />}
+          onClick={() => message.info("Delete is not implemented in the UI mockup.")}
+          size="small"
+        />
+      ),
+    },
+  ];
+
+  return (
+    <EventInfoLayout breadcrumb="Security / Menu" title="Menu">
+      <section className="wom-panel" data-testid="menu-search">
+        <div className="wom-section-header">
+          <span>Menu</span>
+        </div>
+        <div className="wom-panel__body">
+          <div className="wom-form-row">
+            <div className="wom-simple-field">
+              <div className="wom-simple-field__label">System</div>
+              <Select
+                allowClear
+                data-testid="menu-system"
+                onChange={(value) => setSystem(value ?? null)}
+                options={SYSTEM_OPTIONS.map((value) => ({ value, label: value }))}
+                placeholder="-- เลือก --"
+                size="small"
+                style={{ width: "100%" }}
+                value={system}
+              />
+            </div>
+            <div className="wom-simple-field">
+              <div className="wom-simple-field__label">Level</div>
+              <Input
+                allowClear
+                data-testid="menu-level"
+                onChange={(event) => setLevel(event.target.value)}
+                size="small"
+                value={level}
+              />
+            </div>
+            <div className="wom-simple-field">
+              <div className="wom-simple-field__label">Menu</div>
+              <Input
+                allowClear
+                data-testid="menu-name"
+                onChange={(event) => setMenu(event.target.value)}
+                onPressEnter={() => setFilters({ system, level, menu })}
+                size="small"
+                value={menu}
+              />
+            </div>
+          </div>
+          <div className="wom-form-actions">
+            <LegacyButton
+              onClick={() => setFilters({ system, level, menu })}
+              testId="menu-search-button"
+              variant="search"
+            >
+              Search
+            </LegacyButton>
+            <LegacyButton onClick={openAdd} testId="menu-add-button" variant="reset">
+              Add
+            </LegacyButton>
+          </div>
+        </div>
+      </section>
+
+      <LegacyPanel meta={`${rows.length} menus`} title="Menu">
+        <LegacyTable<MenuRow>
+          columns={[
+            { title: "Menu ID", dataIndex: "menuId", key: "menuId", width: 90, sorter: (a, b) => Number(a.menuId) - Number(b.menuId) },
+            { title: "Menu Name", dataIndex: "menuName", key: "menuName", sorter: (a, b) => a.menuName.localeCompare(b.menuName) },
+            { title: "Description", dataIndex: "description", key: "description" },
+            { title: "URL", dataIndex: "url", key: "url" },
+            { title: "Level", dataIndex: "level", key: "level", width: 70, align: "right", sorter: (a, b) => a.level - b.level },
+            { title: "Order", dataIndex: "order", key: "order", width: 70, align: "right" },
+            { title: "System", dataIndex: "system", key: "system", width: 110 },
+            { title: "Parent Menu", dataIndex: "parentMenu", key: "parentMenu", width: 110 },
+            { title: "Last Modified", dataIndex: "lastModified", key: "lastModified", width: 160 },
+            {
+              title: "แก้ไข",
+              key: "edit",
+              width: 60,
+              render: (_value, row) => (
+                <Button
+                  aria-label={`Edit menu ${row.menuName}`}
+                  className="wom-edit-button"
+                  icon={<EditOutlined />}
+                  onClick={() => openEdit(row)}
+                  size="small"
+                />
+              ),
+            },
+            {
+              title: "ลบ",
+              key: "delete",
+              width: 60,
+              render: (_value, _row) => (
+                <Button
+                  aria-label={`Delete menu`}
+                  className="wom-delete-button"
+                  icon={<DeleteOutlined />}
+                  onClick={() => message.info("Delete is not implemented in the UI mockup.")}
+                  size="small"
+                />
+              ),
+            },
+          ]}
+          components={{ ExpandIcon: expandIcon }}
+          dataSource={[...parentRows]}
+          defaultPageSize={10}
+          expandable={{
+            expandedRowRender: (record) => (
+              <Table<MenuRow>
+                className="wom-grid wom-grid--nested"
+                columns={childColumns}
+                dataSource={childrenOf(record)}
+                pagination={false}
+                rowKey="key"
+                size="small"
+              />
+            ),
+            rowExpandable: (record) => childrenOf(record).length > 0,
+          }}
+          rowKey="key"
+          testId="menu-table"
+          totalCountOverride={rows.length}
+        />
+      </LegacyPanel>
+
+      {formState ? (
+        <LegacyFormOverlay
+          actions={
+            <>
+              <LegacyButton onClick={saveMenu} testId="menu-form-save" variant="save">
+                บันทึก
+              </LegacyButton>
+              <LegacyButton
+                onClick={() => setFormState(null)}
+                testId="menu-form-cancel"
+                variant="close"
+              >
+                ยกเลิก
+              </LegacyButton>
+            </>
+          }
+          onClose={() => setFormState(null)}
+          testId="menu-form"
+          title="Menu"
+        >
+          <LegacyField label="Menu ID">
+            <Input
+              data-testid="menu-form-id"
+              disabled={formState.mode === "edit"}
+              onChange={(event) => patchForm({ menuId: event.target.value })}
+              size="small"
+              value={formState.menuId}
+            />
+          </LegacyField>
+          <LegacyField label="Menu Name" required>
+            <Input
+              data-testid="menu-form-name"
+              onChange={(event) => patchForm({ menuName: event.target.value })}
+              size="small"
+              value={formState.menuName}
+            />
+          </LegacyField>
+          <LegacyField label="Description">
+            <Input
+              data-testid="menu-form-description"
+              onChange={(event) => patchForm({ description: event.target.value })}
+              size="small"
+              value={formState.description}
+            />
+          </LegacyField>
+          <LegacyField label="URL" required>
+            <Input
+              data-testid="menu-form-url"
+              onChange={(event) => patchForm({ url: event.target.value })}
+              size="small"
+              value={formState.url}
+            />
+          </LegacyField>
+          <LegacyField label="Level" required>
+            <Input
+              data-testid="menu-form-level"
+              onChange={(event) => patchForm({ level: event.target.value })}
+              size="small"
+              value={formState.level}
+            />
+          </LegacyField>
+          <LegacyField label="Order">
+            <Input
+              data-testid="menu-form-order"
+              onChange={(event) => patchForm({ order: event.target.value })}
+              size="small"
+              value={formState.order}
+            />
+          </LegacyField>
+          <LegacyField label="System">
+            <Select
+              allowClear
+              data-testid="menu-form-system"
+              onChange={(value) => patchForm({ system: value ?? "" })}
+              options={SYSTEM_OPTIONS.map((value) => ({ value, label: value }))}
+              placeholder="-- เลือก --"
+              size="small"
+              style={{ width: "100%" }}
+              value={formState.system || undefined}
+            />
+          </LegacyField>
+          <LegacyField label="Show Flag">
+            <Select
+              allowClear
+              data-testid="menu-form-show-flag"
+              onChange={(value) => patchForm({ showFlag: value ?? "" })}
+              options={[
+                { value: "Show", label: "Show" },
+                { value: "Hide", label: "Hide" },
+              ]}
+              placeholder="-- เลือก --"
+              size="small"
+              style={{ width: "100%" }}
+              value={formState.showFlag || undefined}
+            />
+          </LegacyField>
+          <LegacyField label="Parent Menu">
+            <Select
+              allowClear
+              data-testid="menu-form-parent"
+              onChange={(value) => patchForm({ parentMenu: value ?? "" })}
+              options={parentRows.map((row) => ({ value: row.menuId, label: row.menuName }))}
+              placeholder="-- เลือก --"
+              size="small"
+              style={{ width: "100%" }}
+              value={formState.parentMenu || undefined}
+            />
+          </LegacyField>
+        </LegacyFormOverlay>
+      ) : null}
+    </EventInfoLayout>
+  );
+}

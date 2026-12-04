@@ -1,76 +1,46 @@
 "use client";
 
-import { Button, Table } from "antd";
+import { EditOutlined } from "@ant-design/icons";
+import { Button } from "antd";
 import type { TableProps } from "antd";
 
+import { LegacyTable } from "@/components/common/LegacyTable";
 import { formatBuddhistDateTime, MISSING_VALUE } from "@/lib/datetime";
 import { getEventClassName } from "@/mocks/event-info/event-classes";
 import { getEventTypeName } from "@/mocks/event-info/event-types";
-import { PAGE_SIZE_OPTIONS } from "@/services/event-info-service";
-import type {
-  EventRecord,
-  EventSortField,
-  EventSortOrder,
-} from "@/types/event-info";
-
-export interface EventTableChange {
-  page: number;
-  pageSize: number;
-  sortField: EventSortField | null;
-  sortOrder: EventSortOrder | null;
-}
+import type { EventRecord } from "@/types/event-info";
 
 interface EventResultsTableProps {
   rows: EventRecord[];
-  /** Rows available in the current lot (pagination is scoped to the lot). */
-  lotRowCount: number;
-  page: number;
-  pageSize: number;
-  sortField: EventSortField | null;
-  sortOrder: EventSortOrder | null;
-  onTableChange: (change: EventTableChange) => void;
   onEdit: (event: EventRecord) => void;
 }
 
 type ColumnDef = NonNullable<TableProps<EventRecord>["columns"]>[number];
 
-/** Compact legacy-style results grid with sorting, paging and a row Edit action. */
-export function EventResultsTable({
-  rows,
-  lotRowCount,
-  page,
-  pageSize,
-  sortField,
-  sortOrder,
-  onTableChange,
-  onEdit,
-}: EventResultsTableProps) {
+/** Legacy results grid: nine columns, sortable headers, icon-only Edit action. */
+export function EventResultsTable({ rows, onEdit }: EventResultsTableProps) {
   const columns: ColumnDef[] = [
     {
       title: "External File Record Nr",
       dataIndex: "externalFileRecordNr",
       key: "externalFileRecordNr",
-      width: 165,
-      sorter: true,
-      sortOrder: sortField === "externalFileRecordNr" ? sortOrder : null,
+      sorter: (left: EventRecord, right: EventRecord) =>
+        left.externalFileRecordNr.localeCompare(right.externalFileRecordNr),
       render: (value: string) => <span className="wom-cell-mono">{value}</span>,
     },
     {
       title: "A Party Id",
       dataIndex: "aPartyId",
       key: "aPartyId",
-      width: 130,
-      sorter: true,
-      sortOrder: sortField === "aPartyId" ? sortOrder : null,
+      sorter: (left: EventRecord, right: EventRecord) => left.aPartyId.localeCompare(right.aPartyId),
       render: (value: string) => <span className="wom-cell-mono">{value}</span>,
     },
     {
       title: "B Party Id",
       dataIndex: "bPartyId",
       key: "bPartyId",
-      width: 130,
-      sorter: true,
-      sortOrder: sortField === "bPartyId" ? sortOrder : null,
+      sorter: (left: EventRecord, right: EventRecord) =>
+        (left.bPartyId ?? "").localeCompare(right.bPartyId ?? ""),
       render: (value: string | null) =>
         value ? (
           <span className="wom-cell-mono">{value}</span>
@@ -82,9 +52,8 @@ export function EventResultsTable({
       title: "C Party Id",
       dataIndex: "cPartyId",
       key: "cPartyId",
-      width: 130,
-      sorter: true,
-      sortOrder: sortField === "cPartyId" ? sortOrder : null,
+      sorter: (left: EventRecord, right: EventRecord) =>
+        (left.cPartyId ?? "").localeCompare(right.cPartyId ?? ""),
       render: (value: string | null) =>
         value ? (
           <span className="wom-cell-mono">{value}</span>
@@ -96,109 +65,69 @@ export function EventResultsTable({
       title: "Event Start Date",
       dataIndex: "eventStartDate",
       key: "eventStartDate",
-      width: 145,
-      sorter: true,
-      sortOrder: sortField === "eventStartDate" ? sortOrder : null,
-      render: (value: string) => (
-        <span className="wom-cell-numeric">{formatBuddhistDateTime(value)}</span>
-      ),
+      sorter: (left: EventRecord, right: EventRecord) =>
+        Date.parse(left.eventStartDate) - Date.parse(right.eventStartDate),
+      render: (value: string) => formatBuddhistDateTime(value),
     },
     {
       title: "Event Class",
       dataIndex: "eventClassCode",
       key: "eventClassCode",
-      width: 125,
-      sorter: true,
-      sortOrder: sortField === "eventClassCode" ? sortOrder : null,
-      render: (code: string) => (
-        <span title={`Event Class Code: ${code}`}>{getEventClassName(code)}</span>
-      ),
+      sorter: (left: EventRecord, right: EventRecord) =>
+        getEventClassName(left.eventClassCode).localeCompare(getEventClassName(right.eventClassCode)),
+      render: (code: string) => getEventClassName(code),
     },
     {
       title: "Event Type",
       dataIndex: "eventTypeCode",
       key: "eventTypeCode",
-      width: 125,
-      sorter: true,
-      sortOrder: sortField === "eventTypeCode" ? sortOrder : null,
-      render: (code: string) => (
-        <span title={`Event Type Code: ${code}`}>{getEventTypeName(code)}</span>
-      ),
+      sorter: (left: EventRecord, right: EventRecord) =>
+        getEventTypeName(left.eventTypeCode).localeCompare(getEventTypeName(right.eventTypeCode)),
+      render: (code: string) => getEventTypeName(code),
     },
     {
       title: "Charge",
       dataIndex: "charge",
       key: "charge",
-      width: 105,
       align: "right",
-      sorter: true,
-      sortOrder: sortField === "charge" ? sortOrder : null,
+      sorter: (left: EventRecord, right: EventRecord) =>
+        (left.charge ?? -1) - (right.charge ?? -1),
       render: (value: number | null) =>
         value === null ? (
           <span className="wom-cell-muted">{MISSING_VALUE}</span>
         ) : (
-          <span className="wom-cell-numeric">{value.toFixed(2)}</span>
+          <span className="wom-cell-numeric">{value}</span>
         ),
     },
     {
       title: "Edit",
       key: "edit",
-      width: 80,
-      fixed: "right",
+      width: 60,
       render: (_value: unknown, record: EventRecord) => (
         <Button
           aria-label={`Edit event ${record.normalisedEventId}`}
+          className="wom-edit-button"
           data-testid={`edit-event-${record.normalisedEventId}`}
+          icon={<EditOutlined />}
           onClick={() => onEdit(record)}
           size="small"
-          type="link"
-        >
-          Edit
-        </Button>
+        />
       ),
     },
   ];
 
-  const handleChange: TableProps<EventRecord>["onChange"] = (
-    pagination,
-    _filters,
-    sorter,
-  ) => {
-    const activeSorter = Array.isArray(sorter) ? sorter[0] : sorter;
-    const nextField = (activeSorter?.field as EventSortField | undefined) ?? null;
-    const nextOrder = activeSorter?.order ?? null;
-
-    onTableChange({
-      page: pagination.current ?? 1,
-      pageSize: pagination.pageSize ?? pageSize,
-      sortField: nextField,
-      sortOrder: nextOrder,
-    });
-  };
-
   return (
-    <Table<EventRecord>
-      bordered
-      className="wom-table"
+    <LegacyTable
       columns={columns}
       dataSource={rows}
-      data-testid="event-results-table"
-      locale={{ emptyText: "No events match the search criteria." }}
-      onChange={handleChange}
-      pagination={{
-        current: page,
-        pageSize,
-        total: lotRowCount,
-        showSizeChanger: true,
-        pageSizeOptions: PAGE_SIZE_OPTIONS.map((size) => String(size)),
-        showTotal: (totalInLot, range) =>
-          `${range[0]}–${range[1]} of ${totalInLot} in lot`,
-        size: "small",
-      }}
-      rowClassName={(_record, index) => (index % 2 === 1 ? "wom-row-alt" : "")}
+      emptyText="ไม่พบข้อมูล"
       rowKey="normalisedEventId"
-      scroll={{ x: 1130 }}
-      size="small"
+      searchableText={(record) =>
+        `${record.externalFileRecordNr} ${record.aPartyId} ${getEventClassName(
+          record.eventClassCode,
+        )} ${getEventTypeName(record.eventTypeCode)}`
+      }
+      testId="event-results-table"
     />
   );
 }

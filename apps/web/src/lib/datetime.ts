@@ -23,10 +23,10 @@ dayjs.locale("th");
 
 export const DISPLAY_TIME_ZONE = "Asia/Bangkok";
 
-/** DD/MM/BBBB HH:mm — BBBB renders the Buddhist Era year. */
-export const DISPLAY_DATE_TIME_FORMAT = "DD/MM/BBBB HH:mm";
+/** DD/MM/BBBB HH:mm:ss — BBBB renders the Buddhist Era year (legacy shows seconds). */
+export const DISPLAY_DATE_TIME_FORMAT = "DD/MM/BBBB HH:mm:ss";
 export const DISPLAY_DATE_FORMAT = "DD/MM/BBBB";
-export const DATE_PICKER_FORMAT = "DD/MM/BBBB HH:mm";
+export const DATE_PICKER_FORMAT = "DD/MM/BBBB HH:mm:ss";
 
 /** Placeholder for an absent legacy value. Never used to mask a zero. */
 export const MISSING_VALUE = "—";

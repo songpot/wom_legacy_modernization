@@ -1,48 +1,47 @@
 "use client";
 
-import { Table } from "antd";
 import type { TableProps } from "antd";
 
+import { LegacyTable } from "@/components/common/LegacyTable";
 import { formatBuddhistDateTime, MISSING_VALUE } from "@/lib/datetime";
 import { getEventClassName } from "@/mocks/event-info/event-classes";
 import { getEventTypeName } from "@/mocks/event-info/event-types";
 import type { EventHistoryEntry } from "@/types/event-info";
 
-interface EventHistoryTableProps {
-  history: EventHistoryEntry[];
-}
-
 type ColumnDef = NonNullable<TableProps<EventHistoryEntry>["columns"]>[number];
 
-/** Read-only Event History grid (Id, Event Start Date, Event Class, Event Type, Error Message). */
-export function EventHistoryTable({ history }: EventHistoryTableProps) {
+/** Legacy Event History grid: Id, Event Start Date, Event Class, Event Type, Error Message. */
+export function EventHistoryTable({ history }: { history: EventHistoryEntry[] }) {
   const columns: ColumnDef[] = [
     {
       title: "Id",
       dataIndex: "id",
       key: "id",
-      width: 220,
-      render: (value: string) => <span className="wom-cell-mono">{value}</span>,
+      width: 60,
+      sorter: (left: EventHistoryEntry, right: EventHistoryEntry) =>
+        Number(left.id) - Number(right.id),
     },
     {
       title: "Event Start Date",
       dataIndex: "eventStartDate",
       key: "eventStartDate",
-      width: 150,
+      width: 170,
+      sorter: (left: EventHistoryEntry, right: EventHistoryEntry) =>
+        Date.parse(left.eventStartDate) - Date.parse(right.eventStartDate),
       render: (value: string) => formatBuddhistDateTime(value),
     },
     {
       title: "Event Class",
       dataIndex: "eventClassCode",
       key: "eventClassCode",
-      width: 130,
+      width: 110,
       render: (code: string) => getEventClassName(code),
     },
     {
       title: "Event Type",
       dataIndex: "eventTypeCode",
       key: "eventTypeCode",
-      width: 130,
+      width: 220,
       render: (code: string) => getEventTypeName(code),
     },
     {
@@ -50,26 +49,18 @@ export function EventHistoryTable({ history }: EventHistoryTableProps) {
       dataIndex: "errorMessage",
       key: "errorMessage",
       render: (value: string | null) =>
-        value ? (
-          <span className="wom-status-failed">{value}</span>
-        ) : (
-          <span className="wom-cell-muted">{MISSING_VALUE}</span>
-        ),
+        value ? value : <span className="wom-cell-muted">{MISSING_VALUE}</span>,
     },
   ];
 
   return (
-    <Table<EventHistoryEntry>
-      bordered
-      className="wom-table"
+    <LegacyTable
       columns={columns}
       dataSource={history}
-      data-testid="event-history-table"
-      locale={{ emptyText: "No Event History records for this event." }}
-      pagination={false}
+      defaultPageSize={10}
+      emptyText="ไม่พบข้อมูล Event History"
       rowKey="id"
-      scroll={{ x: 900 }}
-      size="small"
+      testId="event-history-table"
     />
   );
 }

@@ -10,3 +10,5 @@ playwright-report/
 dev.log
 dev.pid
 .env*.local
+e2e.log
+e2e.pid

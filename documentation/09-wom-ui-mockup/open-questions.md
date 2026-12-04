@@ -1,26 +1,47 @@
 # Open Questions — Event Info UI Mockup
 
-Answers are needed before any of these could become real behaviour. Nothing here was
-guessed into the application; where a decision was unavoidable it is marked **assumption**
-and implemented as described.
+Updated after the latest batch of screenshots (`16`–`25`, `27`–`30`) and the change request.
+Resolved items are kept for traceability.
+
+## Resolved by the screenshots / latest request
+
+| ID | Question | Answer |
+| --- | --- | --- |
+| OQ-01 | What is the green button on Event Detail? | It was **Grep**; the button is now removed from every Event Detail. |
+| OQ-06 | What are the Event Class codes? | `EVENT_CLASS`: Queue `-2`, Process `-1`, Success `0`, Error `1`. |
+| OQ-09 | Missing reference screenshots | 29 screenshots exist in `legacy/ui` (1–25, 27–30; 26 absent). |
+| OQ-13 | Is the detail a page or a modal? | A full page (`Event Detail`). |
+| OQ-02 | Lot navigation buttons | Removed from the search screen; only the `Lot 1` bar remains. |
+
+## Still open
 
 | ID | Area | Question | Current mockup behaviour |
 | --- | --- | --- | --- |
-| OQ-01 | Event Detail | The green button in the reference screenshot is unreadable. What is its label and what does it do? | Button rendered as a green placeholder "Action (label TBC)", enabled but inert, with a tooltip |
-| OQ-02 | Visual design | Exact legacy colour values, font family and pixel spacing were not supplied. | Legacy blue palette approximated (`#0b3a6f` header, `#0f5aa8` primary) |
-| OQ-03 | Lots | What is the real lot size, and does the legacy system page inside a lot or across the whole result set? | **Assumption:** 100 records per lot, pagination inside the lot |
-| OQ-04 | Export | Is "Export to Excel" a real `.xlsx`? Does it export the page, the lot or the whole filtered result? | **Assumption:** marketing-friendly UTF-8 CSV of all filtered rows |
-| OQ-05 | Navigation | What is the **SY** menu item? | Placeholder screen marked "meaning unknown" |
-| OQ-06 | Dictionaries | What are the authoritative Event Class / Event Type / Sub Type / Reply Class code lists? | Synthetic placeholder lists; unknown codes fall back to the raw code |
-| OQ-07 | Detail editing | Which detail fields are editable in the legacy application, and what update rules apply? | Only Reprocessed Count, A Party Name, Reply Message, Error Message are mock-editable |
-| OQ-08 | Environment | Which environments does the `PROV` selector offer, and what does switching change? | Mock select with PROV / SIT / UAT / DEV, no effect |
-| OQ-09 | Reference material | No screenshot image files were supplied with the request; only textual screen descriptions. | Layout reconstructed from the written specification; needs a visual comparison pass |
-| OQ-10 | Status | Is the SUCCESS / FAILED state stored, derived from Error Message, or from Reply Class Code? | **Assumption:** derived from the presence of an error, shown as a tag only |
-| OQ-11 | Charge | Currency, sign handling and whether negative charges are legal. | Plain 2-decimal number, no currency symbol, negatives never generated |
-| OQ-12 | Dates | Is the stored timestamp UTC or local? Are seconds shown anywhere? | Instants stored with +07:00, displayed `DD/MM/BBBB HH:mm` in Asia/Bangkok |
-| OQ-13 | Detail presentation | Is the legacy Event Detail a separate screen or a modal? | Modal over the result list, so Cancel can restore the previous state exactly |
-| OQ-14 | Pagination default | Default page size and whether the user's choice persists. | **Assumption:** 25 rows, resets on reload |
-| OQ-15 | Search semantics | Should text fields be exact-match or wildcard/partial? Are they case sensitive? | **Assumption:** case-insensitive partial match |
-| OQ-16 | Sort behaviour | Which columns are sortable, and is there a default sort order? | **Assumption:** the eight data columns, unsorted by default |
-| OQ-17 | Event History | Where does history come from (same event chain, reprocesses, parent?), and how many rows are typical? | Synthetic 0–3 rows related to the event's start time |
-| OQ-18 | Parent relationship | What defines a parent normalised event, and can a child be opened from the detail? | Parent id displayed only; no drill-down invented |
+| OQ-03 | Lots | Real lot size; what `Lot 1` means now that the buttons are gone. | 250 records per lot, only lot 1 displayed |
+| OQ-04 | Export | Real `.xlsx`? Page, lot or all filtered rows? | UTF-8 CSV of all filtered rows |
+| OQ-05 | SY | What do `SY Info` / `FIX SY` actually do? | Mock screen + mock action message |
+| OQ-07 | Editing | Which detail fields are editable and what rules apply? | Reprocessed Count, A Party Name, Reply Message, Error Message |
+| OQ-08 | Environment | What does PROV/SIT/UAT/DEV switch, and what is the real list? | Inert selector |
+| OQ-10 | Status | Is success/failure stored or derived from class/error? | Derived from Event Class (`1` = Error) |
+| OQ-11 | Charge | Currency, decimals, negative values. | Plain number, 2-decimal maximum, no negatives |
+| OQ-12 | Dates | Storage timezone and whether seconds are always shown. | Instants with +07:00, seconds displayed |
+| OQ-14 | Paging default | Default page size and whether it persists per user. | 10 rows, resets on reload |
+| OQ-15 | Search semantics | Exact, wildcard or partial text match; case sensitivity. | Case-insensitive partial |
+| OQ-16 | Sorting | Which columns are sortable in the legacy app and the default order. | All data columns, unsorted initially |
+| OQ-17 | Event history | Source of history rows and typical volume. | Synthetic 0–12 rows tied to the event |
+| OQ-18 | Parent relationship | What defines a parent event, and should the UI drill into it? | Parent id displayed only |
+| OQ-20 | Dashboard ranges | Do Last 3 Hours / Previous Day / Last Week use the server clock and which timezone? | Ranges relative to the newest mock event |
+| OQ-21 | Systems | How is a "System" derived — event type, downstream queue or config? | Event-type prefix; UDM/IMS/PCF stay zero |
+| OQ-22 | Summary grouping | Is `Total` a count of events or an aggregate of another measure? | Count of matching events per class × type |
+| OQ-23 | Event Source | What values does the Event Source filter accept? | Free text against system + external record id |
+| OQ-25 | Auto Refresh | Real refresh interval and whether it keeps paging/sorting. | 10 s re-query, paging reset |
+| OQ-26 | Menus | Are Customer and Payment still part of this application? | Not implemented; only Event Info / Base Info / Security |
+| OQ-27 | Enable? column | Meaning of `Enable?` in Reference Code (ทำงาน / ไม่ทำงาน). | Thai status text only |
+| OQ-28 | ReOrder / Go Next Step | What do the two Error-only buttons do (reprocess? move the event to the next step?) and who may use them? | Placeholder buttons with an explanatory message |
+| OQ-29 | Recallback | What does the Success-only `Recallback` button do? Confirmation, target system, result handling? | Placeholder button with an explanatory message |
+| OQ-30 | Login / session | Real authentication source, password policy, session timeout, logout and role-based menu visibility. | Any credentials open Event Search; no session, guard or logout |
+| OQ-31 | Add / Edit / Delete | Real persistence, validation rules, duplicate checks, audit trail and permission checks for the new panels. | Save validates obvious required fields then shows a mock notice; grids unchanged |
+| OQ-32 | Menu tree | Allowed depth, how Parent Menu restricts Level, and what Show Flag/Order control. | Two levels shown; Parent Menu lists top-level menus only |
+| OQ-33 | Profile roles | Whether Level and Permission come from the menu tree, and the exact permission set. | Six role rows per profile, Menu + View/Insert/Update/Delete |
+| OQ-34 | Change Password | Current-password verification, complexity rules and forced rotation. | Both fields required; mismatch rejected; nothing stored |
+| OQ-35 | Login background | The legacy login uses a world-map image; no asset was supplied. | CSS gradient approximation |

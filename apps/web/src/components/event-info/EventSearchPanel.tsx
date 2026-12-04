@@ -1,9 +1,10 @@
 "use client";
 
-import { Button, DatePicker, Form, Input, Select, Space } from "antd";
+import { DatePicker, Form, Input, Select } from "antd";
 import type { Dayjs } from "dayjs";
 import { useEffect } from "react";
 
+import { LegacyButton } from "@/components/common/LegacyButton";
 import { DATE_PICKER_FORMAT, isoToPickerValue, pickerValueToIso } from "@/lib/datetime";
 import { EVENT_CLASSES } from "@/mocks/event-info/event-classes";
 import { EVENT_TYPES } from "@/mocks/event-info/event-types";
@@ -13,6 +14,8 @@ interface EventSearchPanelProps {
   criteria: EventSearchCriteria;
   onSearch: (criteria: EventSearchCriteria) => void;
   onReset: () => void;
+  onExport: () => void;
+  exportDisabled: boolean;
 }
 
 interface EventSearchFormValues {
@@ -40,10 +43,17 @@ function toFormValues(criteria: EventSearchCriteria): EventSearchFormValues {
 }
 
 /**
- * Event Search panel: the eight legacy search fields with Search / Reset.
- * Labels and field order follow the reference screenshot.
+ * Event Search panel: the eight legacy fields plus the legacy action row
+ * (Search, Reset, export to Excel). Lot navigation is no longer part of the
+ * search panel — the screen keeps the legacy "Lot 1" results bar only.
  */
-export function EventSearchPanel({ criteria, onSearch, onReset }: EventSearchPanelProps) {
+export function EventSearchPanel({
+  criteria,
+  onSearch,
+  onReset,
+  onExport,
+  exportDisabled,
+}: EventSearchPanelProps) {
   const [form] = Form.useForm<EventSearchFormValues>();
 
   useEffect(() => {
@@ -75,36 +85,30 @@ export function EventSearchPanel({ criteria, onSearch, onReset }: EventSearchPan
         <span>Event Search</span>
       </div>
       <div className="wom-panel__body">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleFinish}
-          requiredMark={false}
-          size="small"
-        >
+        <Form form={form} layout="vertical" onFinish={handleFinish} requiredMark={false} size="small">
           <div className="wom-search-grid">
             <Form.Item label="Normalised Event Id" name="normalisedEventId">
-              <Input allowClear placeholder="Exact or partial id" />
+              <Input allowClear />
             </Form.Item>
 
             <Form.Item label="Parent Normalised Event Id" name="parentNormalisedEventId">
-              <Input allowClear placeholder="Exact or partial id" />
+              <Input allowClear />
             </Form.Item>
 
             <Form.Item label="External File Record Nr" name="externalFileRecordNr">
-              <Input allowClear placeholder="Exact or partial number" />
+              <Input allowClear />
             </Form.Item>
 
             <Form.Item label="A Party Id" name="aPartyId">
-              <Input allowClear placeholder="Exact or partial party id" />
+              <Input allowClear />
             </Form.Item>
 
             <Form.Item label="From Event Date" name="fromEventDate">
               <DatePicker
                 allowClear
                 format={DATE_PICKER_FORMAT}
-                placeholder="DD/MM/BBBB HH:mm"
-                showTime={{ format: "HH:mm" }}
+                placeholder="DD/MM/BBBB HH:mm:ss"
+                showTime={{ format: "HH:mm:ss" }}
                 style={{ width: "100%" }}
                 onChange={() => {
                   void form.validateFields(["toEventDate"]);
@@ -133,8 +137,8 @@ export function EventSearchPanel({ criteria, onSearch, onReset }: EventSearchPan
               <DatePicker
                 allowClear
                 format={DATE_PICKER_FORMAT}
-                placeholder="DD/MM/BBBB HH:mm"
-                showTime={{ format: "HH:mm" }}
+                placeholder="DD/MM/BBBB HH:mm:ss"
+                showTime={{ format: "HH:mm:ss" }}
                 style={{ width: "100%" }}
               />
             </Form.Item>
@@ -142,35 +146,37 @@ export function EventSearchPanel({ criteria, onSearch, onReset }: EventSearchPan
             <Form.Item label="Event Class Code" name="eventClassCode">
               <Select
                 allowClear
-                options={EVENT_CLASSES.map((item) => ({
-                  value: item.code,
-                  label: `${item.code} — ${item.name}`,
-                }))}
-                placeholder="All event classes"
+                options={EVENT_CLASSES.map((item) => ({ value: item.code, label: item.name }))}
+                placeholder="-- เลือก --"
               />
             </Form.Item>
 
             <Form.Item label="Event Type Code" name="eventTypeCode">
               <Select
                 allowClear
-                options={EVENT_TYPES.map((item) => ({
-                  value: item.code,
-                  label: `${item.code} — ${item.name}`,
-                }))}
-                placeholder="All event types"
+                options={EVENT_TYPES.map((item) => ({ value: item.code, label: item.name }))}
+                placeholder="-- เลือก --"
+                showSearch
+                optionFilterProp="label"
               />
             </Form.Item>
           </div>
 
           <div className="wom-form-actions">
-            <Space>
-              <Button data-testid="reset-button" htmlType="reset" onClick={handleReset}>
-                Reset
-              </Button>
-              <Button data-testid="search-button" htmlType="submit" type="primary">
-                Search
-              </Button>
-            </Space>
+            <LegacyButton htmlType="submit" testId="search-button" variant="search">
+              Search
+            </LegacyButton>
+            <LegacyButton onClick={handleReset} testId="reset-button" variant="reset">
+              Reset
+            </LegacyButton>
+            <LegacyButton
+              disabled={exportDisabled}
+              onClick={onExport}
+              testId="export-results-button"
+              variant="export"
+            >
+              export to Excel
+            </LegacyButton>
           </div>
         </Form>
       </div>

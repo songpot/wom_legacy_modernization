@@ -1,6 +1,6 @@
 "use client";
 
-import { Select, Tooltip } from "antd";
+import { Select } from "antd";
 
 const ENVIRONMENT_OPTIONS = [
   { value: "PROV", label: "PROV" },
@@ -10,22 +10,21 @@ const ENVIRONMENT_OPTIONS = [
 ];
 
 /**
- * Mock environment selector (the legacy screen shows a PROV selector).
+ * Mock environment selector (the legacy header shows a PROV dropdown).
  * It does not connect to any environment; the value only labels the UI.
  */
 export function EnvironmentSelector() {
   return (
-    <Tooltip title="Mock selector — not connected to any environment">
-      <Select
-        aria-label="Environment"
-        className="environment-selector"
-        data-testid="environment-selector"
-        defaultValue="PROV"
-        options={ENVIRONMENT_OPTIONS}
-        popupMatchSelectWidth={false}
-        size="small"
-        style={{ width: 96 }}
-      />
-    </Tooltip>
+    <Select
+      aria-label="Environment"
+      className="wom-env-select"
+      data-testid="environment-selector"
+      defaultValue="PROV"
+      options={ENVIRONMENT_OPTIONS}
+      popupMatchSelectWidth={false}
+      size="small"
+      style={{ width: 92 }}
+      variant="borderless"
+    />
   );
 }
