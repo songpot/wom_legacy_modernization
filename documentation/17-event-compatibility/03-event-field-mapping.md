@@ -1,6 +1,6 @@
 # 03 — Event field mapping
 
-Mapping compares names and observed use, not proof of equal semantics. Legacy source table is `CAT_RTC_OM.NORMALISED_EVENT` (76 columns in DDL); modern POC entity is `event.normalised_event` (V2 migration) and REST DTOs in `EventController`.
+Mapping compares names and observed use, not proof of equal semantics. Legacy source table is `CAT_RTC_OM.NORMALISED_EVENT` (76 columns in DDL); modern POC entity is `event.normalised_event` (V2 migration) and REST DTOs in `EventController`. Oracle `NUMBER(11,0)` for the Legacy ID and Modern `BIGINT` are not interchangeable types; the fixture uses at most 11 digits. Exact scale, precision and null semantics for other fields remain unverified until Oracle metadata is provided.
 
 | Legacy column/behavior | Modern API/column | Mapping status | Gap / validation |
 |---|---|---|---|
@@ -24,6 +24,7 @@ Mapping compares names and observed use, not proof of equal semantics. Legacy so
 | `GENERAL_*`, `GENERAL_20` | only selected fields loaded in POC entity; `general_20` is BYTEA | Partial / unknown semantics | Do not expose or infer meaning; data classification and field owner required |
 | Legacy event-history result | POC `EventHistoryRow` uses child list and leaves event type label null | Technical placeholder mapping | Legacy relationship, ordinal, fields, sorting and error handling need definition |
 | Legacy event attachments | POC attachment flag is derived query; no attachment bytes exposed | Partial | Storage/access rules and mapping to `ATTACH_HISTORY` not implemented |
+| Legacy export | No verified export endpoint/query/format evidence in this sprint | Not mapped | `NOT_IN_SCOPE` until source/API evidence and owner requirements are provided |
 
 See `documentation/10-wom-backend/04-database-design.md` for import/reconciliation and `09-need-clarification.md` for existing `BACKEND-CLR-*` decisions. No mapping in this document claims Oracle schema compatibility.
 

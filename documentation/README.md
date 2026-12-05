@@ -60,7 +60,23 @@
 | [`17-event-compatibility/`](17-event-compatibility/README.md) | **Event behavior baseline** — Legacy query evidence, proposed synthetic golden cases, field mapping and parity status; no compatibility claim without an approved Legacy run | — |
 | [`18-wsdl-contract-analysis/`](18-wsdl-contract-analysis/README.md) | **Sprint 18 SOAP/WSDL analysis** — 37 WSDL, 301 operations, embedded schema maps, faults, training comparison and adapter readiness; no production/compatibility claim | — |
 
-> ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
+## 4. Remaining workstreams and readiness packages
+
+The following packages are **proposed documentation and evidence controls**, not approvals or proof of implementation. See the [Master Modernization Roadmap](19-master-modernization-roadmap/README.md) for status and open evidence.
+
+| Folder | Purpose |
+|---|---|
+| [19 — Master Roadmap](19-master-modernization-roadmap/README.md) | Sequencing, gates, dependencies, decisions, risks and documentation status |
+| [20 — Business Requirements](20-business-requirements/README.md) | Process, requirements, rules, states, validation and clarifications |
+| [21 — Integration Contracts](21-integration-contracts/README.md) | Inventory, ownership, contract approvals, behavior and readiness |
+| [22 — Database Compatibility](22-database-compatibility/README.md) | Schema evidence, Oracle/PostgreSQL compatibility, migration and reconciliation |
+| [23 — Security Specification](23-security-specification/README.md) | Identity, authorization, session, threat and acceptance controls |
+| [24 — Production Architecture](24-production-architecture/README.md) | Deployment, network, HA/DR, release and operations |
+| [25 — NFR and Performance](25-nfr-performance/README.md) | SLOs, capacity inputs, test plans and acceptance |
+| [26 — Migration and Cutover](26-migration-cutover/README.md) | Write ownership, coexistence, synchronization, rollback and decommission |
+| [27 — Development Readiness](27-development-readiness/README.md) | Entry criteria and real development gates |
+
+## > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 
 ---
 
