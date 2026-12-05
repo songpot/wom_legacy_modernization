@@ -15,8 +15,10 @@ export default defineConfig({
     baseURL: BASE_URL,
     locale: "th-TH",
     timezoneId: "Asia/Bangkok",
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    // Event E2E can run against imported SIT snapshots. Never persist page/trace
+    // artifacts that could capture subscriber identifiers or business records.
+    trace: "off",
+    screenshot: "off",
     viewport: { width: 1600, height: 1000 },
   },
   projects: [

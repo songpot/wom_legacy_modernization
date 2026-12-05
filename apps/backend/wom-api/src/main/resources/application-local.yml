@@ -14,5 +14,6 @@ spring:
 
 app:
   security:
-    dev-api-key: ${WOM_DEV_API_KEY:wom-local-dev-key}
+    # No built-in key: local API authentication must use a per-developer secret.
+    dev-api-key: ${WOM_DEV_API_KEY:}
     dev-actor: ${WOM_DEV_ACTOR:admin}

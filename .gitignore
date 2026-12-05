@@ -18,3 +18,4 @@ target/
 
 # API documentation extraction scratch
 build/doc-extract/
+build/wom-import/normalised_event.tsv

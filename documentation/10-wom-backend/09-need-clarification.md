@@ -29,6 +29,9 @@
 | BACKEND-CLR-12 | legacy SOAP/REST contract (ADR-015) ต้อง compatibility ระดับใด | **ไม่ implement** contract เหล่านี้ในรอบนี้ | ระบบภายนอกที่เรียก legacy ยังไม่มีทางแทนที่ |
 | BACKEND-CLR-13 | รูปแบบ export ของ Event Detail/Search (เดิม `.xlsx`?) | ยังไม่ทำ export จาก backend | ผู้ใช้ยังต้อง export จาก legacy |
 | BACKEND-CLR-14 | นโยบาย retention ของ `audit.audit_entry` และต้องการ viewer/API หรือไม่ | เก็บใน DB ไม่มี retention | ตารางโตไม่มีขอบเขต |
+| BACKEND-CLR-15 | OIDC audience claim ใดที่ API ต้องบังคับ และ Order API อนุญาตให้ principal/service ใด submit/read ได้ | issuer ผูกกับ `WOM_OIDC_ISSUER_URI`; audience validation และ Order API policy ยังไม่มี | token จาก issuer ที่ถูกต้องแต่ผิด audience หรือ principal กว้างเกินอาจเข้าถึง order POC |
+| BACKEND-CLR-16 | Login/session ที่ BFF ต้องใช้ IdP ใด และมี CSRF/origin/cookie policy อย่างไร | login ปัจจุบันเป็น mock; API key ต้องกำหนดเองและใช้เฉพาะ local | ยังไม่มี user-authenticated browser session สำหรับ production |
+| BACKEND-CLR-17 | Order submission/read ต้องเขียน user/security audit เพิ่มจาก status history และ integration attempt หรือไม่ | ไม่มี `PermissionService`/`audit_entry` call ใน order query/submission service | ปฏิเสธสิทธิ์/ตรวจสอบผู้เรียกและ incident response ไม่ครบ |
 
 ## สิ่งที่ **ไม่ใช่** คำถาม แต่เป็นข้อจำกัดที่ตั้งใจ
 

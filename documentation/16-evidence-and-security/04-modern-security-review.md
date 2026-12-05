@@ -1,0 +1,26 @@
+# 04 — Modernized API security review
+
+Static review of `apps/backend/wom-api`, `apps/backend/wom-application`, `apps/web/src/app/api/wom/[...path]/route.ts`, configuration and tests. No production deployment was tested. Status labels describe evidence, not approval.
+
+## Findings
+
+| ID | Finding / evidence | Risk and scope | Status / action |
+|---|---|---|---|
+| MODSEC-01 | `ApiSecurityConfig` read `spring.security.oauth2.resourceserver.jwt.issuer-uri`, while `application.yml` bound `WOM_OIDC_ISSUER_URI` to `app.security.issuer-uri` | Configured issuer could be ignored; deployments would fail closed with 401 rather than validate the intended IdP | **Fixed:** bind env var at Spring resource-server property; OIDC integration test now supplies env var. Validate by test run |
+| MODSEC-02 | `application-local.yml` and BFF route had built-in `wom-local-dev-key` fallback | Publicly known credential could be reused by local clients or leaked into a non-isolated environment | **Fixed:** removed both key defaults; local API requires explicit nonblank key |
+| MODSEC-03 | `DevApiKeyFilter` previously activated for any `local` profile | Accidental combined local/production profiles could expose dev auth | **Fixed:** `@Profile("local & !prod & !production")`; unit test covers profile expression |
+| MODSEC-04 | `ProfileService`, `MenuService`, `UserService`, `ReferenceTypeService`, `ReferenceCodeService`, `EventQueryService`, `EventActionService` call `PermissionService.require` with menu/action permission | Server-side checks exist beyond menu visibility for these modules | `IMPLEMENTED`; integration tests cover some denied/allowed cases. No production policy approval |
+| MODSEC-05 | `OrderController` calls `OrderSubmissionService`/`OrderQueryService`, which do not use `PermissionService` or actor/object scoping | Any authenticated API principal may submit/read all POC order records; policy may be intentional for service integration, but consumer allowlist is absent | `NEED_CLARIFICATION`; keep local-only; API Owner/Security Owner must decide service identity, scopes and audit |
+| MODSEC-06 | `apps/web/src/app/login/page.tsx` explicitly performs no credential check/session; BFF adds server-side dev key for requests | Any caller able to reach the POC Web BFF can invoke mapped API operations; no browser identity boundary exists | `DESIGNED` only for local POC; production blocker. Add OIDC login/session and BFF authorization only after IdP/owner decision |
+| MODSEC-07 | `WOM_OIDC_AUDIENCE` is configured in `application.yml`, but no audience validator is wired in the reviewed resource server | Issuer/signature/expiry may be checked without restricting intended token audience | `NEED_CLARIFICATION`; Security Owner must provide expected audience/claim contract, then implement validator and tests |
+| MODSEC-08 | API uses stateless sessions and disables CSRF; API itself sets no browser cookie. BFF currently has no cookie/session | API-level CSRF disable is consistent with bearer/API-key stateless calls today; future cookie-backed BFF would change that assumption | `IMPLEMENTED` for current API shape; production BFF CSRF plan open |
+| MODSEC-09 | `http.cors(Customizer.withDefaults())` exists, but no explicit CORS allowlist/configuration source was found | Cross-origin behavior has not been validated; avoid browser direct-to-API deployment | `UNVERIFIED`; keep same-origin BFF and test explicit allow/deny origins before any direct API use |
+| MODSEC-10 | BFF forwards GET/POST/PUT/DELETE; does not forward browser `Authorization`; `WOM_API_KEY` remains server-side. On upstream error it includes `BASE_URL` in message | Browser does not receive configured key, but local backend URL disclosure and missing user auth remain | `IMPLEMENTED` local only; sanitize upstream error text and add authenticated BFF before deployment |
+| MODSEC-11 | Master-data/security mutation services record audit actor/action/resource; password audit omits plaintext. Order keeps status history/integration attempts but submission/query have no menu/user audit authorization | Audit coverage differs by subsystem; technical order attempt log is not a user access audit | Master-data/security `IMPLEMENTED`; order user/audit policy `NEED_CLARIFICATION` |
+| MODSEC-12 | Console logging includes timestamp/level/correlation/logger/message; integration attempts intentionally store outcome/error code, not SOAP payload | No reviewed app code intentionally logs SOAP XML; request-body logging is not configured in repo | `IMPLEMENTED` by design; verify deployed proxy/APM/exception logging and ensure no credentials/identifiers |
+| MODSEC-13 | Compose publishes Web/API/DB/Worker on loopback; worker points to internal Mock SOAP | Reduces network reachability in local POC; does not substitute for production ingress policy | `MOCK_TESTED`/local architecture only; deployment network and secrets review required |
+
+## Production gate
+
+Production is **not approved**. Required before exposure: approved OIDC issuer + audience + claims, authenticated BFF session and CSRF/origin policy, explicit API scopes including Order APIs, CORS decision, secret management/rotation, deployed log redaction validation, audit coverage decision, and network/TLS/ingress controls. Existing POC stays on its Compose project and local mock target.
+

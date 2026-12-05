@@ -61,16 +61,11 @@
 
 ## 6. Artifacts
 
-```ts
-use: {
-  trace: "retain-on-failure",
-  screenshot: "only-on-failure",
-}
-```
-
-- trace: `apps/web/test-results/<test>/trace.zip` → `npx playwright show-trace …`
-- screenshot: `test-results/<test>/test-failed-1.png`
-- JSON report: `build/e2e/results*.json` (ไม่ commit)
+การรันกับ snapshot SIT อาจแสดงข้อมูลจริงจากระบบ จึงปิดการบันทึก trace และ
+screenshot ใน `apps/web/playwright.config.ts` (`trace: "off"`,
+`screenshot: "off"`). รายงาน JSON ยังอยู่ใน `build/e2e/results*.json`
+และไม่ควร commit หากเปิด artifact ในสภาพแวดล้อมที่อนุมัติแล้ว ต้องตรวจและ
+ปกปิดข้อมูลก่อนแชร์
 
 ## 7. ข้อจำกัด
 

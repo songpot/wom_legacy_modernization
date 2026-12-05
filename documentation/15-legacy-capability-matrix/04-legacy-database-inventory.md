@@ -8,7 +8,7 @@ Application table names: `ATLANTA_OPERATOR`, `ATLANTA_PROFILE`, `MENU`, `PROFILE
 
 | Object class | Found | Evidence / limitation |
 |---|---:|---|
-| Tables | 29 app names + 1 tooling table in prior inventory | Oracle DDL files above; duplicated table definitions in dumps are not unique objects |
+| Tables | 28 application `CREATE TABLE` definitions + 1 tooling table in the provided DDL; the prior inventory lists 29 application names because it includes missing `ATLANTA_GROUP` | Oracle DDL files above; repeated definitions in `NORMALISED_EVENT.sql` are not unique objects |
 | Views | 0 definitions in provided SQL; 1 view reference | `normalised_event_v` used by PHP per module inventory but definition absent: `NEED_CLARIFICATION` |
 | Sequences | 0 Oracle `CREATE SEQUENCE` definitions found in provided dump | `SEQ` is an application table (name/value/inc), not proof of Oracle sequence objects |
 | Procedures/functions/packages | 0 definitions found in provided SQL | Source may invoke behavior not represented in dumps; inventory is not an assertion none exist in deployed DB |

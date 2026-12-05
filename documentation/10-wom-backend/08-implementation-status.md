@@ -1,6 +1,6 @@
 # 10.8 — Implementation Status
 
-> **สถานะฐานเดิม: `BACKEND_MODULES_READY_FOR_REVIEW`; reliability sprint: `IMPLEMENTATION_IN_PROGRESS`**
+> **สถานะ: `BACKEND_MODULES_READY_FOR_REVIEW`; reliability sprint: local mock verified; security/evidence sprint: in progress**
 > ผ่าน: build + 40 tests + web typecheck/build + docker compose (db/api/web healthy)
 > ตารางผลด้านล่างเป็นหลักฐานเดิม Sprint 2; reliability sprint ผ่าน Maven/Compose/synthetic E2E
 > ใน isolated test volume ณ 2026-12-05 → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
@@ -20,11 +20,11 @@
 | Base Info | Reference Type CRUD (delete ถูกปฏิเสธถ้ายังมี code), Reference Code CRUD + disable (soft delete) |
 | Security | Profile CRUD + role grid (4 ธง/เมนู), Menu CRUD (tree), User CRUD + change password (BCrypt) |
 | Audit | `audit.audit_entry` เขียนใน transaction เดียวกับ mutation |
-| Auth | OIDC resource-server path (ยังไม่เปิดใช้) + dev API key เฉพาะ profile `local` |
+| Auth | OIDC resource-server issuer จาก `WOM_OIDC_ISSUER_URI`; dev API key เฉพาะ `local` ที่ไม่ใช่ `prod`/`production` และต้องกำหนด key เอง |
 | Permission | deny-by-default ต่อเมนู (145–149, 201–202, 301–303) |
 | Data | import SIT: `NORMALISED_EVENT` 1,585,969 / `REFERENCE_CODE` 254 / `SUB_CREDIT_LIMIT` 41,667, reconciliation PASS |
 | Web integration | BFF `/api/wom/[...path]`, typed client, mappers, provider สำหรับ label; ทุกจอใน `apps/web` เรียก API จริงแล้ว |
-| Docker | Compose stack เดียว: `db` + `api` + `web` + `worker` + `mock-soap` (reliability services ยังไม่ verified ใน checkout นี้) |
+| Docker | Compose stack เดียว: `db` + `api` + `web` + `worker` + internal `mock-soap`; latest reliability verification ผ่าน isolated local stack, ไม่ใช่ SIT/production |
 | Docs | ชุดเอกสารนี้ + อัปเดต ADR-003 และเอกสาร architecture/api/auth ที่เกี่ยวข้อง |
 
 ## 2. สถานะต่อจอ (Web)
@@ -121,6 +121,24 @@ cd apps/web && WOM_API_BASE_URL=http://127.0.0.1:18082 WOM_API_KEY=… npx playw
 หยุดเฉพาะ verification containers/network โดยเก็บ volume `legacy_modernization_verify_pgdata` ไว้
 และไม่แตะ volume POC เดิม. ชุด E2E 32 เคสเดิมไม่ได้รันกับฐานสะอาดนี้เพราะต้องใช้ SIT event dataset;
 ผล 32/32 ในเอกสาร §3.2 เป็นผลรอบ Sprint 2. GitHub Actions workflow ถูกเพิ่มแต่ยังไม่มีผลรันจริง.
+
+## 3.4 Sprint 16 security/evidence review
+
+Static review พบและแก้ OIDC issuer environment binding ที่ไม่ตรง property path, เอา default Dev API Key ออกจาก API/BFF, จำกัด profile ของ dev filter ไม่ให้ทำงานร่วมกับ `prod`/`production`, และปิด Playwright trace/screenshot เพื่อกันบันทึกข้อมูลจาก SIT snapshot. เพิ่ม regression tests สำหรับ issuer flow, blank dev key และ profile expression; ผลรันให้ดูใน [Sprint 16 parity report](../17-event-compatibility/04-event-parity-report.md).
+
+ข้อจำกัดที่ยังเปิด: Login/BFF ไม่มี user session จริง, `WOM_OIDC_AUDIENCE` ยังไม่ถูก validate, Order API ไม่มี per-menu/consumer authorization หรือ user audit, CORS allowlist และ production CSRF/session policy ยังไม่มี owner approval. ดู [`../16-evidence-and-security/04-modern-security-review.md`](../16-evidence-and-security/04-modern-security-review.md) และ `BACKEND-CLR-15…17`.
+
+การยืนยัน Sprint 16 เพิ่มเติม (ฐานข้อมูล/volume แยกชื่อ `legacy_modernization_sprint16`):
+
+| ตรวจ | ผล | หมายเหตุ |
+|---|---|---|
+| Compose image build และ health | ผ่าน; db/api/web/worker/mock-soap healthy | Docker Compose isolated stack |
+| `mvn -B clean verify` | **BUILD SUCCESS**, 118 tests / 0 failure / 0 error / 0 skipped | Java 25, PostgreSQL 17 |
+| Web typecheck + production build | ผ่าน | รันใน Playwright container |
+| Playwright E2E | **1 passed / 32 failed (33 tests)** | Order Processing synthetic test ผ่าน; Event Info tests 32 เคสไม่มีแถวข้อมูลในฐานใหม่ที่ไม่มี SIT snapshot จึงยังยืนยัน SIT compatibility ไม่ได้ |
+| `npm run lint` | รันไม่ได้บน host | ไม่มี Node version ที่ตั้งค่าไว้ และ package ไม่มี lint script |
+
+หยุดเฉพาะ Sprint 16 verification stack โดยเก็บ volume เฉพาะของการตรวจไว้; volume POC เดิมไม่ถูกแตะ. ไม่สร้าง screenshot/trace ระหว่าง E2E.
 
 ## 4. ข้อจำกัดที่ต้องแจ้งผู้ตรวจ
 

@@ -76,7 +76,7 @@ class OidcResourceServerTest {
 
     @DynamicPropertySource
     static void oidcProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> ISSUER);
+        registry.add("WOM_OIDC_ISSUER_URI", () -> ISSUER);
     }
 
     @AfterAll

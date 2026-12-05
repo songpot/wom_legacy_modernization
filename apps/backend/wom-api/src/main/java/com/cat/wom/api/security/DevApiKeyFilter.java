@@ -25,7 +25,7 @@ import java.util.List;
  * BFF proxy adds it server-side. Real deployments use OIDC (see ApiSecurityConfig).
  */
 @Component
-@Profile("local")
+@Profile("local & !prod & !production")
 public class DevApiKeyFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-WOM-Dev-Key";

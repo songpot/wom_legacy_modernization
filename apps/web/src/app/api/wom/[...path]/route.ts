@@ -7,11 +7,11 @@ import { NextRequest } from "next/server";
  * development API key stay on the server. Once a real identity provider exists,
  * this is the single place where the bearer token is attached.
  */
-// Outside the local development profile both values must be configured. The
-// loopback fallbacks exist only so `npm run dev` works without any setup.
+// The base URL may default to loopback for local development. The API key must
+// always be supplied explicitly and remains server-side only.
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const BASE_URL = process.env.WOM_API_BASE_URL ?? (IS_PRODUCTION ? undefined : "http://127.0.0.1:8080");
-const DEV_KEY = process.env.WOM_API_KEY ?? (IS_PRODUCTION ? undefined : "wom-local-dev-key");
+const DEV_KEY = process.env.WOM_API_KEY;
 
 async function forward(
   request: NextRequest,
@@ -51,7 +51,7 @@ async function forward(
     return Response.json(
       {
         code: "UPSTREAM_UNAVAILABLE",
-        message: `WOM API is not reachable at ${BASE_URL}. Start the backend with the local profile.`,
+        message: "WOM API is unavailable.",
       },
       { status: 502 },
     );

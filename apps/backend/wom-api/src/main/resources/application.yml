@@ -21,6 +21,11 @@ spring:
     locations: classpath:db/migration/poc
     schemas: event,basedata,security,audit,legacy_import,integration
     create-schemas: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${WOM_OIDC_ISSUER_URI:}
 
 server:
   port: ${WOM_API_PORT:8080}
@@ -46,8 +51,8 @@ app:
       connect-timeout: 3s
       read-timeout: 10s
   security:
-    # Provider-neutral OIDC: the issuer is external configuration, never hardcoded.
-    issuer-uri: ${WOM_OIDC_ISSUER_URI:}
+    # Provider-neutral identity mapping and optional token audience policy.
+    # Issuer URI is configured at spring.security.oauth2.resourceserver.jwt.issuer-uri.
     audience: ${WOM_OIDC_AUDIENCE:}
     login-claim: ${WOM_OIDC_LOGIN_CLAIM:preferred_username}
 

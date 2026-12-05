@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * applicable here and is disabled explicitly — see security-design.md §4.
  *
  * <p>OIDC is provider-neutral: the issuer comes from
- * {@code spring.security.oauth2.resourceserver.jwt.issuer-uri}. When it is absent
+ * {@code WOM_OIDC_ISSUER_URI}, bound to Spring's resource-server issuer property. When it is absent
  * (local POC without an IdP) no bearer decoder is registered, so every request is
  * rejected unless a test supplies an authenticated context.
  */

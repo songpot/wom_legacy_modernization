@@ -56,6 +56,8 @@
 | [`10-wom-backend/`](10-wom-backend/README.md) | **POC implementation** — Spring Boot modules, UI API `/api/ui/v1`, database design, security/audit design, test strategy, implementation status, data migration | — |
 | [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md) | **วิเคราะห์เอกสาร API ใหม่** (`legacy/document/`) — 26 SOAP endpoint, contract matrix, integration flows, business rules, error codes, NEED_CLARIFICATION, impact ต่อ backend | — |
 | [`15-legacy-capability-matrix/`](15-legacy-capability-matrix/README.md) | **Legacy capability inventory & gap assessment** — traceable comparison of legacy evidence, modern POC, API/DB mappings, tests, risks and roadmap; compatibility is not claimed | — |
+| [`16-evidence-and-security/`](16-evidence-and-security/README.md) | **Sprint 16 evidence/security** — role-based owners, evidence requests, SIT data classification, modern authorization review, SOAP/Oracle readiness | — |
+| [`17-event-compatibility/`](17-event-compatibility/README.md) | **Event behavior baseline** — Legacy query evidence, proposed synthetic golden cases, field mapping and parity status; no compatibility claim without an approved Legacy run | — |
 
 > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 

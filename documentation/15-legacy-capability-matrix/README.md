@@ -43,13 +43,15 @@
 | Legacy modules | 14 functional module groups (M-01…M-14); 120 distinct PHP module names ใน inventory ก่อนหน้า | ไม่ใช่ deployable services; Java มี 7 functional groups ในเอกสารนี้ |
 | Screens | 29 supplied screenshots | จำนวน unique/production screens ยังไม่ยืนยัน |
 | API candidates | 26 endpoints ใน training catalog; 44 service entries ใน Java WSDD; 120 PHP module names | คนละชุด/คนละชนิด ห้ามบวกเป็นยอด APIs เดียว |
-| Database | 29 application table names + `TOAD_PLAN_TABLE` artifact | View/procedure/function/trigger/Oracle sequence DDL ที่ตรวจพบ = 0; `normalised_event_v` referenced but definition missing |
+| Database | 29 application table names in prior inventory; 28 application table definitions + `TOAD_PLAN_TABLE` found in supplied SQL | `ATLANTA_GROUP` is referenced but missing DDL; view/procedure/function/trigger/Oracle sequence DDL found = 0; `normalised_event_v` referenced but definition missing |
 | External integrations | 11 system groups / 17 endpoint families ในเดิม | บางรายการเป็น inferred/owner ยังไม่ยืนยัน |
 | Legacy workers | 3 Java poll/thread loops | PHP bulk/report/file flows เพิ่มเติม; OS/Oracle scheduler inventory ไม่ครบ |
 | Modernized implemented scope | Event read/query; reference CRUD; profile/menu/user; audit; technical order/outbox; worker; mock SOAP | Functional groups มี implementation; ไม่เท่ากับ legacy parity |
 | Compatibility verified | **0** | ไม่มี approved legacy baseline + observable comparison/SIT evidence |
 | Open questions in this package | 17 new cross-cutting questions | Existing `API-DOC-CLR-*`, `BACKEND-CLR-*`, `INT-CLR-*`, `UNK-*` ยังคงอยู่ |
-| Prioritized gaps | P0 4 · P1 6 · P2 4 · P3 1 | Provisional ratings in [risk register](12-gap-and-risk-register.md) |
+| Prioritized gaps | P0 5 · P1 6 · P2 4 · P3 1 | Includes modern Order API/BFF authorization gate; provisional ratings in [risk register](12-gap-and-risk-register.md) |
+
+Sprint 16 owner/security/Event/contract evidence is tracked in [evidence and security](../16-evidence-and-security/README.md) and [Event compatibility](../17-event-compatibility/README.md).
 
 These counts are based on accessible repository artifacts and pre-existing inventories. Because the Legacy tree has dated copies, generated stubs and repeated SQL dumps, the counts describe the stated counting unit, not current production deployment.
 
