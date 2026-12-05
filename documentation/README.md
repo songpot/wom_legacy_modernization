@@ -58,6 +58,7 @@
 | [`15-legacy-capability-matrix/`](15-legacy-capability-matrix/README.md) | **Legacy capability inventory & gap assessment** — traceable comparison of legacy evidence, modern POC, API/DB mappings, tests, risks and roadmap; compatibility is not claimed | — |
 | [`16-evidence-and-security/`](16-evidence-and-security/README.md) | **Sprint 16 evidence/security** — role-based owners, evidence requests, SIT data classification, modern authorization review, SOAP/Oracle readiness | — |
 | [`17-event-compatibility/`](17-event-compatibility/README.md) | **Event behavior baseline** — Legacy query evidence, proposed synthetic golden cases, field mapping and parity status; no compatibility claim without an approved Legacy run | — |
+| [`18-wsdl-contract-analysis/`](18-wsdl-contract-analysis/README.md) | **Sprint 18 SOAP/WSDL analysis** — 37 WSDL, 301 operations, embedded schema maps, faults, training comparison and adapter readiness; no production/compatibility claim | — |
 
 > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 

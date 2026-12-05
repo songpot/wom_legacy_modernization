@@ -7,18 +7,20 @@ This register consolidates the 26 operation candidates in [API compatibility mat
 | Contract field | Current evidence | Status |
 |---|---|---|
 | Current contract version | PDF file named V0.1/2020; version date discrepancy documented | `UNVERIFIED` |
-| WSDL/XSD | Not present in `legacy/document/`; PDF refers to service `?wsdl` URLs | `NEED_CLARIFICATION` |
-| SOAP version | SOAP 1.1 envelope in document/XLSX structure | `DOCUMENTED_EXPECTATION`, not contract-verified |
-| SOAPAction | No approved value recorded | `NEED_CLARIFICATION` |
-| Namespace | Candidate Huawei `bcservices`, `cbscommon`, `bccommon` namespaces in PDF | `DOCUMENTED_EXPECTATION`; current WSDL required |
-| Request fields | PDF field tables for most operations; WoService/Query PHP details incomplete | Partial, training evidence only |
-| Response fields / SOAP Fault | Some `OrderResult` examples; no complete response/fault schema | `NEED_CLARIFICATION` |
+| WSDL/XSD | Separate local bundle scanned at `legacy/document/wsdl/`: 37 WSDL with embedded XSD; not proven current or active | `NEED_CLARIFICATION` until owner validates version/scope |
+| SOAP version | Local bundle uses SOAP 1.1 binding declarations; one RPC-style binding | Source-confirmed only; deployment compatibility not verified |
+| SOAPAction | Local declarations exist; 89 of 301 operation declarations use an empty value | `NEED_CLARIFICATION` for supported/versioned values |
+| Namespace | Actual target namespaces extracted from local bundle; compare with training V0.1 in Sprint 18 | Source-confirmed only; no owner approval |
+| Request fields | Local embedded schemas extracted; two PHP training candidates have no matching WSDL operation | Partial; business/operation mapping needs owner confirmation |
+| Response fields / SOAP Fault | Local request/response schemas available; four SDP operations reference `IBException` | Business meaning and complete error mapping remain `NEED_CLARIFICATION` |
 | Business errors | ReturnCode examples only; complete catalog absent | `NEED_CLARIFICATION` |
 | Authentication | WOM caller authentication not specified in training doc | `NEED_CLARIFICATION` |
 | Timeout/retry | Incomplete retry note; no operation-specific timeout/SLA/backoff | `NEED_CLARIFICATION` |
 | Idempotency | MessageSeq/OrderId/Revision semantics not fully defined | `NEED_CLARIFICATION` |
 | Side effects/compensation | Flow diagrams describe OCS/HLR/SCG provisioning; rollback rules incomplete | `NEED_CLARIFICATION` |
 | Consumer/owner approval/SIT endpoint | No owner roster or approved endpoint in repository | `NEED_CLARIFICATION` |
+
+Sprint 18 extracted the local WSDL bundle into a source-level catalog and schema map; see [`18-wsdl-contract-analysis`](../18-wsdl-contract-analysis/README.md). This does not change the owner-approval or production-readiness status above.
 
 ## Operation tracking
 

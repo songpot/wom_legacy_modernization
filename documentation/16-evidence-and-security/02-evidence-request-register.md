@@ -4,7 +4,7 @@ No production-system access is assumed. “Received” refers only to artifacts 
 
 | Request ID | Required artifact | Owner role | Reason | Priority | Status / evidence received | Impact if unavailable |
 |---|---|---|---|---|---|---|
-| EVR-01 | Current WSDL/XSD bundle for every active SOAP service | API Owner | Define wire contract, namespaces, fields and faults | P0 | Not received; training PDF only | Cannot safely implement or certify adapter |
+| EVR-01 | Current, owner-approved WSDL/XSD bundle for every active SOAP service | API Owner | Define the supported wire contract, namespaces, fields and faults | P0 | Partial: local bundle scanned in Sprint 18 (`legacy/document/wsdl/`: 37 WSDL, embedded XSD); active versions and owner approval not established | Cannot safely implement or certify adapter |
 | EVR-02 | Approved operation list, versions, endpoint and consumer per operation | API Owner | Separate active deployed services from generated/back-up inventory | P0 | Partial: PDF lists 24 operations/26 endpoint candidates; WSDD has 44 entries | Consumer cutover omissions or calls to obsolete services |
 | EVR-03 | SOAP authentication/authorization, TLS, network and credential rotation spec | Security Owner | Prevent unauthenticated sensitive operations | P0 | Not received; PDF does not specify WOM caller auth | No safe external endpoint configuration |
 | EVR-04 | SOAP business error, fault and return-code catalog | API Owner | Map success, transient/permanent failure and review cases | P0 | Partial: `ReturnCode` examples only in PDF/XLSX analysis | Incorrect retries or false success |

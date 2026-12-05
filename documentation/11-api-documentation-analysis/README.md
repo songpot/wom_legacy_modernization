@@ -28,8 +28,11 @@
    → ดู [`api-catalog.md`](api-catalog.md)
 3. **Payload ทั้งหมดเป็น SOAP/XML ตามสัญญา Huawei CBS** (`bcs:`/`cbs:`/`bcc:`
    namespace) ไม่ใช่ REST และไม่เกี่ยวกับ `/api/ui/v1` ที่ POC implement อยู่
-4. เอกสารเป็น **training document V.0.1 (2020)** — ไม่มี WSDL/XSD แนบ,
-   ไม่มี error-code catalog, ไม่มี timeout/SLA อย่างเป็นทางการ
+4. PDF เป็น **training document V.0.1 (2020)** — ไม่มี WSDL/XSD แนบ,
+   ไม่มี error-code catalog, ไม่มี timeout/SLA อย่างเป็นทางการ. พบ WSDL bundle
+   แยกอยู่ที่ `legacy/document/wsdl/` และวิเคราะห์ไว้ใน
+   [`../18-wsdl-contract-analysis/`](../18-wsdl-contract-analysis/README.md);
+   ไม่ได้ยืนยันว่าเป็น contract รุ่นปัจจุบันหรือ active deployment
    → ทุกข้อที่ขาดถูกบันทึกใน [`need-clarification.md`](need-clarification.md)
 5. **ผลกระทบต่อ backend ปัจจุบัน: ไม่มี endpoint ใดต้องแก้**
    เพราะ POC ทำเฉพาะ UI API (`/api/ui/v1`) และ read-only event view
