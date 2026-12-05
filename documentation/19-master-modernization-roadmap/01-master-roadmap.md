@@ -1,5 +1,7 @@
 # Master Modernization Roadmap
 
+> Last reviewed: 2026-12-05.
+
 > Status: `PROPOSED`; planning baseline, no commitment or funding approval implied.
 
 ## Current position

@@ -1,5 +1,9 @@
 # Migration and Cutover
 
+> Last reviewed: 2026-12-05. Cutover readiness: `BLOCKED`; no module/date is approved.
+
+Before assigning write ownership, obtain a full CAT_RTC_OM consumer/writer inventory from DBA evidence (grants, database links, jobs and service accounts) plus application/consumer confirmation. The current single-writer direction is an architecture constraint, not an observed complete owner map. No dual-write or production cutover was executed. See [write ownership](03-write-ownership-matrix.md) and [cutover prerequisites](06-cutover-plan.md).
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -21,4 +25,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

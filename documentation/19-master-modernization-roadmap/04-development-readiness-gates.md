@@ -1,5 +1,7 @@
 # Development Readiness Gates
 
+> Last reviewed: 2026-12-05.
+
 A real business slice may start only after evidence is recorded for each applicable gate.
 
 | Gate | Minimum evidence | Current status |

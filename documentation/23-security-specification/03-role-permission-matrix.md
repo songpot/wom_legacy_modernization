@@ -1,18 +1,38 @@
 # Role and permission matrix
 
+> Last reviewed: 2026-12-05.
+
 > Status: `PROPOSED` — controlled specification/evidence template, not approved requirements or proof of capability.
 
 ## Purpose
 
-Define evidence and decisions needed for 
-role and permission matrix
-. Reuse confirmed repository evidence and preserve its source context. Do not infer missing rules, values, owners, endpoints, targets or approvals.
+This document records WOM-specific evidence, decisions and verification criteria for the subject in its title. It makes no claim beyond the sources listed below.
+
+## Scope
+
+This specification addresses **Role and permission matrix** for WOM modernization. It covers the evidence currently available in this repository and the decisions needed to validate this concern; it does not approve production behavior.
 
 ## Current evidence baseline
 
 - `DOCUMENTED`: architecture direction is a modular monolith with API and Worker deployments; PostgreSQL is isolated POC only; Oracle is the eventual target. See the [blueprint](../08-modernization-blueprint/README.md).
 - `IMPLEMENTED` applies only where source evidence is linked. A technical POC does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - `NOT_VERIFIED`: this document adds no runtime evidence. External and production environments were not contacted.
+
+## WOM-specific review
+
+- API resource-server support is configurable for OIDC, and a dev API key is restricted to local development; Web login remains mock and no production BFF session is evidenced (`documentation/10-wom-backend/08-implementation-status.md`).
+
+- Backend menu permission checks exist for the documented menu IDs, but business role mapping, object-level authorization, IdP issuer/audience values, session lifecycle, CSRF/cookie policy and security acceptance are not approved.
+
+- Do not treat CRUD in Profile/Menu/User screens as proof of least privilege. Retain the legacy-consumer authentication boundary; OIDC+BFF is for the new Web UI only (ADR-007 and ADR-015).
+
+### Evidence references
+
+Sources: `documentation/10-wom-backend/08-implementation-status.md`; `documentation/08-modernization-blueprint/adr/ADR-007-authentication.md`; `documentation/08-modernization-blueprint/adr/ADR-015-legacy-rest-api-compatibility.md`.
+
+## Page-specific WOM controls
+
+**WOM finding:** POC menu authorization references Event 145–149, Base Info 201–202, Security 301–303. These IDs prove a technical menu boundary only; no Business Owner approved role-to-user mapping, object-level scope, delegation or separation-of-duties matrix. Treat role names and access assignments as `NEED_CLARIFICATION`.
 
 ## Required specification record
 
@@ -25,6 +45,10 @@ role and permission matrix
 | Approval status | `NOT_VERIFIED` | Link approval decision, role and date |
 | Readiness | `NOT_VERIFIED` | Attach repeatable evidence for acceptance criteria |
 
+## Decisions and assumptions
+
+No new business rule, owner, numeric target, external endpoint or production decision is inferred here. Blueprint architecture is treated as a documented target; approval provenance and implementation evidence are tracked separately.
+
 ## Required decisions and evidence
 
 1. Identify authoritative legacy behavior and distinguish observed behavior from desired behavior.
@@ -33,6 +57,10 @@ role and permission matrix
 4. Define tests, expected outcomes, evidence retention and accountable owner roles.
 5. Record dependencies, recovery implications and approvals.
 6. Keep unresolved items `NEED_CLARIFICATION`; keep unavailable execution evidence `NOT_VERIFIED`.
+
+## Verification method
+
+Review source security configuration and execute positive/negative auth/session tests on isolated environments; retain sanitized results and Security Owner acceptance. Do not test production identity endpoints without authorization.
 
 ## Acceptance checklist
 
@@ -49,7 +77,7 @@ role and permission matrix
 | ID | Question / evidence gap | Priority | Owner role | Status | Exit evidence |
 |---|---|---|---|---|---|
 | 23-03-01 | Confirm authoritative scope, behavior and approval evidence. | P0 | Business Owner / technical owner | NEED_CLARIFICATION | Approved decision with evidence link |
-| 
+|
 23-03
 -02 | Confirm target environment, constraints and acceptance criteria. | P1 | Platform / Operations Owner | `NEED_CLARIFICATION` | Approved environment and verification record |
 
@@ -60,4 +88,3 @@ role and permission matrix
 - [Backend implementation status](../10-wom-backend/08-implementation-status.md).
 - [Sprint 17 Event Compatibility](../17-event-compatibility/README.md).
 - [Sprint 18 WSDL analysis](../18-wsdl-contract-analysis/README.md).
-

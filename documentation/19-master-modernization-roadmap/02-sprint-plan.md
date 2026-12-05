@@ -1,5 +1,7 @@
 # Sprint Plan
 
+> Last reviewed: 2026-12-05.
+
 > Status: `PROPOSED`; dates, team capacity and sprint duration are `NOT_VERIFIED`.
 
 | Work package | Deliverable | Exit evidence | Current status |

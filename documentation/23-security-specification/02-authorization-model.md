@@ -1,18 +1,44 @@
 # Authorization
 
+> Last reviewed: 2026-12-05.
+
+| Layer | Current evidence | Gap |
+|---|---|---|
+| API route | Endpoints use menu permission IDs for Event, Base Info and Security operations; deny-by-default is documented | Verify every route/action and negative case against an approved permission catalog |
+| Menu/UI | Menu data and role grid are editable in POC | UI visibility is not an authorization boundary; server enforcement must be tested |
+| Object/row | No approved owner-defined object scope model located | Define record scope where applicable; do not infer from UI filters |
+| Identity propagation | Actor provider has POC/dev behavior | Production principal-to-user/role mapping is not established |
+| Legacy coexistence | Existing integrations have separate authentication contracts | Preserve them unless API Owner and affected consumers approve a change |
+
+Approval required: role-to-resource/action matrix, privileged operation policy, object scope, deny responses, audit behavior and break-glass process.
+
 > Status: `PROPOSED` — controlled specification/evidence template, not approved requirements or proof of capability.
 
 ## Purpose
 
-Define evidence and decisions needed for 
-authorization
-. Reuse confirmed repository evidence and preserve its source context. Do not infer missing rules, values, owners, endpoints, targets or approvals.
+This document records WOM-specific evidence, decisions and verification criteria for the subject in its title. It makes no claim beyond the sources listed below.
+
+## Scope
+
+This specification addresses **Authorization** for WOM modernization. It covers the evidence currently available in this repository and the decisions needed to validate this concern; it does not approve production behavior.
 
 ## Current evidence baseline
 
 - `DOCUMENTED`: architecture direction is a modular monolith with API and Worker deployments; PostgreSQL is isolated POC only; Oracle is the eventual target. See the [blueprint](../08-modernization-blueprint/README.md).
 - `IMPLEMENTED` applies only where source evidence is linked. A technical POC does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - `NOT_VERIFIED`: this document adds no runtime evidence. External and production environments were not contacted.
+
+## WOM-specific review
+
+- API resource-server support is configurable for OIDC, and a dev API key is restricted to local development; Web login remains mock and no production BFF session is evidenced (`documentation/10-wom-backend/08-implementation-status.md`).
+
+- Backend menu permission checks exist for the documented menu IDs, but business role mapping, object-level authorization, IdP issuer/audience values, session lifecycle, CSRF/cookie policy and security acceptance are not approved.
+
+- Do not treat CRUD in Profile/Menu/User screens as proof of least privilege. Retain the legacy-consumer authentication boundary; OIDC+BFF is for the new Web UI only (ADR-007 and ADR-015).
+
+### Evidence references
+
+Sources: `documentation/10-wom-backend/08-implementation-status.md`; `documentation/08-modernization-blueprint/adr/ADR-007-authentication.md`; `documentation/08-modernization-blueprint/adr/ADR-015-legacy-rest-api-compatibility.md`.
 
 ## Required specification record
 
@@ -25,6 +51,10 @@ authorization
 | Approval status | `NOT_VERIFIED` | Link approval decision, role and date |
 | Readiness | `NOT_VERIFIED` | Attach repeatable evidence for acceptance criteria |
 
+## Decisions and assumptions
+
+No new business rule, owner, numeric target, external endpoint or production decision is inferred here. Blueprint architecture is treated as a documented target; approval provenance and implementation evidence are tracked separately.
+
 ## Required decisions and evidence
 
 1. Identify authoritative legacy behavior and distinguish observed behavior from desired behavior.
@@ -33,6 +63,10 @@ authorization
 4. Define tests, expected outcomes, evidence retention and accountable owner roles.
 5. Record dependencies, recovery implications and approvals.
 6. Keep unresolved items `NEED_CLARIFICATION`; keep unavailable execution evidence `NOT_VERIFIED`.
+
+## Verification method
+
+Review source security configuration and execute positive/negative auth/session tests on isolated environments; retain sanitized results and Security Owner acceptance. Do not test production identity endpoints without authorization.
 
 ## Acceptance checklist
 
@@ -49,7 +83,7 @@ authorization
 | ID | Question / evidence gap | Priority | Owner role | Status | Exit evidence |
 |---|---|---|---|---|---|
 | 23-02-01 | Confirm authoritative scope, behavior and approval evidence. | P0 | Business Owner / technical owner | NEED_CLARIFICATION | Approved decision with evidence link |
-| 
+|
 23-02
 -02 | Confirm target environment, constraints and acceptance criteria. | P1 | Platform / Operations Owner | `NEED_CLARIFICATION` | Approved environment and verification record |
 
@@ -60,4 +94,3 @@ authorization
 - [Backend implementation status](../10-wom-backend/08-implementation-status.md).
 - [Sprint 17 Event Compatibility](../17-event-compatibility/README.md).
 - [Sprint 18 WSDL analysis](../18-wsdl-contract-analysis/README.md).
-

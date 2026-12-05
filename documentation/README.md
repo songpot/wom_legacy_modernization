@@ -1,19 +1,19 @@
 # Legacy Modernization — Analysis & Documentation Package
 
-> **สถานะเอกสาร 01–08: ANALYSIS / BLUEPRINT — legacy source ยังไม่ถูกแก้ไข**
-> Legacy source code ถูกอ่านแบบ read-only ทั้งหมด ไม่มีการแก้ไข ลบ หรือ execute
+> **สถานะปัจจุบัน:** เอกสาร 01–28 ครอบคลุม source analysis, POC, compatibility/evidence และ readiness review; package 19–28 เป็นแผน/การประเมิน ไม่ใช่ production approval
+> Legacy source ใช้เป็น read-only evidence ในงานเอกสาร ไม่มีการแก้ไขหรือนำไป execute
 >
 > **เพิ่มเติม (ล่าสุด):** มี **POC implementation จริง** อยู่ที่ `apps/backend` (Spring Boot)
 > และ `apps/web` (Next.js) เชื่อมกันผ่าน BFF + Docker Compose — ดู
 > [`10-wom-backend/`](10-wom-backend/README.md) (สถานะ `BACKEND_MODULES_READY_FOR_REVIEW`)
 > งานนี้ทำบน PostgreSQL POC เท่านั้น **ไม่แตะ Oracle / ไม่ deploy production**
 >
-> **Sprint 2 (2026-12-05):** Integration Foundation (order/outbox/SOAP boundary) ที่
+> **Integration Foundation (historical, 2026-12-05):** Integration Foundation (order/outbox/SOAP boundary) ที่
 > [`12-integration-foundation/`](12-integration-foundation/README.md) — implement บน PostgreSQL POC,
 > **ยังไม่เชื่อมระบบจริง** — และงาน stabilize E2E ที่ [`13-e2e-stabilization/`](13-e2e-stabilization/README.md)
 > (32/32 ผ่าน, พบและแก้ defect ของ numeric id filter)
 
-> **Reliable order processing (current work):** V7 lease/retry, worker, local Mock SOAP,
+> **Reliable order processing (POC evidence):** V7 lease/retry, worker, local Mock SOAP,
 > order API, synthetic order E2E และ CI ถูกเพิ่มใน working tree ที่
 > [`14-reliable-order-processing/`](14-reliable-order-processing/README.md); Maven/Compose และ synthetic
 > order E2E ผ่านใน isolated test volume แต่ workflow CI ยังไม่รัน และไม่ใช่ SIT/production verification
@@ -55,32 +55,36 @@
 | [`09-wom-ui-mockup/`](09-wom-ui-mockup/README.md) | UI mockup ของ WOM Event Info/Base Info/Security (ปัจจุบันต่อ backend จริงแล้ว) | — |
 | [`10-wom-backend/`](10-wom-backend/README.md) | **POC implementation** — Spring Boot modules, UI API `/api/ui/v1`, database design, security/audit design, test strategy, implementation status, data migration | — |
 | [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md) | **วิเคราะห์เอกสาร API ใหม่** (`legacy/document/`) — 26 SOAP endpoint, contract matrix, integration flows, business rules, error codes, NEED_CLARIFICATION, impact ต่อ backend | — |
+| [12-integration-foundation/](12-integration-foundation/README.md) | **Integration Foundation POC** — order/outbox/SOAP boundary; internal synthetic Mock SOAP only | — |
+| [13-e2e-stabilization/](13-e2e-stabilization/README.md) | **Historical E2E stabilization** — outcomes tied to original test data and environment | — |
+| [14-reliable-order-processing/](14-reliable-order-processing/README.md) | **Reliable order POC** — worker lease/retry, local Mock SOAP and historical synthetic E2E; not SIT/production | — |
 | [`15-legacy-capability-matrix/`](15-legacy-capability-matrix/README.md) | **Legacy capability inventory & gap assessment** — traceable comparison of legacy evidence, modern POC, API/DB mappings, tests, risks and roadmap; compatibility is not claimed | — |
 | [`16-evidence-and-security/`](16-evidence-and-security/README.md) | **Sprint 16 evidence/security** — role-based owners, evidence requests, SIT data classification, modern authorization review, SOAP/Oracle readiness | — |
 | [`17-event-compatibility/`](17-event-compatibility/README.md) | **Event behavior baseline** — Legacy query evidence, proposed synthetic golden cases, field mapping and parity status; no compatibility claim without an approved Legacy run | — |
 | [`18-wsdl-contract-analysis/`](18-wsdl-contract-analysis/README.md) | **Sprint 18 SOAP/WSDL analysis** — 37 WSDL, 301 operations, embedded schema maps, faults, training comparison and adapter readiness; no production/compatibility claim | — |
 
-## 4. Remaining workstreams and readiness packages
+## 3. Remaining workstreams and readiness packages
 
 The following packages are **proposed documentation and evidence controls**, not approvals or proof of implementation. See the [Master Modernization Roadmap](19-master-modernization-roadmap/README.md) for status and open evidence.
 
 | Folder | Purpose |
 |---|---|
-| [19 — Master Roadmap](19-master-modernization-roadmap/README.md) | Sequencing, gates, dependencies, decisions, risks and documentation status |
-| [20 — Business Requirements](20-business-requirements/README.md) | Process, requirements, rules, states, validation and clarifications |
-| [21 — Integration Contracts](21-integration-contracts/README.md) | Inventory, ownership, contract approvals, behavior and readiness |
-| [22 — Database Compatibility](22-database-compatibility/README.md) | Schema evidence, Oracle/PostgreSQL compatibility, migration and reconciliation |
-| [23 — Security Specification](23-security-specification/README.md) | Identity, authorization, session, threat and acceptance controls |
-| [24 — Production Architecture](24-production-architecture/README.md) | Deployment, network, HA/DR, release and operations |
-| [25 — NFR and Performance](25-nfr-performance/README.md) | SLOs, capacity inputs, test plans and acceptance |
-| [26 — Migration and Cutover](26-migration-cutover/README.md) | Write ownership, coexistence, synchronization, rollback and decommission |
-| [27 — Development Readiness](27-development-readiness/README.md) | Entry criteria and real development gates |
+| [19 — Master Roadmap](19-master-modernization-roadmap/README.md) | Proposed workstream order, dependency/approval gates, risks; no dates or capacity inferred |
+| [20 — Business Requirements](20-business-requirements/README.md) | POC capability evidence and draft WOM requirements; Business Owner acceptance pending |
+| [21 — Integration Contracts](21-integration-contracts/README.md) | Candidate SOAP inventory vs static WSDL bundle; 0/301 contract-test-ready |
+| [22 — Database Compatibility](22-database-compatibility/README.md) | Incomplete Oracle metadata, POC mapping and data-classification gaps |
+| [23 — Security Specification](23-security-specification/README.md) | POC auth vs unapproved production identity and security controls |
+| [24 — Production Architecture](24-production-architecture/README.md) | Compose evidence vs proposed Kubernetes/HA/DR architecture |
+| [25 — NFR and Performance](25-nfr-performance/README.md) | Metrics and test methods without invented numeric targets |
+| [26 — Migration and Cutover](26-migration-cutover/README.md) | Writer/consumer discovery, reconciliation, rollback and cutover gates |
+| [27 — Development Readiness](27-development-readiness/README.md) | Candidate assessment; no business slice selected, entry gate blocked |
+| [28 — Documentation Quality Review](28-documentation-quality-review/README.md) | Inventory, contradictions, cross-package traceability, open issues and final readiness decision |
 
-## > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
+> ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 
 ---
 
-## 3. ข้อจำกัดที่ต้องอ่านก่อน (Critical Limitations)
+## 4. ข้อจำกัดที่ต้องอ่านก่อน (Critical Limitations)
 
 1. **PHP layer ถูก obfuscate 100%** — ไฟล์ PHP 191 จาก 243 ไฟล์ที่ root เป็น payload เข้ารหัส (base64 + zlib) ที่ถูก `eval()` ผ่าน `run.php`
    - ใน Phase นี้ทำ **static decode** (ไม่ execute) สำเร็จ **191/191 ไฟล์** และวิเคราะห์ได้ตามปกติ
@@ -93,7 +97,7 @@ The following packages are **proposed documentation and evidence controls**, not
 
 ---
 
-## 4. Final Report (สรุปตัวเลข)
+## 5. Legacy Analysis Final Report (historical inventory)
 
 | # | รายการ | ค่า | หลักฐาน |
 |---|---|---|---|
@@ -104,13 +108,13 @@ The following packages are **proposed documentation and evidence controls**, not
 | 5 | External Integrations | **11** | `01-discovery/05-integrations.md` |
 | 6 | Security Findings | **26** (Critical 4 / High 10 / Medium 9 / Low 3) | `04-security/01-security-assessment.md` |
 | 7 | Unknown / Clarification | **23** | `03-requirements/02-unknowns-and-clarifications.md` |
-| 8 | Architecture Recommendation | Modular Monolith + Next.js + Spring Boot บน K8s | `05-architecture/03-target-architecture.md` |
-| 9 | Roadmap | 6 phases / ~14 เดือน | `07-operations/01-modernization-roadmap.md` |
-| 10 | First Vertical Slice (ข้อเสนอ) | **Credit Limit Search & Maintenance** | `07-operations/03-first-vertical-slice.md` |
+| 8 | Architecture Recommendation | Modular Monolith + Next.js + Spring Boot on Kubernetes (proposed target) | `05-architecture/03-target-architecture.md` |
+| 9 | Roadmap | Historical 6-phase / ~14-month estimate; not a committed schedule | `07-operations/01-modernization-roadmap.md` |
+| 10 | First Vertical Slice | **ยังไม่มี capability ที่ได้รับอนุมัติ**; Credit Limit remains an unverified proposal | `27-development-readiness/02-first-vertical-slice-selection.md` |
 | 11 | POC ที่ implement จริง | **WOM Event Info (read-only) + Base Info/Security CRUD** บน PostgreSQL | `10-wom-backend/08-implementation-status.md` |
-| 12 | Order reliability POC (in progress) | Lease/retry + Worker + Mock SOAP + order visibility | `14-reliable-order-processing/README.md` |
+| 12 | Order reliability POC | Lease/retry + Worker + internal Mock SOAP + order visibility; no real integration | `14-reliable-order-processing/README.md` |
 
-### 4.1 รายละเอียดการวิเคราะห์ไฟล์
+### 5.1 รายละเอียดการวิเคราะห์ไฟล์
 
 | กลุ่ม | จำนวน | สถานะ |
 |---|---|---|
@@ -128,7 +132,7 @@ The following packages are **proposed documentation and evidence controls**, not
 
 ---
 
-## 5. สิ่งที่ห้ามทำจนกว่าจะได้รับอนุมัติ
+## 6. สิ่งที่ห้ามทำจนกว่าจะได้รับอนุมัติ
 
 - ❌ Rewrite / แก้ไข legacy source
 - ❌ Deploy application ใหม่
@@ -139,7 +143,7 @@ The following packages are **proposed documentation and evidence controls**, not
 
 ---
 
-## 6. POC implementation (เพิ่มเติมจากเอกสารวิเคราะห์)
+## 7. POC implementation (เพิ่มเติมจากเอกสารวิเคราะห์)
 
 สิ่งที่ทำแล้วและ **ไม่ใช่** ส่วนของ legacy:
 
@@ -147,8 +151,8 @@ The following packages are **proposed documentation and evidence controls**, not
 |---|---|---|
 | WOM Backend (Spring Boot, modular monolith) | `apps/backend` | Java 25 + Boot 4.2.0, 6 Maven modules |
 | Web UI + BFF | `apps/web` | Next.js, เรียก `/api/wom/*` → backend |
-| Docker stack | `docker-compose.yml` | `db` + `api` + `web` + `worker` + internal `mock-soap`; local synthetic stack verified, no SIT/production integration |
-| ข้อมูล POC | `wom_poc` (PostgreSQL 17) | import จาก SIT dump; ดู `10-wom-backend/data-migration/` |
+| Docker stack | `docker-compose.yml` | `db` + `api` + `web` + `worker` + internal `mock-soap`; local evidence only |
+| ข้อมูล POC | `wom_poc` (PostgreSQL 17) | POC dataset/import evidence exists; source-specific classification/authorization boundary in `16-evidence-and-security/03-sit-data-classification.md` and `22-database-compatibility/07-data-quality-and-reconciliation.md` |
 
 ข้อจำกัดที่ยังคงอยู่: ไม่มีข้อมูล production, ไม่ได้ทดสอบ Oracle/IdP จริง, dev API key
 เป็นกลไกของ POC, และ business rule ที่ไม่มีใน source ถูกบันทึกเป็น `BACKEND-CLR-*`

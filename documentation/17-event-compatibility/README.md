@@ -17,7 +17,7 @@ The Modern source and its prior integration-test design were inspected. Sprint 1
 | Evidence status | Sprint 17 result |
 |---|---|
 | `LEGACY_CONFIRMED` | SY Info query only; static source and DDL facts noted per traceability matrix |
-| `MODERN_IMPLEMENTED` | Event read paths, summaries, dashboards, permissions and read-only API exist |
+| `IMPLEMENTED` | Event read paths, summaries, dashboards, permissions and read-only API exist |
 | `UNIT_TESTED` / `INTEGRATION_TESTED` | Not newly executed in this environment; prior reports are not carried forward as Sprint 17 runs |
 | `SIT_VERIFIED` | 0 |
 | `COMPATIBILITY_VERIFIED` | 0 |
@@ -45,4 +45,3 @@ The Modern source and its prior integration-test design were inspected. Sprint 1
 - Local source analysis and a fixture definition do not establish runtime compatibility.
 
 The Sprint 16 baseline remains in the [parity report](04-event-parity-report.md) and historical execution summary in [Backend implementation status](../10-wom-backend/08-implementation-status.md); Sprint 17 results above do not replace those historical outcomes.
-

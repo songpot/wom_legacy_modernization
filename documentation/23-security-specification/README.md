@@ -1,5 +1,11 @@
 # Security and Identity Specification
 
+> Last reviewed: 2026-12-05. Production security readiness: `BLOCKED`.
+
+## Current implementation boundary
+
+The backend supports configured OIDC resource-server validation and a local-only dev API key. The Web login is still mock; no production BFF session, IdP selection, full role mapping, object-level policy or security acceptance is evidenced. New Web OIDC/BFF requirements do not change authentication for existing external REST/SOAP consumers. See [identity status](01-identity-and-authentication.md) and [acceptance gaps](11-security-acceptance-checklist.md).
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -22,4 +28,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

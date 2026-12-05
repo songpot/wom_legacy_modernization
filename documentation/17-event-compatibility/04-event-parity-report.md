@@ -7,7 +7,7 @@
 - `COMPATIBILITY_VERIFIED`: **0 Event capabilities**.
 - `SIT_VERIFIED`: **0 Event capabilities in this sprint evidence**.
 - Only cleartext SY Info SQL and supplied DDL facts are `LEGACY_CONFIRMED`; other Legacy behavior remains `NEED_CLARIFICATION` because its query wrappers are opaque or evidence lacks owner approval.
-- Modern behavior is implemented and has existing test source, but no Sprint 17 test was run. Earlier test results are historical, not new evidence.
+- Modern behavior is `IMPLEMENTED` and has existing test source, but no Sprint 17 test was run. Earlier test results are historical, not new evidence.
 - Status: `ANALYSIS_COMPLETE_RUNTIME_COMPATIBILITY_PENDING`; no capability is `COMPATIBILITY_VERIFIED` or `SIT_VERIFIED`.
 
 ## Required parity capture
@@ -25,7 +25,7 @@
 | Date filtering | Boundary rows, precision and invalid range behavior | Search date column and date-window semantics unknown | `NEED_CLARIFICATION` |
 | Field mapping | Types, values, null/empty and precision | Supplied table DDL only; view/runtime mapping unknown | Partial, `NEED_CLARIFICATION` |
 | Authorization | Allowed/denied user operation and audit record | Server-side legacy role check for endpoint | `NEED_CLARIFICATION` |
-| Export | Modern client-side CSV exports exist; Legacy export support/contract is not verified | Approved Legacy endpoint, fields/order/encoding, all-rows versus lot behavior and authorization | Modern `MODERN_IMPLEMENTED`; Legacy parity `NOT_IN_SCOPE` until support is evidenced (`NEED_CLARIFICATION`) |
+| Export | Modern client-side CSV exports exist; Legacy export support/contract is not verified | Approved Legacy endpoint, fields/order/encoding, all-rows versus lot behavior and authorization | Modern `IMPLEMENTED`; Legacy parity `NOT_IN_SCOPE` until support is evidenced (`NEED_CLARIFICATION`) |
 
 ## Regression status
 
@@ -38,4 +38,3 @@ Sprint 16 reports recorded 118 passing Maven tests and web build/typecheck, alon
 3. Run identical criteria and fixture against Legacy and modern implementation.
 4. Compare IDs, fields, nulls, counts, sort, paging, timestamps, errors and permission outcomes using a machine-readable diff.
 5. Have Business Owner, API Owner and Security Owner accept discrepancies or approve compatibility labels.
-

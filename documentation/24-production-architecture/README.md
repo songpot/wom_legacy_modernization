@@ -1,5 +1,11 @@
 # Production Architecture and Deployment
 
+> Last reviewed: 2026-12-05. Target design is `PROPOSED`; production platform facts are `NOT_VERIFIED`.
+
+## Evidence boundary
+
+The actual verified deployment shape is the local Compose POC. Kubernetes, Harbor, ingress/TLS, network policy, resource sizing, database HA, backup/restore, DR and environment promotion have no approved environment evidence in this repository review. The [logical architecture](01-production-logical-architecture.md) distinguishes target components from POC components; do not infer organization infrastructure from the target design.
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -22,4 +28,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

@@ -1,5 +1,7 @@
 # Documentation Status Matrix
 
+> Last reviewed: 2026-12-05.
+
 | Package | Coverage | Evidence status | Approval/readiness |
 |---|---|---|---|
 | 01–07 | Discovery through operations | `DOCUMENTED` historical analysis | Not blanket approval |

@@ -70,7 +70,7 @@ npx playwright install chromium
 npm run test:e2e -- e2e/order-processing.spec.ts
 ```
 
-ผลตรวจล่าสุดที่บันทึกไว้: Maven **116 tests ผ่าน**, Web typecheck และ production build ผ่าน, Compose image builds ผ่าน และ synthetic Chromium order E2E ผ่าน **1/1** ใน isolated test stack/volume การตรวจครั้งนั้นไม่ได้รัน UI E2E ชุดเก่าที่พึ่งพาข้อมูล SIT 32 cases หรือ CI workflow จริง ดูขอบเขตและหลักฐานที่ [เอกสาร sprint](documentation/14-reliable-order-processing/README.md)
+ผลตรวจเป็น **หลักฐานย้อนหลังคนละ checkpoint** ไม่ใช่ผลรันใหม่ของ checkout ปัจจุบัน: Sprint 14 บันทึก backend 116 tests และ synthetic order E2E 1/1 ใน isolated stack; backend status/Sprint 16 บันทึก 118 backend tests และ Event Playwright 1 passed / 32 failed (33 tests) บน isolated DB ที่ไม่มี Event rows. รายงาน E2E อื่นใช้ข้อมูล/สภาพแวดล้อมต่างกัน จึงไม่ควรนำผลมารวมเป็น run เดียว และไม่มี Sprint 17 test/build ใหม่ที่ยืนยันในงานเอกสารนี้ ดู [หลักฐาน Sprint 14](documentation/14-reliable-order-processing/README.md), [backend status](documentation/10-wom-backend/08-implementation-status.md) และ [Sprint 17](documentation/17-event-compatibility/06-event-test-execution-report.md)
 
 ## ขอบเขตและข้อควรทราบ
 

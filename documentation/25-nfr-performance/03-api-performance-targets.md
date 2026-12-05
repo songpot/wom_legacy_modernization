@@ -1,18 +1,44 @@
 # API performance targets
 
+> Last reviewed: 2026-12-05. No latency/throughput numbers are approved.
+
+| API group | Workload to measure | Important dimensions | Required owner decision |
+|---|---|---|---|
+| Event search | Filtered and broad paged reads | Rows scanned, page size, sort, date span, cache policy, concurrent operators | Confirm data volume and percentile target |
+| Event summary/dashboard | Aggregations | Time window, event source/class, query plan, contention | Define freshness and concurrency expectations |
+| Reference CRUD | Reads/mutations | Validation, audit write, conflict rate | Define interactive response and audit durability |
+| Security administration | User/profile/menu operations | Authorization checks, password hashing, audit | Define privileged-operation acceptance and rate limits |
+| Order submit/status | Write, poll and worker latency | Idempotency, provider latency/fault, backlog age | Provider/business throughput and response objectives |
+
+Measure p50/p95/p99 only after percentile definitions, sample window, safe dataset and targets are approved. Do not publish benchmarks from an unapproved dataset.
+
 > Status: `PROPOSED` — controlled specification/evidence template, not approved requirements or proof of capability.
 
 ## Purpose
 
-Define evidence and decisions needed for 
-api performance targets
-. Reuse confirmed repository evidence and preserve its source context. Do not infer missing rules, values, owners, endpoints, targets or approvals.
+This document records WOM-specific evidence, decisions and verification criteria for the subject in its title. It makes no claim beyond the sources listed below.
+
+## Scope
+
+This specification addresses **API performance targets** for WOM modernization. It covers the evidence currently available in this repository and the decisions needed to validate this concern; it does not approve production behavior.
 
 ## Current evidence baseline
 
 - `DOCUMENTED`: architecture direction is a modular monolith with API and Worker deployments; PostgreSQL is isolated POC only; Oracle is the eventual target. See the [blueprint](../08-modernization-blueprint/README.md).
 - `IMPLEMENTED` applies only where source evidence is linked. A technical POC does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - `NOT_VERIFIED`: this document adds no runtime evidence. External and production environments were not contacted.
+
+## WOM-specific review
+
+- No approved numeric availability, latency, throughput, concurrency, backlog, RTO or RPO target was found in the reviewed baseline. Values remain `NEED_CLARIFICATION`; do not infer them from local test timing.
+
+- The POC order worker has bounded technical retries and lease/recovery behavior; this does not establish production throughput or end-to-end service reliability (`documentation/14-reliable-order-processing/README.md`).
+
+- Each target needs a workload source, measurement window, percentile/threshold definition, instrumentation, test environment and Business/Operations owner acceptance before it can become an SLO.
+
+### Evidence references
+
+Sources: `documentation/08-modernization-blueprint/performance/performance-strategy.md`; `documentation/14-reliable-order-processing/README.md`.
 
 ## Required specification record
 
@@ -25,6 +51,10 @@ api performance targets
 | Approval status | `NOT_VERIFIED` | Link approval decision, role and date |
 | Readiness | `NOT_VERIFIED` | Attach repeatable evidence for acceptance criteria |
 
+## Decisions and assumptions
+
+No new business rule, owner, numeric target, external endpoint or production decision is inferred here. Blueprint architecture is treated as a documented target; approval provenance and implementation evidence are tracked separately.
+
 ## Required decisions and evidence
 
 1. Identify authoritative legacy behavior and distinguish observed behavior from desired behavior.
@@ -33,6 +63,10 @@ api performance targets
 4. Define tests, expected outcomes, evidence retention and accountable owner roles.
 5. Record dependencies, recovery implications and approvals.
 6. Keep unresolved items `NEED_CLARIFICATION`; keep unavailable execution evidence `NOT_VERIFIED`.
+
+## Verification method
+
+Agree metric definitions and workload with Business/Operations, then run controlled load/soak/failover tests and record percentiles, errors, environment and approved target. Do not infer thresholds.
 
 ## Acceptance checklist
 
@@ -49,7 +83,7 @@ api performance targets
 | ID | Question / evidence gap | Priority | Owner role | Status | Exit evidence |
 |---|---|---|---|---|---|
 | 25-03-01 | Confirm authoritative scope, behavior and approval evidence. | P0 | Business Owner / technical owner | NEED_CLARIFICATION | Approved decision with evidence link |
-| 
+|
 25-03
 -02 | Confirm target environment, constraints and acceptance criteria. | P1 | Platform / Operations Owner | `NEED_CLARIFICATION` | Approved environment and verification record |
 
@@ -60,4 +94,3 @@ api performance targets
 - [Backend implementation status](../10-wom-backend/08-implementation-status.md).
 - [Sprint 17 Event Compatibility](../17-event-compatibility/README.md).
 - [Sprint 18 WSDL analysis](../18-wsdl-contract-analysis/README.md).
-

@@ -1,5 +1,7 @@
 # Production Readiness Gates
 
+> Last reviewed: 2026-12-05.
+
 Production readiness is `NOT_VERIFIED`. Each gate requires owner-role approval and retained evidence.
 
 - Business: UAT acceptance, continuity and exception ownership.

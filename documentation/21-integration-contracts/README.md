@@ -1,5 +1,13 @@
 # Integration Contract and Ownership
 
+> Last reviewed: 2026-12-05. Real integration readiness: `BLOCKED`.
+
+## WOM-specific inventory
+
+The legacy training analysis documents 26 SOAP candidates; the separate static bundle contains 37 WSDL files and 301 operations. Sprint 18 marked 0/301 ready for contract testing. These counts are not an active integration count and do not identify approved versions or owners. The only current implemented path is internal synthetic Mock SOAP behind a refusing client for unverified contracts.
+
+Use the [readiness matrix](11-integration-readiness-matrix.md) and [ownership matrix](02-integration-ownership-matrix.md); do not configure provider endpoints from legacy WSDLs until owners approve the contract and environment.
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -22,4 +30,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

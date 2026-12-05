@@ -27,7 +27,7 @@
 | 3 | Observability + auth skeleton + OpenAPI-first + mock server + **golden master fixtures ของ legacy API** | pipeline พื้นฐาน + fixtures |
 | 4 | Baseline + workshops (CLR-001/002/006/007/010) + **ยื่น Oracle DBA package** | baseline + DBA request ส่งแล้ว |
 
-**Gate G0:** 
+**Gate G0:**
 - [ ] POC รันได้โดยไม่มี Oracle dependency (CI proof)
 - [ ] ArchUnit/lint/secret-scan ผ่าน
 - [ ] **Boot/Java compatibility spike เสร็จ + มีข้อสรุป SOAP stack (U-1)**

@@ -10,8 +10,8 @@ Interactive UI of the WOM legacy application, rebuilt against the screenshots in
 > `/login` ยังเป็น mock (ยังไม่มี OIDC/session) และยังไม่มี production data
 > หรือ Oracle เกี่ยวข้อง
 
-- **Branch:** `feature/wom-ui-mockup`
-- **Base:** `feature/phase-2-modernization-blueprint` (`8fe3ea8`)
+- **Original branch context:** `feature/wom-ui-mockup`
+- **Original base context:** `feature/phase-2-modernization-blueprint` (`8fe3ea8`); historical metadata, not the current review branch or deployment status
 - **Application:** `apps/web` — Next.js 16 App Router, TypeScript, Ant Design 6, dayjs
 - **Reference material:** `legacy/ui/`
 - **Status:** `WOM_EVENT_INFO_UI_MOCKUP_READY_FOR_REVIEW` → ต่อ backend แล้ว

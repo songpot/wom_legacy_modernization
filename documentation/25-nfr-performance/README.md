@@ -1,5 +1,9 @@
 # Non-Functional Requirements and Performance
 
+> Last reviewed: 2026-12-05. Performance acceptance: `BLOCKED` by missing owner-approved numeric targets.
+
+This package defines measurable metric slots and test methods without inventing availability, latency, concurrency, throughput, backlog, RTO or RPO values. Local test/build timing is not an NFR result. See [NFR catalog](01-nfr-catalog.md), [API workload dimensions](03-api-performance-targets.md), and [acceptance evidence](08-performance-acceptance-criteria.md).
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -19,4 +23,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

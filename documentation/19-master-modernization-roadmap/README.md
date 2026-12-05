@@ -1,5 +1,7 @@
 # 19 — Master Modernization Roadmap
 
+> Last reviewed: 2026-12-05.
+
 > Status: `PROPOSED`; the roadmap and its gates are planning controls, not delivery, funding or production approval.
 
 ## Documents

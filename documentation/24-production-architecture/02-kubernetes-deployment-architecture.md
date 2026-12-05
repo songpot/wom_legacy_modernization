@@ -1,18 +1,44 @@
 # Kubernetes deployment
 
+> Last reviewed: 2026-12-05. Kubernetes is target design, not an existing verified environment.
+
+| Workload | Proposed deployment boundary | Evidence needed before target claim |
+|---|---|---|
+| Web/BFF | Separate Web deployment/service | Approved ingress/session, replica/resource and health policies |
+| API | API deployment/service, stateless where possible | Database pool, readiness/liveness, graceful shutdown and HPA measurements |
+| Worker | Separate worker deployment, safe concurrency/backlog scaling | Lease/fencing, drain/shutdown and provider rate limits |
+| Database | Governed Oracle target/platform | DBA HA/backup/restore, connectivity, connection budget and failover test |
+| Mock SOAP | Non-production-only internal service | Prevent exposure to production and accidental real endpoint routing |
+
+Kubernetes distribution, namespace topology, node pools, ingress controller, CNI, Harbor project and resource values are `NEED_CLARIFICATION`; no values are invented.
+
 > Status: `PROPOSED` — controlled specification/evidence template, not approved requirements or proof of capability.
 
 ## Purpose
 
-Define evidence and decisions needed for 
-kubernetes deployment
-. Reuse confirmed repository evidence and preserve its source context. Do not infer missing rules, values, owners, endpoints, targets or approvals.
+This document records WOM-specific evidence, decisions and verification criteria for the subject in its title. It makes no claim beyond the sources listed below.
+
+## Scope
+
+This specification addresses **Kubernetes deployment** for WOM modernization. It covers the evidence currently available in this repository and the decisions needed to validate this concern; it does not approve production behavior.
 
 ## Current evidence baseline
 
 - `DOCUMENTED`: architecture direction is a modular monolith with API and Worker deployments; PostgreSQL is isolated POC only; Oracle is the eventual target. See the [blueprint](../08-modernization-blueprint/README.md).
 - `IMPLEMENTED` applies only where source evidence is linked. A technical POC does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - `NOT_VERIFIED`: this document adds no runtime evidence. External and production environments were not contacted.
+
+## WOM-specific review
+
+- The verifiable runtime topology is the local Docker Compose POC: PostgreSQL, API, Web/BFF, Worker and internal Mock SOAP. Compose verification is local evidence, not Kubernetes evidence (`documentation/14-reliable-order-processing/README.md`).
+
+- Kubernetes, Harbor, ingress/TLS, network policies, resource sizing, HA, backup/restore, DR, production secrets, environment promotion and operational ownership are target design topics; actual production environment details are `NOT_VERIFIED`.
+
+- Do not publish endpoints, credentials or topology inferred from old WSDL addresses; endpoints are environment-specific and require owner confirmation (Sprint 18).
+
+### Evidence references
+
+Sources: `documentation/14-reliable-order-processing/README.md`; `documentation/08-modernization-blueprint/deployment/README.md`; `documentation/18-wsdl-contract-analysis/README.md`.
 
 ## Required specification record
 
@@ -25,6 +51,10 @@ kubernetes deployment
 | Approval status | `NOT_VERIFIED` | Link approval decision, role and date |
 | Readiness | `NOT_VERIFIED` | Attach repeatable evidence for acceptance criteria |
 
+## Decisions and assumptions
+
+No new business rule, owner, numeric target, external endpoint or production decision is inferred here. Blueprint architecture is treated as a documented target; approval provenance and implementation evidence are tracked separately.
+
 ## Required decisions and evidence
 
 1. Identify authoritative legacy behavior and distinguish observed behavior from desired behavior.
@@ -33,6 +63,10 @@ kubernetes deployment
 4. Define tests, expected outcomes, evidence retention and accountable owner roles.
 5. Record dependencies, recovery implications and approvals.
 6. Keep unresolved items `NEED_CLARIFICATION`; keep unavailable execution evidence `NOT_VERIFIED`.
+
+## Verification method
+
+Review target topology against an approved platform inventory; rehearse deploy/health/rollback/restore only in an authorized non-production cluster. Compose is not evidence for Kubernetes.
 
 ## Acceptance checklist
 
@@ -49,7 +83,7 @@ kubernetes deployment
 | ID | Question / evidence gap | Priority | Owner role | Status | Exit evidence |
 |---|---|---|---|---|---|
 | 24-02-01 | Confirm authoritative scope, behavior and approval evidence. | P0 | Business Owner / technical owner | NEED_CLARIFICATION | Approved decision with evidence link |
-| 
+|
 24-02
 -02 | Confirm target environment, constraints and acceptance criteria. | P1 | Platform / Operations Owner | `NEED_CLARIFICATION` | Approved environment and verification record |
 
@@ -60,4 +94,3 @@ kubernetes deployment
 - [Backend implementation status](../10-wom-backend/08-implementation-status.md).
 - [Sprint 17 Event Compatibility](../17-event-compatibility/README.md).
 - [Sprint 18 WSDL analysis](../18-wsdl-contract-analysis/README.md).
-

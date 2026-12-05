@@ -1,5 +1,11 @@
 # Database and Oracle Compatibility
 
+> Last reviewed: 2026-12-05. Oracle readiness: `BLOCKED`; PostgreSQL is isolated POC only.
+
+## WOM-specific evidence
+
+The supplied Oracle SQL inventory is incomplete for views, sequences, triggers, stored objects, grants, jobs and consumers. `normalised_event_v` is referenced but its definition was not found in the supplied dump. The 1.79 GB `NORMALISED_EVENT.sql` was streamed for keyword/statement counts only; no row values were extracted. The user approval for isolated evaluation does not remove the requirement to classify the detected sensitive-domain fields safely. See [reconciliation/data safety](07-data-quality-and-reconciliation.md) and the [database issue register](09-database-clarification-register.md).
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -20,4 +26,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-

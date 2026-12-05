@@ -1,5 +1,24 @@
 # Dependency Matrix
 
+> Last reviewed: 2026-12-05. Dependencies are logical gates; dates and durations remain intentionally unset.
+
+```mermaid
+flowchart LR
+  B[Business scope and rules] --> C[Contract and consumer ownership]
+  B --> D[Data classification and Oracle metadata]
+  C --> S[Security and identity decisions]
+  D --> V[Approved vertical slice]
+  S --> V
+  C --> V
+  V --> I[Implementation and repeatable CI]
+  I --> T[SIT and compatibility evidence]
+  T --> U[UAT and security acceptance]
+  U --> P[Production architecture and operations gates]
+  P --> M[Rehearsed migration/cutover]
+```
+
+The critical path is currently blocked before vertical-slice selection by business scope, data/DB evidence, contract ownership (where needed), and security decisions. This is a dependency view, not a scheduled project plan.
+
 | Dependency | Blocks | Owner role | Required evidence | Status |
 |---|---|---|---|---|
 | Business process, rules and exceptions | First vertical slice, UAT | Business Owner | Approved requirements and examples | `NEED_CLARIFICATION` |

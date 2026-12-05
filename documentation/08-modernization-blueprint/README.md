@@ -1,7 +1,7 @@
 # 08 — WOM Next Phase 2 Modernization Blueprint
 
 > **สถานะ: BLUEPRINT ONLY — เอกสารชุดนี้ไม่ใช่ production code และไม่มีการ migrate/deploy production**
-> เอกสารชุดนี้เป็น "Architecture Decision Baseline" ที่อัปเดตตาม **การตัดสินใจล่าสุดที่ได้รับอนุมัติ** และ **supersede** ข้อความที่ขัดแย้งในเอกสาร 01–07
+> สถานะ “Approved” ในตาราง ADR ด้านล่างหมายถึงสถานะที่บันทึกไว้ใน blueprint; ผู้อนุมัติ/วันที่/approval artifact ไม่ได้แนบครบ จึงไม่ถือเป็น business, security, DBA หรือ production approval โดยอัตโนมัติ
 >
 > 🟢 **อัปเดต (ล่าสุด):** มี **POC implementation** แยกต่างหากที่ `apps/backend` + `apps/web`
 > (PostgreSQL, Docker Compose) ซึ่งทำเฉพาะ subset ของ blueprint นี้ — ดู
@@ -11,7 +11,7 @@
 | รายการ | ค่า |
 |---|---|
 | Repository | `songpot/wom_legacy_modernization` |
-| Branch | `feature/phase-2-modernization-blueprint` |
+| Branch | `feature/phase-2-modernization-blueprint` (historical branch context; not the current working branch) |
 | ขอบเขต | เอกสาร/ดีไซน์เท่านั้น (implementation ของ POC อยู่ใน `10-wom-backend/`) |
 | Legacy source | **read-only — ไม่ถูกแก้ไขแม้แต่ไฟล์เดียว** |
 | Production Oracle | **ไม่เชื่อมต่อ / ไม่แก้ไข** |

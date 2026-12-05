@@ -1,18 +1,38 @@
 # Authentication and transport
 
+> Last reviewed: 2026-12-05.
+
 > Status: `PROPOSED` — controlled specification/evidence template, not approved requirements or proof of capability.
 
 ## Purpose
 
-Define evidence and decisions needed for 
-authentication and transport
-. Reuse confirmed repository evidence and preserve its source context. Do not infer missing rules, values, owners, endpoints, targets or approvals.
+This document records WOM-specific evidence, decisions and verification criteria for the subject in its title. It makes no claim beyond the sources listed below.
+
+## Scope
+
+This specification addresses **Authentication and transport** for WOM modernization. It covers the evidence currently available in this repository and the decisions needed to validate this concern; it does not approve production behavior.
 
 ## Current evidence baseline
 
 - `DOCUMENTED`: architecture direction is a modular monolith with API and Worker deployments; PostgreSQL is isolated POC only; Oracle is the eventual target. See the [blueprint](../08-modernization-blueprint/README.md).
 - `IMPLEMENTED` applies only where source evidence is linked. A technical POC does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - `NOT_VERIFIED`: this document adds no runtime evidence. External and production environments were not contacted.
+
+## WOM-specific review
+
+- Legacy API documentation describes 26 SOAP candidates (24 Java SOAP plus 2 PHP SOAP); Sprint 18 separately inventories 37 WSDLs / 301 operations. The sources are not proven to describe the same active service versions (`documentation/11-api-documentation-analysis/README.md`, `documentation/18-wsdl-contract-analysis/README.md`).
+
+- Sprint 18 found 0/301 operations ready for contract testing. Active version, endpoint by environment, authentication, error semantics, retry/idempotency, owner and behavior require confirmation.
+
+- The POC registers a refusal boundary for unverified real SOAP contracts and uses only an internal synthetic Mock SOAP (`documentation/14-reliable-order-processing/README.md`, `apps/backend` source evidence). Do not treat mock responses as provider contracts.
+
+### Evidence references
+
+Sources: `documentation/11-api-documentation-analysis/README.md`; `documentation/18-wsdl-contract-analysis/README.md`; `documentation/14-reliable-order-processing/README.md`.
+
+## Page-specific WOM controls
+
+**WOM finding:** the training source shows SOAP/XML but does not establish current TLS, client certificate, WS-Security, basic auth, IP allowlist or secret exchange. WSDL endpoint addresses are environment locators and are redacted in Sprint 18. Keep transport/authentication `NEED_CLARIFICATION`; do not configure or contact a real endpoint.
 
 ## Required specification record
 
@@ -25,6 +45,10 @@ authentication and transport
 | Approval status | `NOT_VERIFIED` | Link approval decision, role and date |
 | Readiness | `NOT_VERIFIED` | Attach repeatable evidence for acceptance criteria |
 
+## Decisions and assumptions
+
+No new business rule, owner, numeric target, external endpoint or production decision is inferred here. Blueprint architecture is treated as a documented target; approval provenance and implementation evidence are tracked separately.
+
 ## Required decisions and evidence
 
 1. Identify authoritative legacy behavior and distinguish observed behavior from desired behavior.
@@ -33,6 +57,10 @@ authentication and transport
 4. Define tests, expected outcomes, evidence retention and accountable owner roles.
 5. Record dependencies, recovery implications and approvals.
 6. Keep unresolved items `NEED_CLARIFICATION`; keep unavailable execution evidence `NOT_VERIFIED`.
+
+## Verification method
+
+Verify approved schemas against saved contract fixtures; use internal Mock SOAP for simulation only. Run provider contract tests only after version, owner, endpoint, auth and non-production approval are recorded.
 
 ## Acceptance checklist
 
@@ -49,7 +77,7 @@ authentication and transport
 | ID | Question / evidence gap | Priority | Owner role | Status | Exit evidence |
 |---|---|---|---|---|---|
 | 21-05-01 | Confirm authoritative scope, behavior and approval evidence. | P0 | Business Owner / technical owner | NEED_CLARIFICATION | Approved decision with evidence link |
-| 
+|
 21-05
 -02 | Confirm target environment, constraints and acceptance criteria. | P1 | Platform / Operations Owner | `NEED_CLARIFICATION` | Approved environment and verification record |
 
@@ -60,4 +88,3 @@ authentication and transport
 - [Backend implementation status](../10-wom-backend/08-implementation-status.md).
 - [Sprint 17 Event Compatibility](../17-event-compatibility/README.md).
 - [Sprint 18 WSDL analysis](../18-wsdl-contract-analysis/README.md).
-

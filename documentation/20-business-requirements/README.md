@@ -1,5 +1,13 @@
 # Business Requirements and Process Specification
 
+> Last reviewed: 2026-12-05. Readiness: `BLOCKED` pending Business Owner approval.
+
+## WOM evidence covered
+
+This package separates four implemented POC capability groups—Event read-only, Reference Type/Code CRUD, Profile/Menu/User CRUD and technical Order/Outbox—from approved business processes. It records draft requirement IDs `REQ-EVENT-01`, `REQ-REF-01`, `REQ-SEC-01`, `REQ-ORDER-01` and the unverified Credit candidate in the requirement traceability matrix. No business behavior or first slice is approved by this package.
+
+The most authoritative behavior limits are [Sprint 17 Event evidence](../17-event-compatibility/README.md), [backend implementation status](../10-wom-backend/08-implementation-status.md), and [API training-document analysis](../11-api-documentation-analysis/README.md). Start with [business clarifications](08-business-clarification-register.md).
+
 > Package status: `PROPOSED`. Document creation does not approve requirements or prove capability.
 
 ## Documents
@@ -19,4 +27,3 @@
 - Existing POC behavior does not establish business acceptance, Oracle compatibility, legacy parity, SIT/UAT or production readiness.
 - Missing evidence remains `NOT_VERIFIED`; unresolved owner input remains `NEED_CLARIFICATION`.
 - Use owner roles, never personal names. Do not add secrets, subscriber data, production endpoints or raw exports.
-
