@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: wom-worker
+  main:
+    web-application-type: none
+  datasource:
+    url: ${WOM_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc}
+    username: ${WOM_DB_USER:wom}
+    password: ${WOM_DB_PASSWORD:wom_poc_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: false
+
+management:
+  server:
+    port: ${WOM_WORKER_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info

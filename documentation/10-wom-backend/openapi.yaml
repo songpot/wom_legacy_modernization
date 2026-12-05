@@ -1,0 +1,950 @@
+openapi: 3.1.0
+info:
+  title: WOM UI API (POC)
+  version: 0.1.0
+  description: |
+    UI API ของ WOM backend (Spring Boot, POC) ที่ Web เรียกผ่าน Next.js BFF
+    (`/api/wom/*` -> `/api/ui/v1/*`). ไม่ใช่ legacy SOAP/REST contract.
+    Authentication: bearer JWT (OIDC) หรือ header `X-WOM-Dev-Key`
+    เฉพาะ Spring profile `local` (POC เท่านั้น)
+servers:
+  - url: http://127.0.0.1:18082
+    description: docker compose (host loopback)
+  - url: http://api:8080
+    description: ภายใน network legacy_modernization_poc
+tags:
+  - name: events
+  - name: reference-types
+  - name: reference-codes
+  - name: profiles
+  - name: menus
+  - name: users
+paths:
+  /api/ui/v1/events:
+    get:
+      tags: [events]
+      summary: ค้นหา normalised event (paged)
+      parameters:
+        - { name: normalisedEventId, in: query, schema: { type: string } }
+        - { name: parentNormalisedEventId, in: query, schema: { type: string } }
+        - { name: externalFileRecordNr, in: query, schema: { type: string } }
+        - { name: aPartyId, in: query, schema: { type: string } }
+        - { name: fromEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: toEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: eventClassCode, in: query, schema: { type: integer, format: int64 } }
+        - { name: eventTypeCode, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+        - { name: sort, in: query, schema: { type: string } }
+        - { name: direction, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200':
+          description: หน้าแรกของผลลัพธ์
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/summary:
+    get:
+      tags: [events]
+      summary: สรุปจำนวน event แยก class/type
+      parameters:
+        - { name: externalFileRecordNr, in: query, schema: { type: string } }
+        - { name: aPartyId, in: query, schema: { type: string } }
+        - { name: fromEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: toEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: eventSource, in: query, schema: { type: string } }
+        - { name: eventClassCode, in: query, schema: { type: integer, format: int64 } }
+        - { name: eventTypeCode, in: query, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: summary rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EventSummaryRow' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/dashboard:
+    get:
+      tags: [events]
+      summary: dashboard แยก event type พร้อม 4 counters
+      parameters:
+        - { name: fromEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: toEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: eventClassCode, in: query, schema: { type: integer, format: int64 } }
+        - { name: system, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: dashboard rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EventDashboardRow' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/dashboard-by-system:
+    get:
+      tags: [events]
+      summary: dashboard แยก system (event_source)
+      parameters:
+        - { name: fromEventDate, in: query, schema: { type: string, format: date-time } }
+        - { name: toEventDate, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: system rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SystemDashboardRow' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/sy-info:
+    get:
+      tags: [events]
+      summary: SY Info — event type 144 ล่าสุดของ A-party
+      parameters:
+        - { name: aPartyId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: event detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/types:
+    get:
+      tags: [events]
+      summary: ตัวเลือก event type (REFERENCE_CODE type 60038)
+      responses:
+        '200':
+          description: options
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [value, label]
+                  properties:
+                    value: { type: integer, format: int64 }
+                    label: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/{normalisedEventId}:
+    get:
+      tags: [events]
+      summary: Event Detail (read-only)
+      parameters:
+        - { name: normalisedEventId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/{normalisedEventId}/history:
+    get:
+      tags: [events]
+      summary: Event History (child events)
+      parameters:
+        - { name: normalisedEventId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: history rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EventHistoryRow' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/events/{normalisedEventId}/actions:
+    post:
+      tags: [events]
+      summary: ReOrder / Go Next Step / Recallback / SY Fix — placeholder
+      description: |
+        บันทึก audit outcome `PLACEHOLDER` แล้วตอบ 501 เสมอ ไม่เปลี่ยน state
+        และไม่เรียก integration ใด ๆ (ตาม scope ที่อนุมัติ)
+      parameters:
+        - { name: normalisedEventId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  examples: [REORDER, GO_NEXT_STEP, RECALLBACK, SY_FIX]
+      responses:
+        '501':
+          description: placeholder action
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/reference-types:
+    get:
+      tags: [reference-types]
+      parameters:
+        - { name: typeLabel, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: paged types
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceTypePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [reference-types]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceTypeRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceType' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/reference-types/{typeId}:
+    parameters:
+      - { name: typeId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [reference-types]
+      responses:
+        '200':
+          description: type
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceType' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [reference-types]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceTypeRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceType' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [reference-types]
+      description: ปฏิเสธด้วย 409 ถ้ายังมี reference code อ้าง type นี้
+      responses:
+        '204': { description: deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/reference-codes:
+    get:
+      tags: [reference-codes]
+      parameters:
+        - { name: referenceTypeId, in: query, schema: { type: integer, format: int64 } }
+        - { name: codeLabel, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: paged codes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceCodePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [reference-codes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceCodeRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceCode' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/reference-codes/by-type/{referenceTypeId}:
+    get:
+      tags: [reference-codes]
+      parameters:
+        - { name: referenceTypeId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: all codes of the type
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ReferenceCode' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/reference-codes/{referenceTypeId}/{referenceCode}:
+    parameters:
+      - { name: referenceTypeId, in: path, required: true, schema: { type: integer, format: int64 } }
+      - { name: referenceCode, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [reference-codes]
+      responses:
+        '200':
+          description: code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceCode' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [reference-codes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferenceCodeRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceCode' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [reference-codes]
+      summary: ปิดใช้งาน (soft delete, valid_ind_code = 0)
+      responses:
+        '200':
+          description: disabled code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceCode' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/profiles:
+    get:
+      tags: [profiles]
+      parameters:
+        - { name: profileName, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: paged profiles
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfilePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [profiles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/profiles/options:
+    get:
+      tags: [profiles]
+      responses:
+        '200':
+          description: profile options
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    profileId: { type: integer, format: int64 }
+                    profileName: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/profiles/{profileId}:
+    parameters:
+      - { name: profileId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [profiles]
+      responses:
+        '200':
+          description: profile with role rows
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [profiles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/profiles/{profileId}/permissions/{menuId}:
+    parameters:
+      - { name: profileId, in: path, required: true, schema: { type: integer, format: int64 } }
+      - { name: menuId, in: path, required: true, schema: { type: integer, format: int64 } }
+    put:
+      tags: [profiles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permissions:
+                  type: array
+                  items: { type: string, enum: [VIEW, INSERT, UPDATE, DELETE] }
+      responses:
+        '200':
+          description: updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [profiles]
+      responses:
+        '200':
+          description: updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/menus:
+    get:
+      tags: [menus]
+      parameters:
+        - { name: system, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: integer } }
+        - { name: menuName, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, description: '0 = both size and max size', schema: { type: integer, default: 0 } }
+      responses:
+        '200':
+          description: paged menus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MenuPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [menus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MenuRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Menu' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/menus/all:
+    get:
+      tags: [menus]
+      responses:
+        '200':
+          description: all menus
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Menu' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/menus/{menuId}:
+    parameters:
+      - { name: menuId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [menus]
+      responses:
+        '200':
+          description: menu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Menu' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [menus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MenuRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Menu' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [menus]
+      responses:
+        '204': { description: deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/users:
+    get:
+      tags: [users]
+      parameters:
+        - { name: userName, in: query, schema: { type: string } }
+        - { name: profileId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: paged users
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRequest' }
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/users/{userId}:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [users]
+      responses:
+        '200':
+          description: user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRequest' }
+      responses:
+        '200':
+          description: updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/ui/v1/users/{userId}/password:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: integer, format: int64 } }
+    put:
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, confirmPassword]
+              properties:
+                password: { type: string }
+                confirmPassword: { type: string }
+      responses:
+        '204': { description: changed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    devApiKey:
+      type: apiKey
+      in: header
+      name: X-WOM-Dev-Key
+      description: เฉพาะ Spring profile `local` (POC) — BFF เป็นผู้ส่ง ห้ามใช้ใน deployment จริง
+  responses:
+    BadRequest:
+      description: validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: ไม่มี/ไม่ถูกต้อง authentication
+    Forbidden:
+      description: ไม่มีสิทธิ์บนเมนูที่ร้องขอ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: ไม่พบข้อมูล
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: ข้อมูลชนกับ constraint
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+        status: { type: integer }
+        correlationId: { type: string, nullable: true }
+        timestamp: { type: string, format: date-time }
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    PageMeta:
+      type: object
+      properties:
+        total: { type: integer, format: int64 }
+        page: { type: integer }
+        size: { type: integer }
+    EventRow:
+      type: object
+      properties:
+        normalisedEventId: { type: integer, format: int64 }
+        externalFileRecordNr: { type: string, nullable: true }
+        aPartyId: { type: string, nullable: true }
+        bPartyId: { type: string, nullable: true }
+        cPartyId: { type: string, nullable: true }
+        eventStartDate: { type: string, format: date-time, nullable: true }
+        eventClassCode: { type: integer, format: int64, nullable: true }
+        eventClass: { type: string, nullable: true }
+        eventTypeCode: { type: integer, format: int64, nullable: true }
+        charge: { type: number, nullable: true }
+    EventPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/EventRow' }
+    EventDetail:
+      type: object
+      properties:
+        normalisedEventId: { type: integer, format: int64 }
+        parentNormalisedEventId: { type: integer, format: int64, nullable: true }
+        externalFileRecordNr: { type: string, nullable: true }
+        originalFileRecordNr: { type: integer, format: int64, nullable: true }
+        fileRecordNr: { type: number, nullable: true }
+        reprocessedCount: { type: integer, format: int64, nullable: true }
+        aPartyId: { type: string, nullable: true }
+        aPartyNetworkId: { type: string, nullable: true }
+        aPartyName: { type: string, nullable: true }
+        bPartyId: { type: string, nullable: true }
+        bPartyNetworkId: { type: string, nullable: true }
+        cPartyId: { type: string, nullable: true }
+        eventStartDate: { type: string, format: date-time, nullable: true }
+        processStartDate: { type: string, format: date-time, nullable: true }
+        processEndDate: { type: string, format: date-time, nullable: true }
+        replyDate: { type: string, format: date-time, nullable: true, description: 'null — ไม่มีแหล่งข้อมูลที่ยืนยันได้ (BACKEND-CLR-05)' }
+        eventClassCode: { type: integer, format: int64, nullable: true }
+        eventClass: { type: string, nullable: true }
+        eventTypeCode: { type: integer, format: int64, nullable: true }
+        eventSubTypeCode: { type: integer, format: int64, nullable: true }
+        replyClassCode: { type: integer, format: int64, nullable: true, description: 'null — BACKEND-CLR-05' }
+        replyMessage: { type: string, nullable: true, description: 'null — BACKEND-CLR-05' }
+        errorMessageId: { type: integer, format: int64, nullable: true }
+        errorMessage: { type: string, nullable: true }
+        eventSource: { type: string, nullable: true }
+        charge: { type: number, nullable: true }
+        readOnly: { type: boolean }
+        attachmentPresent: { type: boolean }
+    EventHistoryRow:
+      type: object
+      properties:
+        id: { type: integer }
+        eventStartDate: { type: string, format: date-time, nullable: true }
+        eventClassCode: { type: integer, format: int64, nullable: true }
+        eventClass: { type: string, nullable: true }
+        eventTypeCode: { type: integer, format: int64, nullable: true }
+        eventType: { type: string, nullable: true }
+        errorMessage: { type: string, nullable: true }
+    EventSummaryRow:
+      type: object
+      properties:
+        eventClassCode: { type: integer, format: int64, nullable: true }
+        eventClassLabel: { type: string, nullable: true }
+        eventTypeCode: { type: integer, format: int64, nullable: true }
+        eventTypeLabel: { type: string, nullable: true }
+        total: { type: integer, format: int64 }
+    EventDashboardRow:
+      type: object
+      properties:
+        eventTypeCode: { type: integer, format: int64, nullable: true }
+        eventTypeLabel: { type: string, nullable: true }
+        queue: { type: integer, format: int64 }
+        process: { type: integer, format: int64 }
+        success: { type: integer, format: int64 }
+        error: { type: integer, format: int64 }
+    SystemDashboardRow:
+      type: object
+      properties:
+        system: { type: string, nullable: true }
+        queue: { type: integer, format: int64 }
+        process: { type: integer, format: int64 }
+        success: { type: integer, format: int64 }
+        error: { type: integer, format: int64 }
+    ReferenceType:
+      type: object
+      properties:
+        typeId: { type: integer, format: int64 }
+        typeLabel: { type: string }
+        abbreviation: { type: string }
+        description: { type: string }
+        lastModified: { type: string, format: date-time }
+    ReferenceTypeRequest:
+      type: object
+      required: [typeLabel, abbreviation, description]
+      properties:
+        typeLabel: { type: string, maxLength: 255 }
+        abbreviation: { type: string, maxLength: 255 }
+        description: { type: string, maxLength: 510 }
+    ReferenceTypePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ReferenceType' }
+    ReferenceCode:
+      type: object
+      properties:
+        referenceTypeId: { type: integer, format: int64 }
+        referenceCode: { type: integer, format: int64 }
+        fullName: { type: string }
+        shortName: { type: string }
+        detail: { type: string, nullable: true }
+        enabled: { type: boolean }
+        childAttributeTypeId: { type: integer, format: int64, nullable: true }
+        lastModified: { type: string, format: date-time }
+    ReferenceCodeRequest:
+      type: object
+      required: [referenceTypeId, fullName, shortName]
+      properties:
+        referenceTypeId: { type: integer, format: int64 }
+        fullName: { type: string, maxLength: 255 }
+        shortName: { type: string, maxLength: 255 }
+        detail: { type: string, maxLength: 510 }
+        childAttributeTypeId: { type: integer, format: int64 }
+        enabled: { type: boolean }
+    ReferenceCodePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/ReferenceCode' }
+    Profile:
+      type: object
+      properties:
+        profileId: { type: integer, format: int64 }
+        profileName: { type: string }
+        description: { type: string, nullable: true }
+        lastModified: { type: string, format: date-time }
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              menuId: { type: integer, format: int64 }
+              menuName: { type: string }
+              level: { type: integer }
+              permission: { type: string, description: 'เช่น VIEW,UPDATE' }
+    ProfileRequest:
+      type: object
+      required: [profileName]
+      properties:
+        profileName: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 510 }
+    ProfilePage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Profile' }
+    Menu:
+      type: object
+      properties:
+        menuId: { type: integer, format: int64 }
+        menuName: { type: string }
+        description: { type: string, nullable: true }
+        url: { type: string }
+        level: { type: integer }
+        order: { type: integer, nullable: true }
+        system: { type: string, nullable: true }
+        parentMenuId: { type: integer, format: int64, nullable: true }
+        visible: { type: boolean }
+        lastModified: { type: string, format: date-time }
+    MenuRequest:
+      type: object
+      required: [menuName, url, level]
+      properties:
+        menuName: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 510 }
+        url: { type: string, maxLength: 255 }
+        level: { type: integer, minimum: 1 }
+        order: { type: integer }
+        system: { type: string, maxLength: 20 }
+        parentMenuId: { type: integer, format: int64 }
+        visible: { type: boolean }
+    MenuPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Menu' }
+    User:
+      type: object
+      properties:
+        userId: { type: integer, format: int64 }
+        operatorId: { type: integer, format: int64, nullable: true }
+        userName: { type: string }
+        loginName: { type: string }
+        profileId: { type: integer, format: int64, nullable: true }
+        profileName: { type: string, nullable: true }
+        phoneWork: { type: string, nullable: true }
+        phoneMobile: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+        lastModified: { type: string, format: date-time }
+    UserRequest:
+      type: object
+      required: [userName, loginName]
+      properties:
+        operatorId: { type: integer, format: int64 }
+        userName: { type: string, maxLength: 120 }
+        loginName: { type: string, maxLength: 60 }
+        profileId: { type: integer, format: int64 }
+        phoneWork: { type: string, maxLength: 40 }
+        phoneMobile: { type: string, maxLength: 40 }
+        email: { type: string, maxLength: 120 }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+    UserPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/User' }
+security:
+  - bearerAuth: []
+  - devApiKey: []

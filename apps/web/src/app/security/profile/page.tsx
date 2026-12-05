@@ -2,20 +2,32 @@
 
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { App, Button, Checkbox, Input, Select, Table } from "antd";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import {
-  getProfileRoles,
-  PERMISSIONS,
-  PROFILE_MENU_OPTIONS,
-  type ProfileRoleRow,
-} from "@/mocks/profile-roles";
-import { PROFILES, type ProfileRow } from "@/mocks/reference-data";
+import { formatBuddhistDateTime } from "@/lib/datetime";
+import { errorMessage, womDelete, womGet, womPost, womPut } from "@/lib/wom-api";
+import type { MenuDto, Page, ProfileDto } from "@/lib/wom-api";
+
+interface ProfileRow {
+  key: string;
+  profileId: number;
+  profile: string;
+  description: string;
+  lastModified: string;
+}
+
+interface ProfileRoleRow {
+  key: string;
+  menuId: number;
+  menu: string;
+  level: number;
+  permission: string;
+}
 
 interface ProfileFormState {
   mode: "add" | "edit";
@@ -27,9 +39,28 @@ interface ProfileFormState {
 
 interface RoleFormState {
   index: number | null;
+  menuId: number | null;
   menu: string;
   level: number;
   permissions: string[];
+}
+
+const PERMISSIONS = ["VIEW", "INSERT", "UPDATE", "DELETE"] as const;
+const PERMISSION_LABELS: Record<string, string> = {
+  VIEW: "View",
+  INSERT: "Insert",
+  UPDATE: "Update",
+  DELETE: "Delete",
+};
+
+function toRoleRow(role: { menuId: number; menuName: string; level: number; permission: string }): ProfileRoleRow {
+  return {
+    key: String(role.menuId),
+    menuId: role.menuId,
+    menu: role.menuName,
+    level: role.level,
+    permission: role.permission,
+  };
 }
 
 export default function ProfilePage() {
@@ -38,62 +69,138 @@ export default function ProfilePage() {
   const [applied, setApplied] = useState("");
   const [formState, setFormState] = useState<ProfileFormState | null>(null);
   const [roleState, setRoleState] = useState<RoleFormState | null>(null);
+  const [rows, setRows] = useState<ProfileRow[]>([]);
+  const [menus, setMenus] = useState<MenuDto[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [total, setTotal] = useState(0);
 
-  const rows = useMemo(() => {
-    const needle = applied.trim().toLowerCase();
-    if (!needle) return PROFILES;
-    return PROFILES.filter((row) =>
-      `${row.profile} ${row.description}`.toLowerCase().includes(needle),
-    );
-  }, [applied]);
+  const load = useCallback(async (name: string) => {
+    setLoading(true);
+    try {
+      const page = await womGet<Page<ProfileDto>>("profiles", { profileName: name, page: 0, size: 100 });
+      setRows(
+        page.items.map((item) => ({
+          key: String(item.profileId),
+          profileId: item.profileId,
+          profile: item.profileName,
+          description: item.description ?? "",
+          lastModified: formatBuddhistDateTime(item.lastModified),
+        })),
+      );
+      setTotal(page.total);
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
+
+  useEffect(() => {
+    void load(applied);
+  }, [applied, load]);
+
+  useEffect(() => {
+    womGet<MenuDto[]>("menus/all")
+      .then(setMenus)
+      .catch((error: unknown) => message.error(errorMessage(error)));
+  }, [message]);
 
   const patchForm = (patch: Partial<ProfileFormState>) => {
     setFormState((current) => (current ? { ...current, ...patch } : current));
   };
 
+  const openEdit = async (row: ProfileRow) => {
+    try {
+      const profile = await womGet<ProfileDto>(`profiles/${row.profileId}`);
+      setFormState({
+        mode: "edit",
+        row,
+        name: profile.profileName,
+        description: profile.description ?? "",
+        roles: profile.roles.map(toRoleRow),
+      });
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
+  };
+
   const openRoleForm = (role?: ProfileRoleRow, index?: number) => {
+    if (!formState) return;
+    if (formState.mode === "add") {
+      message.warning("บันทึก Profile ก่อน จึงจะกำหนดสิทธิ์เมนูได้");
+      return;
+    }
     setRoleState(
       role
         ? {
             index: index ?? null,
+            menuId: role.menuId,
             menu: role.menu,
             level: role.level,
-            permissions: role.permission.split(" "),
+            permissions: role.permission
+              .split(" ")
+              .map((value) => value.toUpperCase())
+              .filter((value) => value.length > 0),
           }
-        : { index: null, menu: "Event Info", level: 1, permissions: [...PERMISSIONS] },
+        : { index: null, menuId: null, menu: "", level: 1, permissions: [...PERMISSIONS] },
     );
   };
 
-  const saveRole = () => {
-    if (!roleState || !formState) return;
-    const nextRole: ProfileRoleRow = {
-      key: `${roleState.menu}-${roleState.index ?? "new"}`,
-      menu: roleState.menu,
-      level: roleState.level,
-      permission: roleState.permissions.join(" "),
-    };
-    const roles = [...formState.roles];
-    if (roleState.index === null) {
-      roles.push(nextRole);
-    } else {
-      roles[roleState.index] = { ...nextRole, key: roles[roleState.index]!.key };
+  const saveRole = async () => {
+    if (!roleState || !formState || !formState.row) return;
+    if (roleState.menuId === null) {
+      message.warning("กรุณาเลือก Menu");
+      return;
     }
-    patchForm({ roles });
-    setRoleState(null);
+    try {
+      await womPut<ProfileDto>(`profiles/${formState.row.profileId}/permissions/${roleState.menuId}`, {
+        permissions: roleState.permissions,
+      });
+      const profile = await womGet<ProfileDto>(`profiles/${formState.row.profileId}`);
+      patchForm({ roles: profile.roles.map(toRoleRow) });
+      setRoleState(null);
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
   };
 
-  const saveProfile = () => {
+  const deleteRole = async (role: ProfileRoleRow) => {
+    if (!formState?.row) return;
+    try {
+      await womDelete(`profiles/${formState.row.profileId}/permissions/${role.menuId}`);
+      const profile = await womGet<ProfileDto>(`profiles/${formState.row.profileId}`);
+      patchForm({ roles: profile.roles.map(toRoleRow) });
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
+  };
+
+  const saveProfile = async () => {
     if (!formState) return;
     if (!formState.name.trim()) {
       message.warning("Profile Name is required.");
       return;
     }
-    message.success(
-      formState.mode === "add"
-        ? "Mock save — the new profile is not persisted in this UI mockup."
-        : "Mock save — profile changes are not persisted in this UI mockup.",
-    );
-    setFormState(null);
+    setSaving(true);
+    try {
+      const body = { profileName: formState.name.trim(), description: formState.description };
+      if (formState.mode === "add") {
+        await womPost<ProfileDto>("profiles", body);
+        message.success("บันทึก Profile เรียบร้อย");
+      } else if (formState.row) {
+        await womPut<ProfileDto>(`profiles/${formState.row.profileId}`, body);
+        message.success("แก้ไข Profile เรียบร้อย");
+      }
+      setFormState(null);
+      await load(applied);
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -121,9 +228,7 @@ export default function ProfilePage() {
               Search
             </LegacyButton>
             <LegacyButton
-              onClick={() =>
-                setFormState({ mode: "add", name: "", description: "", roles: [] })
-              }
+              onClick={() => setFormState({ mode: "add", name: "", description: "", roles: [] })}
               testId="profile-add-button"
               variant="reset"
             >
@@ -133,7 +238,10 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} profiles`} title="Profile">
+      <LegacyPanel
+        meta={`${total.toLocaleString("en-US")} profiles${loading ? " · กำลังโหลด…" : ""}`}
+        title="Profile"
+      >
         <LegacyTable<ProfileRow>
           columns={[
             { title: "Profile", dataIndex: "profile", key: "profile", sorter: (a, b) => a.profile.localeCompare(b.profile) },
@@ -148,21 +256,13 @@ export default function ProfilePage() {
                   aria-label={`Edit profile ${row.profile}`}
                   className="wom-edit-button"
                   icon={<EditOutlined />}
-                  onClick={() =>
-                    setFormState({
-                      mode: "edit",
-                      row,
-                      name: row.profile,
-                      description: row.description,
-                      roles: getProfileRoles(row.profile),
-                    })
-                  }
+                  onClick={() => void openEdit(row)}
                   size="small"
                 />
               ),
             },
           ]}
-          dataSource={[...rows]}
+          dataSource={rows}
           rowKey="key"
           testId="profile-table"
         />
@@ -172,14 +272,10 @@ export default function ProfilePage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={saveProfile} testId="profile-form-save" variant="save">
+              <LegacyButton disabled={saving} onClick={saveProfile} testId="profile-form-save" variant="save">
                 Save
               </LegacyButton>
-              <LegacyButton
-                onClick={() => openRoleForm()}
-                testId="profile-form-add-role"
-                variant="reset"
-              >
+              <LegacyButton onClick={() => openRoleForm()} testId="profile-form-add-role" variant="reset">
                 Add
               </LegacyButton>
               <LegacyButton
@@ -238,14 +334,12 @@ export default function ProfilePage() {
                   title: "Delete",
                   key: "delete",
                   width: 80,
-                  render: (_value, _row, index) => (
+                  render: (_value, row, index) => (
                     <Button
                       aria-label={`Delete role row ${index + 1}`}
                       className="wom-delete-button"
                       icon={<DeleteOutlined />}
-                      onClick={() =>
-                        patchForm({ roles: formState.roles.filter((_item, at) => at !== index) })
-                      }
+                      onClick={() => void deleteRole(row)}
                       size="small"
                     />
                   ),
@@ -287,11 +381,24 @@ export default function ProfilePage() {
           <LegacyField label="Menu">
             <Select
               data-testid="role-form-menu"
-              onChange={(value) => setRoleState((current) => (current ? { ...current, menu: value } : current))}
-              options={PROFILE_MENU_OPTIONS.map((menu) => ({ value: menu, label: menu }))}
+              onChange={(value) =>
+                setRoleState((current) =>
+                  current
+                    ? {
+                        ...current,
+                        menuId: value,
+                        menu: menus.find((item) => item.menuId === value)?.menuName ?? "",
+                        level: menus.find((item) => item.menuId === value)?.level ?? 1,
+                      }
+                    : current,
+                )
+              }
+              options={menus.map((menu) => ({ value: menu.menuId, label: menu.menuName }))}
+              showSearch
+              optionFilterProp="label"
               size="small"
               style={{ width: "100%" }}
-              value={roleState.menu}
+              value={roleState.menuId ?? undefined}
             />
           </LegacyField>
           <div className="wom-role-permission">
@@ -303,7 +410,7 @@ export default function ProfilePage() {
                     current ? { ...current, permissions: values.map(String) } : current,
                   )
                 }
-                options={[...PERMISSIONS]}
+                options={PERMISSIONS.map((value) => ({ value, label: PERMISSION_LABELS[value] }))}
                 value={roleState.permissions}
               />
             </div>

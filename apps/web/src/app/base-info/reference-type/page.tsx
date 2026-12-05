@@ -2,14 +2,25 @@
 
 import { EditOutlined } from "@ant-design/icons";
 import { App, Button, Input } from "antd";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import { REFERENCE_TYPES, type ReferenceTypeRow } from "@/mocks/reference-data";
+import { formatBuddhistDateTime } from "@/lib/datetime";
+import { errorMessage, womGet, womPost, womPut } from "@/lib/wom-api";
+import type { Page, ReferenceTypeDto } from "@/lib/wom-api";
+
+interface ReferenceTypeRow {
+  key: string;
+  typeId: number;
+  typeLabel: string;
+  abbreviation: string;
+  description: string;
+  lastModified: string;
+}
 
 interface TypeDraft {
   typeLabel: string;
@@ -29,33 +40,69 @@ export default function ReferenceTypePage() {
   const [draft, setDraft] = useState("");
   const [applied, setApplied] = useState("");
   const [formState, setFormState] = useState<FormState>(null);
+  const [rows, setRows] = useState<ReferenceTypeRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [saving, setSaving] = useState(false);
 
-  const rows = useMemo(() => {
-    const needle = applied.trim().toLowerCase();
-    if (!needle) return REFERENCE_TYPES;
-    return REFERENCE_TYPES.filter((row) =>
-      `${row.typeId} ${row.typeLabel} ${row.abbreviation} ${row.description}`
-        .toLowerCase()
-        .includes(needle),
-    );
-  }, [applied]);
+  const load = useCallback(async (label: string) => {
+    setLoading(true);
+    try {
+      const page = await womGet<Page<ReferenceTypeDto>>("reference-types", {
+        typeLabel: label,
+        page: 0,
+        size: 50,
+      });
+      setRows(
+        page.items.map((item) => ({
+          key: String(item.typeId),
+          typeId: item.typeId,
+          typeLabel: item.typeLabel,
+          abbreviation: item.abbreviation,
+          description: item.description,
+          lastModified: formatBuddhistDateTime(item.lastModified),
+        })),
+      );
+      setTotal(page.total);
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
+
+  useEffect(() => {
+    void load(applied);
+  }, [applied, load]);
 
   const updateDraft = (patch: Partial<TypeDraft>) => {
     setFormState((current) => (current ? { ...current, draft: { ...current.draft, ...patch } } : current));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formState) return;
     if (!formState.draft.typeLabel.trim() || !formState.draft.abbreviation.trim()) {
       message.warning("Type Label and Abbreviation are required.");
       return;
     }
-    message.success(
-      formState.mode === "add"
-        ? "Mock save — the new reference type is not persisted in this UI mockup."
-        : "Mock save — reference type changes are not persisted in this UI mockup.",
-    );
-    setFormState(null);
+    setSaving(true);
+    try {
+      if (formState.mode === "add") {
+        await womPost<ReferenceTypeDto>("reference-types", formState.draft);
+        message.success("บันทึก Reference Type เรียบร้อย");
+      } else {
+        await womPut<ReferenceTypeDto>(`reference-types/${formState.row.typeId}`, formState.draft);
+        message.success("แก้ไข Reference Type เรียบร้อย");
+      }
+      setFormState(null);
+      await load(applied);
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -93,11 +140,14 @@ export default function ReferenceTypePage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} reference types`} title="Reference Type">
+      <LegacyPanel
+        meta={`${total.toLocaleString("en-US")} reference types${loading ? " · กำลังโหลด…" : ""}`}
+        title="Reference Type"
+      >
         <LegacyTable<ReferenceTypeRow>
           columns={[
             { title: "No", key: "no", width: 60, render: (_value, _row, index) => index + 1 },
-            { title: "Type Id", dataIndex: "typeId", key: "typeId", sorter: (a, b) => Number(a.typeId) - Number(b.typeId) },
+            { title: "Type Id", dataIndex: "typeId", key: "typeId", sorter: (a, b) => a.typeId - b.typeId },
             { title: "Type Label", dataIndex: "typeLabel", key: "typeLabel", sorter: (a, b) => a.typeLabel.localeCompare(b.typeLabel) },
             { title: "Abbreviation", dataIndex: "abbreviation", key: "abbreviation" },
             { title: "Description", dataIndex: "description", key: "description" },
@@ -127,7 +177,7 @@ export default function ReferenceTypePage() {
               ),
             },
           ]}
-          dataSource={[...rows]}
+          dataSource={rows}
           rowKey="key"
           testId="reference-type-table"
         />
@@ -137,7 +187,12 @@ export default function ReferenceTypePage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={handleSave} testId="reference-type-form-save" variant="save">
+              <LegacyButton
+                disabled={saving}
+                onClick={handleSave}
+                testId="reference-type-form-save"
+                variant="save"
+              >
                 Save
               </LegacyButton>
               <LegacyButton

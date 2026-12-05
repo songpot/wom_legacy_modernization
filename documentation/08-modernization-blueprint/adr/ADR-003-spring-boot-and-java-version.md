@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | **PROPOSED — version not finalized** (เปลี่ยนจาก "APPROVED (version proposed)") |
+| **Status** | **PROPOSED — version not finalized** (เปลี่ยนจาก "APPROVED (version proposed)")
+| **POC evidence** | ใช้ **Java 25.0.4.1 + Spring Boot 4.2.0** สร้าง POC จริงแล้ว (ดู §9) — ยังไม่ถือว่า finalize สำหรับ production |
 | **Date** | 2026-12-01 (revised) |
 | **Supersedes** | ADR-003 ฉบับเดิม (ระบุ 4.2.x / Java 25 เป็นข้อสรุป) |
 | **Related** | ADR-002, ADR-011, ADR-013, ADR-015 · `adr/ADR-015` (SOAP contract), `risk-register.md` |
@@ -99,5 +100,28 @@
 |---|---|
 | ใช้ Spring Boot | ✅ APPROVED |
 | ใช้ Java LTS | ✅ APPROVED |
-| Boot 4.2.x + Java 25 | 🟡 **CANDIDATE — รอ spike** |
+| Boot 4.2.x + Java 25 | 🟡 **CANDIDATE — รอ spike** (มี POC evidence บางส่วน ดู §9) |
 | Jakarta migration approach (CXF vs Axis2 vs sidecar) | 🟡 **OPEN** (U-1) |
+
+## 9. POC evidence (เพิ่มเมื่อ 2026-12)
+
+POC ที่ `apps/backend` ถูกสร้างด้วย **Java 25.0.4.1 (LTS) + Spring Boot 4.2.0** และรันจริง
+บน PostgreSQL 17 ผ่าน Docker Compose — ครอบคลุมเฉพาะข้อที่ spike ทำได้โดยไม่ต้องมี
+Oracle หรือ SOAP endpoint
+
+| # | การทดลอง | ผลจริง |
+|---|---|---|
+| S-1 | Boot 4.2 + Java 25 app (web + actuator) บน container | ✅ start/healthy (healthcheck ผ่านใน ~11s), jar รันด้วย `eclipse-temurin:25-jre-alpine` |
+| S-3 | Axis 1.4 บน Boot 4 | ❌ ยังไม่ทดสอบ (ไม่มี SOAP endpoint ใน POC) |
+| S-5 | Oracle sandbox ด้วย ojdbc17 | ❌ ไม่ได้ทำ — ไม่มี sandbox/credential (ห้ามแตะ production) |
+| S-6 | PostgreSQL 16/17 สำหรับ test suite | ✅ integration test ต่อ `wom_poc_test` (PostgreSQL 17) ผ่าน |
+| S-7 | Virtual threads + load จริง | ❌ ยังไม่ทดสอบ |
+| S-2 / S-4 | SOAP contract + JAXB payload | ❌ ยังไม่ทดสอบ (ติด CLR-036 / ADR-015) |
+| S-8 | Boot 4.1 เปรียบเทียบ | ❌ ไม่ได้ทำ |
+
+**สิ่งที่ POC ยืนยันได้:** Jakarta EE 11 + Jackson 3 + Spring Framework 7 ทำงานได้กับ
+โมดูล CRUD/JPA ของเรา และ Java 25 + Boot 4.2 build/run/test ได้จริงบนเครื่องพัฒนา
+
+**สิ่งที่ยังยืนยันไม่ได้:** SOAP legacy (Axis/CXF), Oracle JDBC, virtual-thread
+performance, และ third-party legacy libraries — **ห้ามสรุปว่า version นี้ finalize แล้ว**
+จนกว่าข้อ U-1…U-7 จะมีหลักฐาน

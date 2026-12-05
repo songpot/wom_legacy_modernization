@@ -1,5 +1,10 @@
 # Open Questions — Event Info UI Mockup
 
+> **อัปเดตหลังผสาน backend:** บางข้อถูกตอบโดยการ implement จริงแล้ว (เช่น OQ-06 ยืนยัน
+> `EVENT_CLASS` `-2/-1/0/1`, OQ-10 class มาจาก `event_class_code`) — คำถามที่ยังไม่มี
+> คำตอบด้านล่างถูกยกไปบันทึกเป็น `BACKEND-CLR-*` ที่
+> [`../10-wom-backend/09-need-clarification.md`](../10-wom-backend/09-need-clarification.md)
+
 Updated after the latest batch of screenshots (`16`–`25`, `27`–`30`) and the change request.
 Resolved items are kept for traceability.
 

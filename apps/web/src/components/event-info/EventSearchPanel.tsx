@@ -5,9 +5,8 @@ import type { Dayjs } from "dayjs";
 import { useEffect } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
+import { useReferenceData } from "@/components/providers/ReferenceDataProvider";
 import { DATE_PICKER_FORMAT, isoToPickerValue, pickerValueToIso } from "@/lib/datetime";
-import { EVENT_CLASSES } from "@/mocks/event-info/event-classes";
-import { EVENT_TYPES } from "@/mocks/event-info/event-types";
 import type { EventSearchCriteria } from "@/types/event-info";
 
 interface EventSearchPanelProps {
@@ -55,6 +54,7 @@ export function EventSearchPanel({
   exportDisabled,
 }: EventSearchPanelProps) {
   const [form] = Form.useForm<EventSearchFormValues>();
+  const { eventClasses, eventTypes } = useReferenceData();
 
   useEffect(() => {
     form.setFieldsValue(toFormValues(criteria));
@@ -146,7 +146,7 @@ export function EventSearchPanel({
             <Form.Item label="Event Class Code" name="eventClassCode">
               <Select
                 allowClear
-                options={EVENT_CLASSES.map((item) => ({ value: item.code, label: item.name }))}
+                options={eventClasses.map((item) => ({ value: item.code, label: item.name }))}
                 placeholder="-- เลือก --"
               />
             </Form.Item>
@@ -154,7 +154,7 @@ export function EventSearchPanel({
             <Form.Item label="Event Type Code" name="eventTypeCode">
               <Select
                 allowClear
-                options={EVENT_TYPES.map((item) => ({ value: item.code, label: item.name }))}
+                options={eventTypes.map((item) => ({ value: String(item.value), label: item.label }))}
                 placeholder="-- เลือก --"
                 showSearch
                 optionFilterProp="label"

@@ -3,6 +3,13 @@
 > 🔴 **อัปเดต Phase 2 review:** legacy API contract ถูก **FREEZE** (ADR-015) — path/method/param/payload/status/error/auth ห้ามเปลี่ยน
 > **Inventory เต็ม (มีหลักฐานระดับ endpoint):** [`../08-modernization-blueprint/api/01-legacy-api-contract-inventory.md`](../08-modernization-blueprint/api/01-legacy-api-contract-inventory.md)
 > **REST API ใหม่ (`/api/v1`) ใช้กับ Web UI เท่านั้น** — ห้ามใช้ path เดิม
+>
+> 🟢 **อัปเดต (implementation):** API ที่ implement จริงใช้ base path **`/api/ui/v1`**
+> (ไม่ใช่ `/api/v1` ตามข้อเสนอใน §2) และครอบเฉพาะ Event Info (read-only),
+> Reference Type/Code, Profile/Menu/User — spec จริงอยู่ที่
+> [`../10-wom-backend/03-api-specification.md`](../10-wom-backend/03-api-specification.md)
+> และ [`../10-wom-backend/openapi.yaml`](../10-wom-backend/openapi.yaml)
+> ส่วน §2 ด้านล่างยังเป็น **ข้อเสนอ** สำหรับ module ที่ยังไม่ implement (credit/payment/…)
 
 ## 1. Legacy API surface (as-is, CONFIRMED)
 
@@ -110,6 +117,21 @@ components:
 | `showDropdown.php` | `GET /api/v1/reference-options?type=` |
 | `getsequence.php` | server-side only (ไม่มี endpoint) |
 | SOAP Huawei | คงไว้ผ่าน adapter (ไม่เปลี่ยน contract) |
+
+## 3.1 POC ที่ implement แล้ว (ข้อเท็จจริงจาก code)
+
+| ด้าน | ค่าจริง |
+|---|---|
+| Base path | `/api/ui/v1` |
+| Modules | `events`, `reference-types`, `reference-codes`, `profiles`, `menus`, `users` |
+| Error shape | `{code, message, status, correlationId, timestamp, fieldErrors}` (ไม่ใช่ RFC 7807) |
+| Paging | `page`/`size` → `{items,total,page,size}` |
+| Auth | bearer JWT (OIDC) หรือ `X-WOM-Dev-Key` เฉพาะ profile `local` |
+| Placeholder | `POST /events/{id}/actions` → **501** |
+| อื่น ๆ ที่ยังไม่มี | idempotency key, ETag/If-Match, attachment, integration-config, RFC 7807 |
+
+> ความต่างจากข้อเสนอ (path, error format, idempotency) เป็นการตัดสินใจของ POC ไม่ใช่
+> การเปลี่ยน contract ของ legacy — ยังไม่ finalize จนกว่าจะมี API governance รอบถัดไป
 
 ## 4. Contract governance
 

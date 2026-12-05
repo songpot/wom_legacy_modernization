@@ -4,6 +4,8 @@ import { App as AntdApp, ConfigProvider } from "antd";
 import thTH from "antd/locale/th_TH";
 import { useEffect, type ReactNode } from "react";
 
+import { ReferenceDataProvider } from "@/components/providers/ReferenceDataProvider";
+
 /** Ant Design provider: Thai locale, legacy-inspired blue theme. */
 export function AppProviders({ children }: { children: ReactNode }) {
   // Exposes a hydration marker so UI automation never clicks server-rendered HTML
@@ -35,7 +37,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <AntdApp>{children}</AntdApp>
+      <AntdApp>
+        <ReferenceDataProvider>{children}</ReferenceDataProvider>
+      </AntdApp>
     </ConfigProvider>
   );
 }

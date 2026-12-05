@@ -2,7 +2,7 @@
 
 import { DownloadOutlined, EditOutlined, LockOutlined } from "@ant-design/icons";
 import { App, Button, Input, Select } from "antd";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
@@ -10,12 +10,32 @@ import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
 import { downloadMockExport } from "@/lib/download";
-import { PROFILES, USERS, type UserRow } from "@/mocks/reference-data";
+import { errorMessage, womGet, womPost, womPut } from "@/lib/wom-api";
+import type { Page, UserDto } from "@/lib/wom-api";
 import { exportRows } from "@/services/event-info-service";
+
+interface ProfileOption {
+  profileId: number;
+  profileName: string;
+}
+
+interface UserRow {
+  key: string;
+  userId: number;
+  operatorId: string;
+  userName: string;
+  loginName: string;
+  profileId: number | null;
+  profile: string;
+  phoneWork: string;
+  phoneMobile: string;
+  email: string;
+  status: string;
+}
 
 interface UserFilters {
   userName: string;
-  profile: string | null;
+  profileId: number | null;
 }
 
 interface UserFormState {
@@ -24,7 +44,7 @@ interface UserFormState {
   operatorId: string;
   userName: string;
   loginName: string;
-  profile: string;
+  profileId: number | null;
   phoneWork: string;
   phoneMobile: string;
   email: string;
@@ -38,27 +58,66 @@ interface PasswordState {
 }
 
 const STATUS_OPTIONS = [
-  { value: "ใช้งาน", label: "ใช้งาน" },
-  { value: "ไม่ใช้งาน", label: "ไม่ใช้งาน" },
+  { value: "ACTIVE", label: "ใช้งาน" },
+  { value: "INACTIVE", label: "ไม่ใช้งาน" },
 ];
 
 export default function UserPage() {
   const { message } = App.useApp();
   const [userName, setUserName] = useState("");
-  const [profile, setProfile] = useState<string | null>(null);
-  const [filters, setFilters] = useState<UserFilters>({ userName: "", profile: null });
+  const [profileId, setProfileId] = useState<number | null>(null);
+  const [filters, setFilters] = useState<UserFilters>({ userName: "", profileId: null });
   const [formState, setFormState] = useState<UserFormState | null>(null);
   const [passwordState, setPasswordState] = useState<PasswordState | null>(null);
+  const [rows, setRows] = useState<UserRow[]>([]);
+  const [profiles, setProfiles] = useState<ProfileOption[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const rows = useMemo(() => {
-    return USERS.filter((row) => {
-      if (filters.profile && row.profile !== filters.profile) return false;
-      if (filters.userName && !row.userName.toLowerCase().includes(filters.userName.toLowerCase())) {
-        return false;
-      }
-      return true;
-    });
-  }, [filters]);
+  useEffect(() => {
+    womGet<ProfileOption[]>("profiles/options")
+      .then(setProfiles)
+      .catch((error: unknown) => message.error(errorMessage(error)));
+  }, [message]);
+
+  const load = useCallback(async (next: UserFilters) => {
+    setLoading(true);
+    try {
+      const page = await womGet<Page<UserDto>>("users", {
+        userName: next.userName,
+        profileId: next.profileId,
+        page: 0,
+        size: 100,
+      });
+      setRows(
+        page.items.map((item) => ({
+          key: String(item.userId),
+          userId: item.userId,
+          operatorId: item.operatorId === null ? "" : String(item.operatorId),
+          userName: item.userName,
+          loginName: item.loginName,
+          profileId: item.profileId,
+          profile: item.profileName ?? "",
+          phoneWork: item.phoneWork ?? "",
+          phoneMobile: item.phoneMobile ?? "",
+          email: item.email ?? "",
+          status: item.status,
+        })),
+      );
+      setTotal(page.total);
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
+
+  useEffect(() => {
+    void load(filters);
+  }, [filters, load]);
 
   const patchForm = (patch: Partial<UserFormState>) => {
     setFormState((current) => (current ? { ...current, ...patch } : current));
@@ -70,11 +129,11 @@ export default function UserPage() {
       operatorId: "",
       userName: "",
       loginName: "",
-      profile: "",
+      profileId: null,
       phoneWork: "",
       phoneMobile: "",
       email: "",
-      status: "",
+      status: "ACTIVE",
     });
   };
 
@@ -85,29 +144,49 @@ export default function UserPage() {
       operatorId: row.operatorId,
       userName: row.userName,
       loginName: row.loginName,
-      profile: row.profile,
+      profileId: row.profileId,
       phoneWork: row.phoneWork,
       phoneMobile: row.phoneMobile,
       email: row.email,
-      status: row.status === "Inactive" ? "ไม่ใช้งาน" : "ใช้งาน",
+      status: row.status,
     });
   };
 
-  const saveUser = () => {
+  const saveUser = async () => {
     if (!formState) return;
     if (!formState.userName.trim() || !formState.loginName.trim()) {
       message.warning("User Name and Login Name are required.");
       return;
     }
-    message.success(
-      formState.mode === "add"
-        ? "Mock save — the new user is not persisted in this UI mockup."
-        : "Mock save — user changes are not persisted in this UI mockup.",
-    );
-    setFormState(null);
+    const body = {
+      operatorId: formState.operatorId.trim() ? Number(formState.operatorId) : null,
+      userName: formState.userName.trim(),
+      loginName: formState.loginName.trim(),
+      profileId: formState.profileId,
+      phoneWork: formState.phoneWork.trim() || null,
+      phoneMobile: formState.phoneMobile.trim() || null,
+      email: formState.email.trim() || null,
+      status: formState.status || null,
+    };
+    setSaving(true);
+    try {
+      if (formState.mode === "add") {
+        await womPost<UserDto>("users", body);
+        message.success("บันทึกผู้ใช้เรียบร้อย");
+      } else if (formState.row) {
+        await womPut<UserDto>(`users/${formState.row.userId}`, body);
+        message.success("แก้ไขผู้ใช้เรียบร้อย");
+      }
+      setFormState(null);
+      await load(filters);
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const savePassword = () => {
+  const savePassword = async () => {
     if (!passwordState) return;
     if (!passwordState.password || !passwordState.confirmPassword) {
       message.warning("password and confirm password are required.");
@@ -117,8 +196,19 @@ export default function UserPage() {
       message.warning("password and confirm password do not match.");
       return;
     }
-    message.success("Mock save — the password change is not persisted in this UI mockup.");
-    setPasswordState(null);
+    setSaving(true);
+    try {
+      await womPut(`users/${passwordState.row.userId}/password`, {
+        password: passwordState.password,
+        confirmPassword: passwordState.confirmPassword,
+      });
+      message.success("เปลี่ยนรหัสผ่านเรียบร้อย");
+      setPasswordState(null);
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleExport = () => {
@@ -145,7 +235,7 @@ export default function UserPage() {
                 allowClear
                 data-testid="user-name-input"
                 onChange={(event) => setUserName(event.target.value)}
-                onPressEnter={() => setFilters({ userName, profile })}
+                onPressEnter={() => setFilters({ userName, profileId })}
                 size="small"
                 value={userName}
               />
@@ -155,18 +245,18 @@ export default function UserPage() {
               <Select
                 allowClear
                 data-testid="user-profile-select"
-                onChange={(value) => setProfile(value ?? null)}
-                options={PROFILES.map((row) => ({ value: row.profile, label: row.profile }))}
+                onChange={(value) => setProfileId(value ?? null)}
+                options={profiles.map((row) => ({ value: row.profileId, label: row.profileName }))}
                 placeholder="-- เลือก --"
                 size="small"
                 style={{ width: "100%" }}
-                value={profile}
+                value={profileId}
               />
             </div>
           </div>
           <div className="wom-form-actions">
             <LegacyButton
-              onClick={() => setFilters({ userName, profile })}
+              onClick={() => setFilters({ userName, profileId })}
               testId="user-search-button"
               variant="search"
             >
@@ -187,7 +277,7 @@ export default function UserPage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} users`} title="User Info">
+      <LegacyPanel meta={`${total.toLocaleString("en-US")} users${loading ? " · กำลังโหลด…" : ""}`} title="User Info">
         <LegacyTable<UserRow>
           columns={[
             { title: "User Name", dataIndex: "userName", key: "userName", sorter: (a, b) => a.userName.localeCompare(b.userName) },
@@ -223,7 +313,7 @@ export default function UserPage() {
               ),
             },
           ]}
-          dataSource={[...rows]}
+          dataSource={rows}
           rowKey="key"
           testId="user-table"
         />
@@ -233,7 +323,7 @@ export default function UserPage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={saveUser} testId="user-form-save" variant="save">
+              <LegacyButton disabled={saving} onClick={saveUser} testId="user-form-save" variant="save">
                 Save
               </LegacyButton>
               <LegacyButton
@@ -252,7 +342,7 @@ export default function UserPage() {
           <LegacyField label="Operator Id">
             <Input
               data-testid="user-form-operator-id"
-              disabled
+              onChange={(event) => patchForm({ operatorId: event.target.value })}
               size="small"
               value={formState.operatorId}
             />
@@ -277,12 +367,12 @@ export default function UserPage() {
             <Select
               allowClear
               data-testid="user-form-profile"
-              onChange={(value) => patchForm({ profile: value ?? "" })}
-              options={PROFILES.map((row) => ({ value: row.profile, label: row.profile }))}
+              onChange={(value) => patchForm({ profileId: value ?? null })}
+              options={profiles.map((row) => ({ value: row.profileId, label: row.profileName }))}
               placeholder="-- เลือก --"
               size="small"
               style={{ width: "100%" }}
-              value={formState.profile || undefined}
+              value={formState.profileId ?? undefined}
             />
           </LegacyField>
           <LegacyField label="โทรศัพท์ (ที่ทำงาน)">
@@ -328,7 +418,12 @@ export default function UserPage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={savePassword} testId="password-form-save" variant="save">
+              <LegacyButton
+                disabled={saving}
+                onClick={savePassword}
+                testId="password-form-save"
+                variant="save"
+              >
                 Save
               </LegacyButton>
               <LegacyButton

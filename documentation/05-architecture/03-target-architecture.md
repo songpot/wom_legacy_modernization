@@ -121,7 +121,27 @@ PR → lint → unit → build → SonarQube gate → Trivy (fs+image)
 ```
 ดู [`../08-modernization-blueprint/roadmap/`](../08-modernization-blueprint/roadmap/README.md) และ `07-operations/02-cicd-and-security-gates.md`
 
-## 7. สิ่งที่ **ไม่** เปลี่ยนในเฟสนี้
+## 7. สถานะ implementation ที่มีจริง (POC)
+
+> อัปเดตล่าสุด: POC ถูกสร้างแล้วใน `apps/backend` + `apps/web` — **subset** ของ architecture นี้
+> รายละเอียด: [`../10-wom-backend/01-architecture.md`](../10-wom-backend/01-architecture.md)
+
+| องค์ประกอบในเอกสารนี้ | สถานะจริง |
+|---|---|
+| Modular monolith + ArchUnit boundary | ✅ implement แล้ว (`wom-domain/application/infrastructure/api`) |
+| API + Worker แยก deployment | 🟡 แยก module/jar แล้ว แต่ worker ยังเป็น placeholder |
+| PostgreSQL POC | ✅ `wom_poc` (Postgres 17) + Flyway `poc` |
+| Oracle adapter / Flyway `oracle` | ❌ ยังไม่มี (ต้องมี sandbox + approval) |
+| Next.js + BFF | ✅ `apps/web` + `/api/wom/[...path]` same-origin proxy |
+| OIDC + BFF session | 🟡 OIDC resource-server path มีอยู่แต่ยังไม่ผูก IdP; POC ใช้ dev API key (profile `local`) |
+| RBAC deny-by-default + audit | ✅ ต่อเมนู (VIEW/INSERT/UPDATE/DELETE) + `audit.audit_entry` |
+| Integration adapters (CBS/HLR/SCG/CRM) | ❌ ยังไม่มี |
+| Object storage / attachment | ❌ ยังไม่มี |
+| Message broker / outbox | ❌ ยังไม่มี (ADR-005 OPEN) |
+| K8s / ingress / HPA | ❌ มีเพียง Docker Compose สำหรับ POC |
+| OpenAPI-first client generation | 🟡 มี `openapi.yaml` ที่เขียนมือ; client ของ Web เขียนเอง |
+
+## 8. สิ่งที่ **ไม่** เปลี่ยนในเฟสนี้
 
 - ❌ ไม่แตะ legacy source
 - ❌ ไม่ migrate/reset DB schema ในงานนี้

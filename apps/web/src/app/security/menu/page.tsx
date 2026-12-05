@@ -3,14 +3,30 @@
 import { MinusCircleFilled, PlusCircleFilled, DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { App, Button, Input, Select, Table } from "antd";
 import type { TableProps } from "antd";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import { MENUS, type MenuRow } from "@/mocks/reference-data";
+import { formatBuddhistDateTime } from "@/lib/datetime";
+import { errorMessage, womDelete, womGet, womPost, womPut } from "@/lib/wom-api";
+import type { MenuDto } from "@/lib/wom-api";
+
+interface MenuRow {
+  key: string;
+  menuId: string;
+  menuName: string;
+  description: string;
+  url: string;
+  level: number;
+  order: number;
+  system: string;
+  parentMenu: string;
+  lastModified: string;
+  visible: boolean;
+}
 
 interface MenuFilters {
   system: string | null;
@@ -33,11 +49,6 @@ interface MenuFormState {
 
 const SYSTEM_OPTIONS = ["RTC WOM", "RTC Credit"];
 
-function nextMenuId(): string {
-  const highest = MENUS.reduce((max, row) => Math.max(max, Number(row.menuId) || 0), 0);
-  return String(highest + 1);
-}
-
 export default function MenuPage() {
   const { message } = App.useApp();
   const [system, setSystem] = useState<string | null>(null);
@@ -45,9 +56,43 @@ export default function MenuPage() {
   const [menu, setMenu] = useState("");
   const [filters, setFilters] = useState<MenuFilters>({ system: null, level: "", menu: "" });
   const [formState, setFormState] = useState<MenuFormState | null>(null);
+  const [menus, setMenus] = useState<MenuRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const loadMenus = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await womGet<MenuDto[]>("menus/all");
+      setMenus(
+        data.map((item) => ({
+          key: String(item.menuId),
+          menuId: String(item.menuId),
+          menuName: item.menuName,
+          description: item.description ?? "",
+          url: item.url,
+          level: item.level,
+          order: item.order ?? 0,
+          system: item.system ?? "",
+          parentMenu: item.parentMenuId === null ? "" : String(item.parentMenuId),
+          lastModified: formatBuddhistDateTime(item.lastModified),
+          visible: item.visible,
+        })),
+      );
+    } catch (error) {
+      message.error(errorMessage(error));
+      setMenus([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
+
+  useEffect(() => {
+    void loadMenus();
+  }, [loadMenus]);
 
   const rows = useMemo(() => {
-    return MENUS.filter((row) => {
+    return menus.filter((row) => {
       if (filters.system && row.system !== filters.system) return false;
       if (filters.level && String(row.level) !== filters.level.trim()) return false;
       if (filters.menu && !row.menuName.toLowerCase().includes(filters.menu.toLowerCase())) {
@@ -55,7 +100,7 @@ export default function MenuPage() {
       }
       return true;
     });
-  }, [filters]);
+  }, [filters, menus]);
 
   // Only top-level rows are rendered; their children appear in the expanded row.
   const parentRows = useMemo(() => {
@@ -64,7 +109,7 @@ export default function MenuPage() {
   }, [rows]);
 
   const childrenOf = (row: MenuRow): MenuRow[] =>
-    MENUS.filter((child) => child.parentMenu === row.menuId).filter((child) => rows.includes(child));
+    menus.filter((child) => child.parentMenu === row.menuId).filter((child) => rows.includes(child));
 
   const patchForm = (patch: Partial<MenuFormState>) => {
     setFormState((current) => (current ? { ...current, ...patch } : current));
@@ -73,7 +118,7 @@ export default function MenuPage() {
   const openAdd = () => {
     setFormState({
       mode: "add",
-      menuId: nextMenuId(),
+      menuId: "",
       menuName: "",
       description: "",
       url: "",
@@ -95,23 +140,53 @@ export default function MenuPage() {
       level: String(row.level),
       order: String(row.order),
       system: row.system,
-      showFlag: "Show",
+      showFlag: row.visible ? "Show" : "Hide",
       parentMenu: row.parentMenu,
     });
   };
 
-  const saveMenu = () => {
+  const saveMenu = async () => {
     if (!formState) return;
     if (!formState.menuName.trim() || !formState.url.trim() || !formState.level.trim()) {
       message.warning("Menu Name, URL and Level are required.");
       return;
     }
-    message.success(
-      formState.mode === "add"
-        ? "Mock save — the new menu is not persisted in this UI mockup."
-        : "Mock save — menu changes are not persisted in this UI mockup.",
-    );
-    setFormState(null);
+    const body = {
+      menuName: formState.menuName.trim(),
+      description: formState.description,
+      url: formState.url.trim(),
+      level: Number(formState.level),
+      order: formState.order.trim() ? Number(formState.order) : null,
+      system: formState.system || null,
+      parentMenuId: formState.parentMenu ? Number(formState.parentMenu) : null,
+      visible: formState.showFlag !== "Hide",
+    };
+    setSaving(true);
+    try {
+      if (formState.mode === "add") {
+        await womPost<MenuDto>("menus", body);
+        message.success("บันทึกเมนูเรียบร้อย");
+      } else {
+        await womPut<MenuDto>(`menus/${formState.menuId}`, body);
+        message.success("แก้ไขเมนูเรียบร้อย");
+      }
+      setFormState(null);
+      await loadMenus();
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteMenu = async (row: MenuRow) => {
+    try {
+      await womDelete(`menus/${row.menuId}`);
+      message.success("ลบเมนูเรียบร้อย");
+      await loadMenus();
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
   };
 
   // Ant Design 6 deprecates expandable.expandIcon in favour of components.ExpandIcon.
@@ -173,7 +248,7 @@ export default function MenuPage() {
           aria-label={`Delete child menu ${row.menuName}`}
           className="wom-delete-button"
           icon={<DeleteOutlined />}
-          onClick={() => message.info("Delete is not implemented in the UI mockup.")}
+          onClick={() => void deleteMenu(row)}
           size="small"
         />
       ),
@@ -238,7 +313,7 @@ export default function MenuPage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} menus`} title="Menu">
+      <LegacyPanel meta={`${rows.length} menus${loading ? " · กำลังโหลด…" : ""}`} title="Menu">
         <LegacyTable<MenuRow>
           columns={[
             { title: "Menu ID", dataIndex: "menuId", key: "menuId", width: 90, sorter: (a, b) => Number(a.menuId) - Number(b.menuId) },
@@ -273,7 +348,7 @@ export default function MenuPage() {
                   aria-label={`Delete menu`}
                   className="wom-delete-button"
                   icon={<DeleteOutlined />}
-                  onClick={() => message.info("Delete is not implemented in the UI mockup.")}
+                  onClick={() => void deleteMenu(_row)}
                   size="small"
                 />
               ),
@@ -305,7 +380,7 @@ export default function MenuPage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={saveMenu} testId="menu-form-save" variant="save">
+              <LegacyButton disabled={saving} onClick={saveMenu} testId="menu-form-save" variant="save">
                 บันทึก
               </LegacyButton>
               <LegacyButton

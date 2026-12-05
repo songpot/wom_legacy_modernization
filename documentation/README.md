@@ -1,7 +1,12 @@
 # Legacy Modernization — Analysis & Documentation Package
 
-> **สถานะ: ANALYSIS ONLY — ยังไม่มีการแก้ไข / Rewrite / Deploy ใด ๆ**
+> **สถานะเอกสาร 01–08: ANALYSIS / BLUEPRINT — legacy source ยังไม่ถูกแก้ไข**
 > Legacy source code ถูกอ่านแบบ read-only ทั้งหมด ไม่มีการแก้ไข ลบ หรือ execute
+>
+> **เพิ่มเติม (ล่าสุด):** มี **POC implementation จริง** อยู่ที่ `apps/backend` (Spring Boot)
+> และ `apps/web` (Next.js) เชื่อมกันผ่าน BFF + Docker Compose — ดู
+> [`10-wom-backend/`](10-wom-backend/README.md) (สถานะ `BACKEND_MODULES_READY_FOR_REVIEW`)
+> งานนี้ทำบน PostgreSQL POC เท่านั้น **ไม่แตะ Oracle / ไม่ deploy production**
 
 ---
 
@@ -32,6 +37,8 @@
 | [`06-database/`](06-database/README.md) | Table Inventory, Keys, SQL Dependency, Transactions, Data Flow | 3 |
 | [`07-operations/`](07-operations/README.md) | CI/CD + Security Gates, First Vertical Slice (roadmap = pointer) | 6 |
 | [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) | **Phase 2 Blueprint** — decision baseline, ADR-001…012, database portability/POC→Oracle, integration config, auth, deployment, roadmap, risk register | 2 (Phase 2) |
+| [`09-wom-ui-mockup/`](09-wom-ui-mockup/README.md) | UI mockup ของ WOM Event Info/Base Info/Security (ปัจจุบันต่อ backend จริงแล้ว) | — |
+| [`10-wom-backend/`](10-wom-backend/README.md) | **POC implementation** — Spring Boot modules, UI API `/api/ui/v1`, database design, security/audit design, test strategy, implementation status, data migration | — |
 
 > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 
@@ -63,7 +70,8 @@
 | 7 | Unknown / Clarification | **23** | `03-requirements/02-unknowns-and-clarifications.md` |
 | 8 | Architecture Recommendation | Modular Monolith + Next.js + Spring Boot บน K8s | `05-architecture/03-target-architecture.md` |
 | 9 | Roadmap | 6 phases / ~14 เดือน | `07-operations/01-modernization-roadmap.md` |
-| 10 | First Vertical Slice | **Credit Limit Search & Maintenance** | `07-operations/03-first-vertical-slice.md` |
+| 10 | First Vertical Slice (ข้อเสนอ) | **Credit Limit Search & Maintenance** | `07-operations/03-first-vertical-slice.md` |
+| 11 | POC ที่ implement จริง | **WOM Event Info (read-only) + Base Info/Security CRUD** บน PostgreSQL | `10-wom-backend/08-implementation-status.md` |
 
 ### 4.1 รายละเอียดการวิเคราะห์ไฟล์
 
@@ -91,3 +99,20 @@
 - ❌ เปิดเผย secrets (เอกสารนี้ระบุ *ตำแหน่ง* ของ secret แต่ **ไม่แสดงค่า**)
 
 **Next gate:** Review เอกสารชุดนี้ → อนุมัติ ADR (`05-architecture/06-adr.md`) → อนุมัติ First Vertical Slice → เริ่ม Phase 0 (baseline & harness)
+
+---
+
+## 6. POC implementation (เพิ่มเติมจากเอกสารวิเคราะห์)
+
+สิ่งที่ทำแล้วและ **ไม่ใช่** ส่วนของ legacy:
+
+| รายการ | ที่อยู่ | หมายเหตุ |
+|---|---|---|
+| WOM Backend (Spring Boot, modular monolith) | `apps/backend` | Java 25 + Boot 4.2.0, 5 Maven modules |
+| Web UI + BFF | `apps/web` | Next.js, เรียก `/api/wom/*` → backend |
+| Docker stack | `docker-compose.yml` | `db` + `api` + `web` (เฉพาะ `web` ที่ให้ browser เข้า) |
+| ข้อมูล POC | `wom_poc` (PostgreSQL 17) | import จาก SIT dump; ดู `10-wom-backend/data-migration/` |
+
+ข้อจำกัดที่ยังคงอยู่: ไม่มีข้อมูล production, ไม่ได้ทดสอบ Oracle/IdP จริง, dev API key
+เป็นกลไกของ POC, และ business rule ที่ไม่มีใน source ถูกบันทึกเป็น `BACKEND-CLR-*`
+(ดู [`10-wom-backend/09-need-clarification.md`](10-wom-backend/09-need-clarification.md))

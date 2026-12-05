@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: ${WOM_TEST_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc_test}
+    username: ${WOM_TEST_DB_USER:wom}
+    password: ${WOM_TEST_DB_PASSWORD:wom_poc_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/poc
+    clean-disabled: true
+
+app:
+  security:
+    issuer-uri: ""
+    login-claim: preferred_username
+
+logging:
+  level:
+    org.hibernate.SQL: warn

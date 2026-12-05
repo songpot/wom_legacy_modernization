@@ -5,13 +5,13 @@ import { Button } from "antd";
 import type { TableProps } from "antd";
 
 import { LegacyTable } from "@/components/common/LegacyTable";
+import { useReferenceData } from "@/components/providers/ReferenceDataProvider";
 import { formatBuddhistDateTime, MISSING_VALUE } from "@/lib/datetime";
-import { getEventClassName } from "@/mocks/event-info/event-classes";
-import { getEventTypeName } from "@/mocks/event-info/event-types";
 import type { EventRecord } from "@/types/event-info";
 
 interface EventResultsTableProps {
   rows: EventRecord[];
+  loading?: boolean;
   onEdit: (event: EventRecord) => void;
 }
 
@@ -19,6 +19,8 @@ type ColumnDef = NonNullable<TableProps<EventRecord>["columns"]>[number];
 
 /** Legacy results grid: nine columns, sortable headers, icon-only Edit action. */
 export function EventResultsTable({ rows, onEdit }: EventResultsTableProps) {
+  const { classLabel, typeLabel } = useReferenceData();
+
   const columns: ColumnDef[] = [
     {
       title: "External File Record Nr",
@@ -74,16 +76,16 @@ export function EventResultsTable({ rows, onEdit }: EventResultsTableProps) {
       dataIndex: "eventClassCode",
       key: "eventClassCode",
       sorter: (left: EventRecord, right: EventRecord) =>
-        getEventClassName(left.eventClassCode).localeCompare(getEventClassName(right.eventClassCode)),
-      render: (code: string) => getEventClassName(code),
+        classLabel(left.eventClassCode).localeCompare(classLabel(right.eventClassCode)),
+      render: (code: string) => classLabel(code),
     },
     {
       title: "Event Type",
       dataIndex: "eventTypeCode",
       key: "eventTypeCode",
       sorter: (left: EventRecord, right: EventRecord) =>
-        getEventTypeName(left.eventTypeCode).localeCompare(getEventTypeName(right.eventTypeCode)),
-      render: (code: string) => getEventTypeName(code),
+        typeLabel(left.eventTypeCode).localeCompare(typeLabel(right.eventTypeCode)),
+      render: (code: string) => typeLabel(code),
     },
     {
       title: "Charge",
@@ -123,9 +125,9 @@ export function EventResultsTable({ rows, onEdit }: EventResultsTableProps) {
       emptyText="ไม่พบข้อมูล"
       rowKey="normalisedEventId"
       searchableText={(record) =>
-        `${record.externalFileRecordNr} ${record.aPartyId} ${getEventClassName(
+        `${record.externalFileRecordNr} ${record.aPartyId} ${classLabel(
           record.eventClassCode,
-        )} ${getEventTypeName(record.eventTypeCode)}`
+        )} ${typeLabel(record.eventTypeCode)}`
       }
       testId="event-results-table"
     />

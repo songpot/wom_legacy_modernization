@@ -1,0 +1,2348 @@
+{
+  "source": "../../build/tmp/slice.sql",
+  "profile_utc": "2026-12-04T03:48:47+00:00",
+  "ddl": {
+    "NORMALISED_EVENT": [
+      {
+        "name": "NORMALISED_EVENT_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "LAST_MODIFIED",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "NORMALISED_EVENT_TYPE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "PARENT_NORMALISED_EVENT_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "NORMALISED_EVENT_FILE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "FILE_RECORD_NR",
+        "type": "NUMBER",
+        "length": 13,
+        "scale": 2
+      },
+      {
+        "name": "EXTERNAL_FILE_RECORD_NR",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "ORIGINAL_FILE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "ORIGINAL_FILE_RECORD_NR",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "REPROCESSED_COUNT",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_INTERNAL_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "FULL_PATH",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "CASCADE_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "SWITCH_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "CHARGE_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "PERIOD_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "PERIOD_END_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "EVENT_SOURCE",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "EVENT_CLASS_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "BILL_RUN_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "ROOT_CUSTOMER_NODE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "EVENT_TYPE_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "EVENT_SUB_TYPE_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "DURATION",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 2
+      },
+      {
+        "name": "VOLUME",
+        "type": "NUMBER",
+        "length": 18,
+        "scale": 0
+      },
+      {
+        "name": "PULSES",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "CHARGE",
+        "type": "NUMBER",
+        "length": 18,
+        "scale": 2
+      },
+      {
+        "name": "CURRENCY_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "RATE_BAND",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_1",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_2",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_3",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_4",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_5",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_6",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_7",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_8",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_9",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_10",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_11",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_12",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_13",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_14",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_15",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_16",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_17",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_18",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_19",
+        "type": "VARCHAR2",
+        "length": 1000,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_20",
+        "type": "BLOB",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "DUMMY",
+        "type": "VARCHAR2",
+        "length": 2,
+        "scale": null
+      },
+      {
+        "name": "ERROR_MESSAGE_ID",
+        "type": "NUMBER",
+        "length": 10,
+        "scale": 0
+      },
+      {
+        "name": "ERROR_MESSAGE",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      }
+    ]
+  },
+  "rows_in_file": {
+    "NORMALISED_EVENT": 263
+  },
+  "tables": {
+    "NORMALISED_EVENT": {
+      "NORMALISED_EVENT_ID": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 8,
+        "length_overflow": 0,
+        "min_numeric": 11275898.0,
+        "max_numeric": 11276294.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 263,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:11276214",
+            1
+          ],
+          [
+            "STR:11276215",
+            1
+          ],
+          [
+            "STR:11276220",
+            1
+          ],
+          [
+            "STR:11276222",
+            1
+          ],
+          [
+            "STR:11276227",
+            1
+          ],
+          [
+            "STR:11276228",
+            1
+          ],
+          [
+            "STR:11276229",
+            1
+          ],
+          [
+            "STR:11276230",
+            1
+          ],
+          [
+            "STR:11276231",
+            1
+          ],
+          [
+            "STR:11276232",
+            1
+          ]
+        ]
+      },
+      "LAST_MODIFIED": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": "2026-06-05 00:00:19",
+        "max_date": "2026-06-05 00:15:10",
+        "distinct_count": 63,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "DATE:2026-06-05 00:13:50",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:14:07",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:14:39",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:13:56",
+            12
+          ],
+          [
+            "DATE:2026-06-05 00:14:01",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:48",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:15:00",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:11:02",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:13:57",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:14:06",
+            8
+          ]
+        ]
+      },
+      "NORMALISED_EVENT_TYPE_ID": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 1,
+        "length_overflow": 0,
+        "min_numeric": 1.0,
+        "max_numeric": 1.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 1,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:1",
+            263
+          ]
+        ]
+      },
+      "PARENT_NORMALISED_EVENT_ID": {
+        "rows": 263,
+        "nulls": 40,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 8,
+        "length_overflow": 0,
+        "min_numeric": 1.0,
+        "max_numeric": 11276288.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 57,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:1",
+            65
+          ],
+          [
+            "STR:11276209",
+            4
+          ],
+          [
+            "STR:11276217",
+            4
+          ],
+          [
+            "STR:11276250",
+            4
+          ],
+          [
+            "STR:11275919",
+            4
+          ],
+          [
+            "STR:11275998",
+            4
+          ],
+          [
+            "STR:11276028",
+            4
+          ],
+          [
+            "STR:11276098",
+            4
+          ],
+          [
+            "STR:11276138",
+            4
+          ],
+          [
+            "STR:11276137",
+            4
+          ]
+        ]
+      },
+      "NORMALISED_EVENT_FILE_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "FILE_RECORD_NR": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "EXTERNAL_FILE_RECORD_NR": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 26,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 263,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:hlr-20260605 001454 578012",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001454 674005",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 612286",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 716626",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 811632",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 843245",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 922780",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001455 938902",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001456 151423",
+            1
+          ],
+          [
+            "STR:hlr-20260605 001456 248608",
+            1
+          ]
+        ]
+      },
+      "ORIGINAL_FILE_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "ORIGINAL_FILE_RECORD_NR": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "REPROCESSED_COUNT": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_ID": {
+        "rows": 263,
+        "nulls": 112,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 30,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 94,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:66190170309",
+            7
+          ],
+          [
+            "STR:66830130900",
+            6
+          ],
+          [
+            "STR:66190010050",
+            3
+          ],
+          [
+            "STR:66190010033",
+            3
+          ],
+          [
+            "STR:190170309",
+            3
+          ],
+          [
+            "STR:66190010005",
+            3
+          ],
+          [
+            "STR:66190010006",
+            3
+          ],
+          [
+            "STR:66190010015",
+            3
+          ],
+          [
+            "STR:66190010043",
+            3
+          ],
+          [
+            "STR:66190010026",
+            3
+          ]
+        ]
+      },
+      "A_PARTY_NETWORK_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_NAME": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_TON_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_CELL_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_CARRIER_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_LOCATION_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "A_PARTY_ROUTE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_NETWORK_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_NAME": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_TON_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_CELL_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_CARRIER_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_LOCATION_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "B_PARTY_ROUTE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_NETWORK_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_NAME": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_INTERNAL_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_TON_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_CELL_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_CARRIER_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_LOCATION_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "C_PARTY_ROUTE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "FULL_PATH": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "CASCADE_CARRIER_CODE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "SWITCH_START_DATE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "CHARGE_START_DATE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": "2026-06-05 00:00:19",
+        "max_date": "2026-06-05 00:15:09",
+        "distinct_count": 61,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "DATE:2026-06-05 00:13:50",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:13:56",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:14:07",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:14:39",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:14:01",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:48",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:15:00",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:11:02",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:13:44",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:14:06",
+            8
+          ]
+        ]
+      },
+      "PERIOD_START_DATE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": "2026-06-05 00:00:19",
+        "max_date": "2026-06-05 00:15:09",
+        "distinct_count": 61,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "DATE:2026-06-05 00:13:50",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:13:56",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:14:07",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:14:39",
+            13
+          ],
+          [
+            "DATE:2026-06-05 00:14:01",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:48",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:15:00",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:11:02",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:13:44",
+            8
+          ],
+          [
+            "DATE:2026-06-05 00:14:06",
+            8
+          ]
+        ]
+      },
+      "PERIOD_END_DATE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": "2026-06-05 00:00:20",
+        "max_date": "2026-06-05 00:15:10",
+        "distinct_count": 50,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "DATE:2026-06-05 00:13:50",
+            17
+          ],
+          [
+            "DATE:2026-06-05 00:14:07",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:14:39",
+            14
+          ],
+          [
+            "DATE:2026-06-05 00:13:56",
+            12
+          ],
+          [
+            "DATE:2026-06-05 00:11:02",
+            11
+          ],
+          [
+            "DATE:2026-06-05 00:13:57",
+            11
+          ],
+          [
+            "DATE:2026-06-05 00:15:00",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:02",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:01",
+            9
+          ],
+          [
+            "DATE:2026-06-05 00:14:48",
+            9
+          ]
+        ]
+      },
+      "EVENT_SOURCE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "EVENT_CLASS_CODE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 1,
+        "length_overflow": 0,
+        "min_numeric": 0.0,
+        "max_numeric": 1.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 2,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:0",
+            238
+          ],
+          [
+            "STR:1",
+            25
+          ]
+        ]
+      },
+      "BILL_RUN_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "ROOT_CUSTOMER_NODE_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "EVENT_TYPE_CODE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 3,
+        "length_overflow": 0,
+        "min_numeric": 135.0,
+        "max_numeric": 182.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 6,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:138",
+            112
+          ],
+          [
+            "STR:182",
+            40
+          ],
+          [
+            "STR:159",
+            38
+          ],
+          [
+            "STR:135",
+            32
+          ],
+          [
+            "STR:178",
+            30
+          ],
+          [
+            "STR:173",
+            11
+          ]
+        ]
+      },
+      "EVENT_SUB_TYPE_CODE": {
+        "rows": 263,
+        "nulls": 223,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 4,
+        "length_overflow": 0,
+        "min_numeric": 2.0,
+        "max_numeric": 1054.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 2,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:1054",
+            39
+          ],
+          [
+            "STR:2",
+            1
+          ]
+        ]
+      },
+      "DURATION": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "VOLUME": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "PULSES": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "CHARGE": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "CURRENCY_ID": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "RATE_BAND": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_1": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_2": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_3": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_4": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_5": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_6": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_7": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_8": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_9": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_10": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_11": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_12": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_13": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_14": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_15": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_16": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_17": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_18": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "GENERAL_19": {
+        "rows": 263,
+        "nulls": 40,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 443,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 105,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:LGI:HLRSN=1,OPNAME=\"billone\",PWD=\"Ntbill12#$\";",
+            112
+          ],
+          [
+            "STR:LST PLMNRSZI:ISDN=\"66830130900\";",
+            3
+          ],
+          [
+            "STR:MOD EPS:ISDN=\"66190170309\", PROV=TRUE, AMBRMAXUL=200000000, AMBRMAXDL=1024000000;MOD OPTGPRS:ISDN=\"66190170309\", PROV=ADDPDPCNTX, APN_TYPE=EPS_APN, APNTPLID=1, DEFAULTCFGFLAG=TRUE, EPS_QOSTPLID=4, PDPTYPE=IPV4, ADDIND=DYNAMIC, VPLMN=FALSE, CHARGE=NORMAL;MOD DIAMRRS:ISDN=\"66190170309\", PROV=TRUE, DIAMNODETPL_ID=104;MOD VSRR:ISDN=\"66190170309\", PROV=TRUE, TPLTYPE=VLR, TPLID=104;MOD VSRR:ISDN=\"66190170309\", PROV=TRUE, TPLTYPE=SGSN, TPLID=104;",
+            3
+          ],
+          [
+            "STR:MOD PLMNRSZI:ISDN=\"66190170309\", PROV=FALSE;MOD RSZI:ISDN=\"66190170309\", RROPTION=ALL_PLMNS;",
+            3
+          ],
+          [
+            "STR:MOD EPS:ISDN=\"66830130900\", PROV=TRUE, AMBRMAXUL=200000000, AMBRMAXDL=1024000000;MOD OPTGPRS:ISDN=\"66830130900\", PROV=ADDPDPCNTX, APN_TYPE=EPS_APN, APNTPLID=1, DEFAULTCFGFLAG=TRUE, EPS_QOSTPLID=4, PDPTYPE=IPV4, ADDIND=DYNAMIC, VPLMN=FALSE, CHARGE=NORMAL;MOD DIAMRRS:ISDN=\"66830130900\", PROV=TRUE, DIAMNODETPL_ID=104;MOD VSRR:ISDN=\"66830130900\", PROV=TRUE, TPLTYPE=VLR, TPLID=104;MOD VSRR:ISDN=\"66830130900\", PROV=TRUE, TPLTYPE=SGSN, TPLID=104;",
+            2
+          ],
+          [
+            "STR:MOD PLMNRSZI:ISDN=\"66190010050\", PROV=FALSE;MOD RSZI:ISDN=\"66190010050\", RROPTION=ALL_PLMNS;",
+            1
+          ],
+          [
+            "STR:MOD EPS:ISDN=\"66190010022\", PROV=FALSE;MOD OPTGPRS:ISDN=\"66190010022\", PROV=RMVALLCNTX, APN_TYPE=EPS_APN;MOD VSRR:ISDN=\"66190010022\", PROV=TRUE, TPLTYPE=VLR, TPLID=103;MOD VSRR:ISDN=\"66190010022\", PROV=TRUE, TPLTYPE=SGSN, TPLID=103;",
+            1
+          ],
+          [
+            "STR:MOD PLMNRSZI:ISDN=\"66190010013\", PROV=FALSE;MOD RSZI:ISDN=\"66190010013\", RROPTION=ALL_PLMNS;",
+            1
+          ],
+          [
+            "STR:MOD PLMNRSZI:ISDN=\"66190010022\", PROV=FALSE;MOD RSZI:ISDN=\"66190010022\", RROPTION=ALL_PLMNS;",
+            1
+          ],
+          [
+            "STR:MOD EPS:ISDN=\"66190070062\", PROV=FALSE;MOD OPTGPRS:ISDN=\"66190070062\", PROV=RMVALLCNTX, APN_TYPE=EPS_APN;MOD VSRR:ISDN=\"66190070062\", PROV=TRUE, TPLTYPE=VLR, TPLID=103;MOD VSRR:ISDN=\"66190070062\", PROV=TRUE, TPLTYPE=SGSN, TPLID=103;",
+            1
+          ]
+        ]
+      },
+      "GENERAL_20": {
+        "rows": 263,
+        "nulls": 223,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 829,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "DUMMY": {
+        "rows": 263,
+        "nulls": 263,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 0,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 0,
+        "distinct_capped": false,
+        "top_values": []
+      },
+      "ERROR_MESSAGE_ID": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 8,
+        "length_overflow": 0,
+        "min_numeric": 0.0,
+        "max_numeric": 20000003.0,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 3,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:0",
+            238
+          ],
+          [
+            "STR:3001",
+            23
+          ],
+          [
+            "STR:20000003",
+            2
+          ]
+        ]
+      },
+      "ERROR_MESSAGE": {
+        "rows": 263,
+        "nulls": 0,
+        "empties": 0,
+        "whitespace_only": 0,
+        "max_text_length": 255,
+        "length_overflow": 0,
+        "min_numeric": null,
+        "max_numeric": null,
+        "max_scale": 0,
+        "precision_overflow": 0,
+        "non_numeric_text": 0,
+        "min_date": null,
+        "max_date": null,
+        "distinct_count": 31,
+        "distinct_capped": false,
+        "top_values": [
+          [
+            "STR:Operation is successful",
+            112
+          ],
+          [
+            "STR:SUCCESS0002:Already existed, not changed",
+            65
+          ],
+          [
+            "STR:ERR3810:The subscriber is not EPS or not defined.",
+            27
+          ],
+          [
+            "STR:ERR3001:Subscriber not defined",
+            14
+          ],
+          [
+            "STR:Error java.lang.Exception: HLR PO Allow 4G : [0,Success CON Retry 1][0,Operation is successful][3001,ERR3001:Subscriber not defined]\n\tat com.png.WoUtil.request(WoUtil.java:3639)\n\tat com.huawei.www.bme.cbsinterface.woservices.WoServicsBindingImpl.workOrder",
+            7
+          ],
+          [
+            "STR:SUCCESS0001:Operation is successful",
+            5
+          ],
+          [
+            "STR:HLR Bar 4G, HLR Allow Domestic Roam : [0,Success CON Retry 1][0,Operation is successful][0,SUCCESS0002:Already existed, not changed] on 2026-06-05 00:13:50",
+            3
+          ],
+          [
+            "STR:HLR Bar 4G, HLR Allow Domestic Roam : [0,Success CON Retry 1][0,Operation is successful][0,SUCCESS0002:Already existed, not changed] on 2026-06-05 00:13:57",
+            3
+          ],
+          [
+            "STR:Error java.lang.Exception: HLR Bar 4G : [0,Success CON Retry 1][0,Operation is successful][3001,ERR3001:Subscriber not defined]\n\tat com.png.WoUtil.request(WoUtil.java:3639)\n\tat com.huawei.www.bme.cbsinterface.woservices.WoServicsBindingImpl.workOrder(WoSe",
+            2
+          ],
+          [
+            "STR:HLR Bar 4G, HLR Allow Domestic Roam : [0,Success CON Retry 1][0,Operation is successful][0,SUCCESS0002:Already existed, not changed] on 2026-06-05 00:14:39",
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "integrity": {
+    "normalised_event_id_unique": true,
+    "normalised_event_id_distinct": 263,
+    "parent_references": 223,
+    "parent_references_missing_target": 123,
+    "parent_reference_missing_samples": [
+      "1",
+      "11275905",
+      "11275912",
+      "11275945",
+      "11275962",
+      "11276026",
+      "11276027",
+      "11276068",
+      "11276095",
+      "11276165",
+      "11276166",
+      "11276175",
+      "11276179",
+      "11276195",
+      "11276209",
+      "11276216",
+      "11276217",
+      "11276218",
+      "11276233",
+      "11276247"
+    ],
+    "date_range_by_column": {
+      "LAST_MODIFIED": {
+        "min": "2026-06-05 00:00:19",
+        "max": "2026-06-05 00:15:10"
+      },
+      "PERIOD_END_DATE": {
+        "min": "2026-06-05 00:00:20",
+        "max": "2026-06-05 00:15:10"
+      }
+    }
+  }
+}

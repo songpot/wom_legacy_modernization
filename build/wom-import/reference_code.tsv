@@ -1,0 +1,254 @@
+60038	135	2010-09-29 09:02:51	HLR_List	HLR List	HLR List	1	200	0
+60038	185	2010-09-29 09:02:49	HLR_Add_KI	HLR Add KI	HLR Add KI	1	200	0
+60038	711	2022-10-20 09:02:39	UDM RMV HHSSSUB	UDM RMV HHSSSUB	UDM RMV HHSSSUB	1	700	0
+60038	339	2010-09-29 09:02:39	WOM ChangeGroupStatus	WOM ChangeGroupStatus	WOM ChangeGroupStatus	1	500	0
+60038	1	2010-09-29 09:02:22	ADD_BALANCE	Add Balance	Add Balance	1	100	0
+60038	2	2010-09-29 09:02:23	DEDUCT_BALANCE	Deduct Balance	Deduct Balance	1	100	0
+60038	3	2010-09-29 09:02:24	UPDATE_BALANCE	Update Balance	Update Balance	1	100	0
+60038	100	2010-09-29 09:02:25	CHARGE_ROLLBACK	Charge Rollback	Charge Rollback	1	100	0
+60038	101	2010-09-29 09:02:26	CHARGE_BASIC_SERVICE	Charge Basic Service	Charge Basic Service	1	100	0
+60038	102	2010-09-29 09:02:27	CHARGE_VALUE_ADDED_SERVICE	Charge Value Added Service	Charge Value Added Service	1	100	0
+60038	120	2010-09-29 09:02:28	TRANSFER	Transfer	Transfer	1	100	0
+60038	138	2010-09-29 09:02:29	HLR_LOGIN	HLR Login	HLR Login	1	200	0
+60038	139	2010-09-29 09:02:29	HLR_LOGOUT	HLR Logout	HLR Logout	1	200	0
+60038	140	2010-09-29 09:02:29	HLR_FIRST_ACTIVATION	HLR First Activation	HLR First Activation	1	200	0
+60038	141	2010-09-29 09:02:30	HLR_ACTIVATE	HLR Activate	HLR Activate	1	200	0
+60038	142	2010-09-29 09:02:31	HLR_MULTI_SIM	HLR Muli Sim	HLR Muli Sim	1	200	0
+60038	143	2010-09-29 09:02:32	HLR_CHANGE_MSIDN	HLR Change MSISDN	HLR Change MSISDN	1	200	0
+60038	144	2010-09-29 09:02:33	HLR_CHANGE_IMSI	HLR Change IMSI	HLR Change IMSI	1	200	0
+60038	145	2010-09-29 09:02:34	HLR_TERMINATE_BY_MSISDN	HLR Terminate By MSISDN	HLR Terminate By MSISDN	1	200	0
+60038	146	2010-09-29 09:02:35	HLR_TERMINATE_BY_IMSI	HLR Terminate By IMSI	HLR Terminate By IMSI	1	200	0
+60038	147	2010-09-29 09:02:36	HLR_PRE_PROVISIONING	HLR Pre Provisioning	HLR Pre Provisioning	1	200	0
+60038	148	2010-09-29 09:02:37	HLR_FIRST_ACTIVATION_TOURISH	HLR  First Activation Tourish	HLR First Activation Tourish	1	200	0
+60038	149	2010-09-29 09:02:38	HLR_Active_Suspend_L1	HLR Active -> Suspend L1	HLR Active -> Suspend L1	1	200	0
+60038	150	2010-09-29 09:02:39	HLR_Suspend_L1_Suspend_L2	HLR Suspend L1 -> Suspend L2	HLR Suspend L1 -> Suspend L2	1	200	0
+60038	151	2010-09-29 09:02:40	HLR_Bar_IR_Voice_SMS	HLR Bar IR Voice SMS	HLR Bar IR	1	200	0
+60038	152	2010-09-29 09:02:41	HLR_Allow_IR_Voice_SMS	HLR Allow IR Voice SMS	HLR Allow IR	1	200	0
+60038	153	2010-09-29 09:02:42	HLR_Bar_IR_Data	HLR Bar IR Voice Data	HLR Bar IR	1	200	0
+60038	154	2010-09-29 09:02:43	HLR_Allow_IR_Data	HLR Allow IR Voice Data	HLR Allow IR	1	200	0
+60038	155	2010-09-29 09:02:44	HLR_Suspend_L2_Active	HLR Suspend L2 -> Active	HLR Suspend L2 -> Active	1	200	0
+60038	156	2010-09-29 09:02:45	HLR_Deactivate_Active	HLR Deactivate -> Active	HLR Deactivate -> Active	1	200	0
+60038	157	2010-09-29 09:02:46	HLR_Terminate_Active	HLR Terminate -> Active	HLR Terminate -> Active	1	200	0
+60038	158	2010-09-29 09:02:47	HLR_Locked_Active	HLR Locked -> Active	HLR Locked -> Active	1	200	0
+60038	159	2010-09-29 09:02:48	HLR_Bar_4G	HLR Bar 4G	HLR Bar 4G	1	200	0
+60038	160	2010-09-29 09:02:49	HLR_Allow_4G	HLR Allow 4G	HLR Allow 4G	1	200	0
+60038	161	2010-09-29 09:02:50	HLR_Bar_3G	HLR Bar 3G	HLR Bar 3G	1	200	0
+60038	162	2010-09-29 09:02:51	HLR_Allow_3G	HLR Allow 3G	HLR Allow 3G	1	200	0
+60038	163	2010-09-29 09:02:51	HLR_Bar_Data	HLR Bar Data	HLR Bar Data	1	200	0
+60038	164	2010-09-29 09:02:51	HLR_Allow_Data	HLR Allow Data	HLR Allow Data	1	200	0
+60038	165	2010-09-29 09:02:51	HLR_Bar_Incomming	HLR Bar Incomming	HLR Bar Incomming	1	200	0
+60038	166	2010-09-29 09:02:51	HLR_Allow_Incomming	HLR Allow Incomming	HLR Allow Incomming	1	200	0
+60038	167	2010-09-29 09:02:51	HLR_Bar_Outgoing	HLR Bar Outgoing	HLR Bar Outgoing	1	200	0
+60038	168	2010-09-29 09:02:51	HLR_Allow_Outgoing	HLR Allow Outgoing	HLR Allow Outgoing	1	200	0
+60038	169	2010-09-29 09:02:51	HLR_Bar_SMS_Incomming	HLR Bar SMS Incomming	HLR Bar SMS Incomming	1	200	0
+60038	170	2010-09-29 09:02:51	HLR_Allow_SMS_Incomming	HLR Allow SMS Incomming	HLR Allow SMS Incomming	1	200	0
+60038	171	2010-09-29 09:02:51	HLR_Bar_SMS_Outgoing	HLR Bar SMS Outgoing	HLR Bar SMS Outgoing	1	200	0
+60038	172	2010-09-29 09:02:51	HLR_Allow_SMS_Outgoing	HLR Allow SMS Outgoing	HLR Allow SMS Outgoing	1	200	0
+60038	173	2010-09-29 09:02:51	HLR_Bar_IR	HLR Bar IR	HLR Bar IR	1	200	0
+60038	174	2010-09-29 09:02:51	HLR_Allow_IR	HLR Allow IR	HLR Allow IR	1	200	0
+60038	175	2010-09-29 09:02:51	HLR_Bar_IDD	HLR Bar IDD	HLR Bar IDD	1	200	0
+60038	176	2010-09-29 09:02:51	HLR_Allow_IDD	HLR Allow IDD	HLR Allow IDD	1	200	0
+60038	177	2010-09-29 09:02:51	HLR_Bar_3Province_Southern	HLR Bar 3Province Southern	HLR Bar 3Province Southern	1	200	0
+60038	178	2010-09-29 09:02:51	HLR_Allow_3Province_Southern	HLR Allow 3Province Southern	HLR Allow 3Province Southern	1	200	0
+60038	179	2010-09-29 09:02:51	HLR_Change_Template	HLR Change Template	HLR Change Template	1	200	0
+60038	136	2010-09-29 09:02:51	HLR_Allow_Call_Waiting	HLR_Allow_Call_Waiting	HLR_Allow_Call_Waiting	1	200	0
+60038	137	2010-09-29 09:02:51	HLR_Bar_Call_Waiting	HLR_Bar_Call_Waiting	HLR_Bar_Call_Waiting	1	200	0
+60038	199	2010-09-29 09:02:51	HLR_UnKnown	HLR UnKnown	HLR UnKnown	1	200	0
+60038	180	2010-09-29 09:02:36	SCG_SUBSCRIBE_PRODUCT	SCG Subscribe Product	SCG Subscribe Product	1	300	0
+60038	181	2010-09-29 09:02:37	SCG_UNSUBSCRIBE_PRODUCT	SCG UnSubscribe Product	SCG UnSubscribe Product	1	300	0
+60038	182	2010-09-29 09:02:37	SCG_SY	SCG SY	SCG SY	1	300	0
+60038	200	2010-09-29 09:02:22	OCS Create Subscriber	OCS Create Subscriber	OCS Create Subscriber	1	400	0
+60038	201	2010-09-29 09:02:23	OCS Update Account	OCS Update Account	OCS Update Account	1	400	0
+60038	202	2010-09-29 09:02:24	OCS Preactive	OCS Preactive	OCS Preactive	1	400	0
+60038	203	2010-09-29 09:02:25	OCS Subscriber Activate	OCS Subscriber Activate	OCS Subscriber Activate	1	400	0
+60038	204	2023-08-11 15:39:06	OCS Create CUG	OCS Create CUG	OCS Create CUG	1	400	0
+60038	205	2010-09-29 09:02:27	OCS Suspend L1 -> Suspend L2	OCS Suspend L1 -> Suspend L2	OCS Suspend L1 -> Suspend L2	1	400	0
+60038	206	2010-09-29 09:02:28	OCS Suspend L2 -> Deactivate	OCS Suspend L2 -> Deactivate	OCS Suspend L2 -> Deactivate	1	400	0
+60038	207	2010-09-29 09:02:29	OCS Deactivate -> Terminate	OCS Deactivate -> Terminate	OCS Deactivate -> Terminate	1	400	0
+60038	208	2010-09-29 09:02:30	OCS Deactivate	OCS Deactivate	OCS Deactivate	1	400	0
+60038	209	2010-09-29 09:02:31	OCS Suspend L1 -> Active	OCS Suspend L1 -> Active	OCS Suspend L1 -> Active	1	400	0
+60038	210	2010-09-29 09:02:32	OCS Suspend L2 -> Active	OCS Suspend L2 -> Active	OCS Suspend L2 -> Active	1	400	0
+60038	211	2010-09-29 09:02:33	OCS Deactivate -> Active	OCS Deactivate -> Active	OCS Deactivate -> Active	1	400	0
+60038	212	2010-09-29 09:02:34	OCS Terminate -> Active	OCS Terminate -> Active	OCS Terminate -> Active	1	400	0
+60038	213	2010-09-29 09:02:35	OCS Locked -> Active	OCS Locked -> Active	OCS Locked -> Active	1	400	0
+60038	214	2010-09-29 09:02:36	OCS SO Activation	OCS SO Activation	OCS SO Activation	1	400	0
+60038	215	2010-09-29 09:02:37	OCS SO RC Success	OCS SO RC Success	OCS SO RC Success	1	400	0
+60038	216	2010-09-29 09:02:38	OCS BalancetoValid	OCS BalancetoValid	OCS BalancetoValid	1	400	0
+60038	217	2010-09-29 09:02:39	OCS ChangeSubValidity	OCS ChangeSubValidity	OCS ChangeSubValidity	1	400	0
+60038	218	2010-09-29 09:02:39	OCS Recharge	OCS Recharge	OCS Recharge	1	400	0
+60038	219	2023-08-11 08:33:50	OCS Change Account CreditLimit	OCS Change Account CreditLimit	OCS Change Account CreditLimit	1	400	0
+60038	220	2010-09-29 09:02:39	OCS Unlock Voucher	OCS Unlock Voucher	OCS Unlock Voucher	1	400	0
+60038	221	2010-09-29 09:02:39	OCS FeeDeduction	OCS FeeDeduction	OCS FeeDeduction	1	400	0
+60038	222	2010-09-29 09:02:39	OCS ChangeConsumptionLimit	OCS ChangeConsumptionLimit	OCS ChangeConsumptionLimit	1	400	0
+60038	223	2010-09-29 09:02:39	OCS ChangeSubPaymentMode	OCS ChangeSubPaymentMode	OCS ChangeSubPaymentMode	1	400	0
+60038	224	2010-09-29 09:02:39	OCS ChangeSubOffering	OCS ChangeSubOffering	OCS ChangeSubOffering	1	400	0
+60038	225	2010-09-29 09:02:39	OCS ChangeSubInfo	OCS ChangeSubInfo	OCS ChangeSubInfo	1	400	0
+60038	226	2010-09-29 09:02:39	OCS ChangeSubStatus	OCS ChangeSubStatus	OCS ChangeSubStatus	1	400	0
+2000	1	1997-04-21 12:01:09	AUTO	Auto	Auto Mode	1	0	0
+2000	2	1997-04-21 12:01:09	FIX	Fix	Fix Mode	1	0	0
+2000	3	1997-04-21 12:01:09	TEMP TO AUTO	Temp To Auto	Temp Mode To Auto Mode	1	0	0
+2001	-1	2018-05-08 11:05:16	Any *	Any *	Any *	1	0	0
+2001	1	1997-04-21 12:01:09	Event	Event	Event	1	0	0
+2000	4	2018-05-07 13:38:06	TEMP TO FIX	Temp To Fix	Temp Mode To Auto Mode	1	0	0
+14	-1	1980-01-01 23:59:00	Disable	งดใช้งาน	งดใช้งาน	1	\N	\N
+14	1	1980-01-01 23:59:00	Active	ใช้งาน	ใช้งาน	1	\N	\N
+25	1	2018-05-04 12:01:34	RTC Credit	RTC Credit	RTC Credit	1	\N	\N
+24	-1	1980-01-01 23:59:00	Hide	ซ่อน	ซ่อน	1	\N	\N
+24	1	1980-01-01 23:59:00	Show	แสดง	แสดง	1	\N	\N
+65	-2	2020-07-06 12:07:15	QUEUE_EVENT	Queue	Queue event	1	0	0
+65	-1	1997-07-29 11:40:03	PROCESS_EVENT	Process	Process event	1	0	0
+65	0	1997-07-29 11:40:03	SUCCESS_EVENT	Success	Success event	1	0	0
+65	1	1997-07-29 11:40:03	ERROR_EVENT	Error	Error event	1	0	0
+2002	1	2018-05-14 09:18:50	Amount	Amount	Amount	1	\N	\N
+2002	2	2018-05-14 09:19:12	Percent	Percent	Percent	1	\N	\N
+438	0	2000-05-18 11:30:21	ENTERED	Entered	The payment has been entered but not applied	1	0	0
+438	1	2000-05-18 11:30:21	APPLIED	Applied	The payment has been applied	1	0	0
+438	2	2000-05-18 11:30:22	REJECTED	Rejected	The payment has been rejected	1	0	0
+438	3	2000-05-18 11:30:22	FUTURE_DATED	Future Dated	The payment has a received date in the future and is not yet applied	1	0	0
+425	1	2002-10-05 15:08:41	MISSING_SIGNATURE	Missing signature	The signature was missing from the cheque/credit card	0	0	0
+425	2	2002-09-12 16:58:21	INSUFFICIENT_FUNDS	Insufficient Funds	Payment rejected due to insufficient funds	1	0	0
+425	3	2002-10-05 15:08:41	CREDIT_LIMIT_EXCEEDED	Credit limit exceeded	Inadequate credit in the account	0	0	0
+20034	1	1999-08-06 09:41:16	SYNCHRONOUS EVENT	Synchronous Event	Synchronous Event	1	0	0
+20034	2	1999-08-06 09:41:16	ASYNCHRONOUS EVENT	Asynchronous Event	Asynchronous Event	1	0	0
+20034	3	1999-08-06 09:41:16	NOTIFY EVENT	Notify Event	Notify Event	1	0	0
+60038	905	2022-10-20 09:02:39	PCF UpdateSubscriber5g	PCF UpdateSubscriber5g	PCF UpdateSubscriber5g	1	900	0
+60038	227	2010-09-29 09:02:39	OCS ChangeSubOwnership	OCS ChangeSubOwnership	OCS ChangeSubOwnership	1	400	0
+60038	228	2010-09-29 09:02:39	OCS TransferBalance	OCS TransferBalance	OCS TransferBalance	1	400	0
+60038	229	2010-09-29 09:02:39	OCS Adjustment	OCS Adjustment	OCS Adjustment	1	400	0
+60038	230	2010-09-29 09:02:39	OCS ChangeOfferingProperty	OCS ChangeOfferingProperty	OCS ChangeOfferingProperty	1	400	0
+60038	231	2010-09-29 09:02:39	OCS AddGroupMember	OCS AddGroupMember	OCS AddGroupMember	1	400	0
+60038	232	2010-09-29 09:02:39	OCS DelGroupMember	OCS DelGroupMember	OCS DelGroupMember	1	400	0
+60038	233	2010-09-29 09:02:39	OCS ChangeSubIdentity	OCS ChangeSubIdentity	OCS ChangeSubIdentity	1	400	0
+60038	234	2010-09-29 09:02:39	OCS ChangeTaxExemption	OCS ChangeTaxExemption	OCS ChangeTaxExemption	1	400	0
+60038	235	2010-09-29 09:02:39	OCS ChangeGroupMemberOffering	OCS ChangeGroupMemberOffering	OCS ChangeGroupMemberOffering	1	400	0
+60038	301	2010-09-29 09:02:39	WOM CreateSubscriber	WOM CreateSubscriber	WOM CreateSubscriber	1	500	0
+60038	302	2010-09-29 09:02:39	WOM SubDeactivation	WOM SubDeactivation	WOM SubDeactivation	1	500	0
+60038	303	2010-09-29 09:02:39	WOM ChangeSubIdentity	WOM ChangeSubIdentity	WOM ChangeSubIdentity	1	500	0
+60038	304	2010-09-29 09:02:39	WOM SubActivation	WOM SubActivation	WOM SubActivation	1	500	0
+60038	305	2010-09-29 09:02:39	WOM ChangeSubOwnership	WOM ChangeSubOwnership	WOM ChangeSubOwnership	1	500	0
+60038	306	2010-09-29 09:02:39	WOM ChangeSubStatus	WOM ChangeSubStatus	WOM ChangeSubStatus	1	500	0
+60038	307	2010-09-29 09:02:39	WOM ChangeSubValidity	WOM ChangeSubValidity	WOM ChangeSubValidity	1	500	0
+60038	308	2010-09-29 09:02:39	WOM BalanceToValid	WOM BalanceToValid	WOM BalanceToValid	1	500	0
+60038	309	2010-09-29 09:02:39	WOM ChangeSubOffering	WOM ChangeSubOffering	WOM ChangeSubOffering	1	500	0
+60038	310	2010-09-29 09:02:39	WOM	WOM	WOM	1	500	0
+60038	311	2010-09-29 09:02:39	WOM TransferBalance	WOM TransferBalance	WOM TransferBalance	1	500	0
+60038	312	2010-09-29 09:02:39	WOM	WOM	WOM	1	500	0
+60038	313	2010-09-29 09:02:39	WOM Recharge	WOM Recharge	WOM Recharge	1	500	0
+60038	314	2010-09-29 09:02:39	WOM 	WOM 	WOM 	1	500	0
+60038	315	2010-09-29 09:02:39	WOM	WOM	WOM	1	500	0
+60038	316	2010-09-29 09:02:39	WOM RechargeRollBack	WOM RechargeRollBack	WOM RechargeRollBack	1	500	0
+60038	317	2010-09-29 09:02:39	WOM FeeDeduction	WOM FeeDeduction	WOM FeeDeduction	1	500	0
+60038	318	2010-09-29 09:02:39	WOM QueryCustomerInfo	WOM QueryCustomerInfo	WOM QueryCustomerInfo	1	500	0
+60038	319	2010-09-29 09:02:39	WOM Adjustment	WOM Adjustment	WOM Adjustment	1	500	0
+60038	320	2010-09-29 09:02:39	WOM ChangeSubInfo	WOM ChangeSubInfo	WOM ChangeSubInfo	1	500	0
+60038	321	2010-09-29 09:02:39	WOM ChangeCreditLimit	WOM ChangeCreditLimit	WOM ChangeCreditLimit	1	500	0
+60038	322	2010-09-29 09:02:39	WOM ChangeSubPaymentMode	WOM ChangeSubPaymentMode	WOM ChangeSubPaymentMode	1	500	0
+60038	323	2010-09-29 09:02:39	WOM Add MSISDN to FN Group	WOM Add MSISDN to FN Group	WOM Add MSISDN to FN Group	1	500	0
+60038	324	2010-09-29 09:02:39	WOM Remove MSISDN from FN Group	WOM Remove MSISDN from FN Group	WOM Remove MSISDN from FN Group	1	500	0
+60038	325	2010-09-29 09:02:39	WOM Create CUG	WOM Create CUG	WOM Create CUG	1	500	0
+60038	326	2010-09-29 09:02:39	WOM Delete CUG	WOM Delete CUG	WOM Delete CUG	1	500	0
+60038	327	2010-09-29 09:02:39	WOM Add MSISDN to CUG	WOM Add MSISDN to CUG	WOM Add MSISDN to CUG	1	500	0
+60038	328	2010-09-29 09:02:39	WOM Remove MSISDN from CUG	WOM Remove MSISDN from CUG	WOM Remove MSISDN from CUG	1	500	0
+60038	329	2010-09-29 09:02:39	WOM ChangeGroupOffering	WOM ChangeGroupOffering	WOM ChangeGroupOffering	1	500	0
+60038	330	2010-09-29 09:02:39	WOM Delete Pool Usage	WOM Delete Pool Usage	WOM Delete Pool Usage	1	500	0
+60038	331	2010-09-29 09:02:39	WOM ChangeRscRelation	WOM ChangeRscRelation	WOM ChangeRscRelation	1	500	0
+60038	332	2010-09-29 09:02:39	WOM Remove MSISDN from Pool Usage	WOM Remove MSISDN from Pool Usage	WOM Remove MSISDN from Pool Usage	1	500	0
+60038	333	2010-09-29 09:02:39	WOM ChangeOfferingProperty	WOM ChangeOfferingProperty	WOM ChangeOfferingProperty	1	500	0
+60038	334	2010-09-29 09:02:39	WOM ChangeSubStatus	WOM ChangeSubStatus	WOM ChangeSubStatus	1	500	0
+60038	335	2010-09-29 09:02:39	WOM QueryBalance	WOM QueryBalance	WOM QueryBalance	1	500	0
+60038	336	2010-09-29 09:02:39	WOM ChangeCustInfo	WOM ChangeCustInfo	WOM ChangeCustInfo	1	500	0
+60038	337	2010-09-29 09:02:39	WOM ChangePayRelation	WOM ChangePayRelation	WOM ChangePayRelation	1	500	0
+60038	338	2010-09-29 09:02:39	WOM ChangeGroupMemberOffering	WOM ChangeGroupMemberOffering	WOM ChangeGroupMemberOffering	1	500	0
+60038	400	2010-09-29 09:02:39	WOM_Bar_Data	WOM Bar Data	WOM Bar Data	1	500	0
+60038	401	2010-09-29 09:02:39	WOM_Allow_Data	WOM Allow Data	WOM Allow Data	1	500	0
+60038	402	2010-09-29 09:02:39	WOM_Bar_Incomming	WOM Bar Incomming	WOM Bar Incomming	1	500	0
+60038	403	2010-09-29 09:02:39	WOM_Allow_Incomming	WOM Allow Incomming	WOM Allow Incomming	1	500	0
+60038	404	2010-09-29 09:02:39	WOM_Bar_Outgoing	WOM Bar Outgoing	WOM Bar Outgoing	1	500	0
+60038	405	2010-09-29 09:02:39	WOM_Allow_Outgoing	WOM Allow Outgoing	WOM Allow Outgoing	1	500	0
+60038	406	2010-09-29 09:02:39	WOM_Bar_SMS_Incomming	WOM Bar SMS Incomming	WOM Bar SMS Incomming	1	500	0
+60038	407	2010-09-29 09:02:39	WOM_Allow_SMS_Incomming	WOM Allow SMS Incomming	WOM Allow SMS Incomming	1	500	0
+60038	408	2010-09-29 09:02:39	WOM_Bar_SMS_Outgoing	WOM Bar SMS Outgoing	WOM Bar SMS Outgoing	1	500	0
+60038	409	2010-09-29 09:02:39	WOM_Allow_SMS_Outgoing	WOM Allow SMS Outgoing	WOM Allow SMS Outgoing	1	500	0
+60038	410	2010-09-29 09:02:39	WOM_Bar_IR	WOM Bar IR	WOM Bar IR	1	500	0
+60038	708	2022-10-20 09:02:39	UDM MOD HHSSTN	UDM MOD HHSSTN	UDM MOD HHSSTN	1	700	0
+60038	709	2022-10-20 09:02:39	UDM MOD HHSSIMSI	UDM MOD HHSSIMSI	UDM MOD HHSSIMSI	1	700	0
+60038	710	2022-10-20 09:02:39	UDM MOD HSUBID	UDM MOD HSUBID	UDM MOD HSUBID	1	700	0
+60038	183	2010-09-29 09:02:48	HLR_Bar_5G	HLR Bar 5G	HLR Bar 5G	1	200	0
+60038	184	2010-09-29 09:02:49	HLR_Allow_5G	HLR Allow 5G	HLR Allow 5G	1	200	0
+60038	186	2010-09-29 09:02:49	HLR_Reset_SIM	HLR Reset SIM	HLR Reset SIM	1	200	0
+41	1	1997-04-21 12:01:09	Pre-provisiong	Pre-provisiong	Pre-provisiong	1	0	0
+41	2	1997-04-21 12:01:09	SubActivation	SubActivation	SubActivation	1	0	0
+41	3	1997-04-21 12:01:09	Add/Delete SO	Add/Delete SO	Add/Delete SO	1	0	0
+41	4	1997-04-21 12:01:09	Bar/Unbar Service HLR	Bar/Unbar Service HLR	Bar/Unbar Service HLR	1	0	0
+41	5	1997-04-21 12:01:09	Set APN	Set APN	Set APN	1	0	0
+41	6	1997-04-21 12:01:09	ChangeSubStatus	ChangeSubStatus	ChangeSubStatus	1	0	0
+41	7	1997-04-21 12:01:09	DelGroupMember	DelGroupMember	DelGroupMember	1	0	0
+44	-2	1997-04-21 12:01:09	Queue	Queue	Queue	1	0	0
+44	-1	1997-04-21 12:01:09	Process	Process	Process	1	0	0
+44	0	1997-04-21 12:01:09	Upload	Upload	Upload	1	0	0
+44	2	1997-04-21 12:01:09	Success	Success	Success	1	0	0
+44	3	1997-04-21 12:01:09	Error	Error	Error SO	1	0	0
+60038	411	2010-09-29 09:02:39	WOM_Allow_IR	WOM Allow IR	WOM Allow IR	1	500	0
+60038	412	2010-09-29 09:02:39	WOM_Bar_IDD	WOM Bar IDD	WOM Bar IDD	1	500	0
+60038	413	2010-09-29 09:02:39	WOM_Allow_IDD	WOM Allow IDD	WOM Allow IDD	1	500	0
+60038	414	2010-09-29 09:02:51	WOM_Bar_3Province_Southern	WOM Bar 3Province Southern	WOM Bar 3Province Southern	1	500	0
+60038	415	2010-09-29 09:02:51	WOM_Allow_3Province_Southern	WOM Allow 3Province Southern	WOM Allow 3Province Southern	1	500	0
+60038	416	2010-09-29 09:02:51	WOM_Bar_3G	WOM Bar 3G	WOM Bar 3G	1	500	0
+60038	417	2010-09-29 09:02:51	WOM_Allow_3G	WOM Allow 3G	WOM Allow 3G	1	500	0
+60038	418	2010-09-29 09:02:51	WOM_Bar_4G	WOM Bar 4G	WOM Bar 4G	1	500	0
+60038	419	2010-09-29 09:02:51	WOM_Allow_4G	WOM Allow 4G	WOM Allow 4G	1	500	0
+60038	500	2010-09-29 09:02:51	WOM_Nofify	WOM Nofify	WOM Nofify	1	600	0
+60038	601	2010-09-29 09:02:39	MOM CreateSubscriber	MOM CreateSubscriber	MOM CreateSubscriber	1	600	0
+60038	602	2010-09-29 09:02:39	MOM SubDeactivation	MOM SubDeactivation	MOM SubDeactivation	1	600	0
+60038	603	2010-09-29 09:02:39	MOM ChangeSubIdentity	MOM ChangeSubIdentity	MOM ChangeSubIdentity	1	600	0
+60038	604	2010-09-29 09:02:39	MOM SubActivation	MOM SubActivation	MOM SubActivation	1	600	0
+60038	605	2010-09-29 09:02:39	MOM ChangeSubOwnership	MOM ChangeSubOwnership	MOM ChangeSubOwnership	1	600	0
+60038	606	2010-09-29 09:02:39	MOM ChangeSubStatus	MOM ChangeSubStatus	MOM ChangeSubStatus	1	600	0
+60038	607	2010-09-29 09:02:39	MOM ChangeSubValidity	MOM ChangeSubValidity	MOM ChangeSubValidity	1	600	0
+60038	608	2010-09-29 09:02:39	MOM BalanceToValid	MOM BalanceToValid	MOM BalanceToValid	1	600	0
+60038	609	2010-09-29 09:02:39	MOM ChangeSubOffering	MOM ChangeSubOffering	MOM ChangeSubOffering	1	600	0
+60038	610	2010-09-29 09:02:39	MOM	MOM	MOM	1	600	0
+60038	611	2010-09-29 09:02:39	MOM TransferBalance	MOM TransferBalance	MOM TransferBalance	1	600	0
+60038	612	2010-09-29 09:02:39	MOM	MOM	MOM	1	600	0
+60038	613	2010-09-29 09:02:39	MOM Recharge	MOM Recharge	MOM Recharge	1	600	0
+60038	614	2010-09-29 09:02:39	MOM 	MOM 	MOM 	1	600	0
+60038	615	2010-09-29 09:02:39	MOM	MOM	MOM	1	600	0
+60038	616	2010-09-29 09:02:39	MOM RechargeRollBack	MOM RechargeRollBack	MOM RechargeRollBack	1	600	0
+60038	617	2010-09-29 09:02:39	MOM FeeDeduction	MOM FeeDeduction	MOM FeeDeduction	1	600	0
+60038	618	2010-09-29 09:02:39	MOM QueryCustomerInfo	MOM QueryCustomerInfo	MOM QueryCustomerInfo	1	600	0
+60038	619	2010-09-29 09:02:39	MOM Adjustment	MOM Adjustment	MOM Adjustment	1	600	0
+60038	620	2010-09-29 09:02:39	MOM ChangeSubInfo	MOM ChangeSubInfo	MOM ChangeSubInfo	1	600	0
+60038	621	2010-09-29 09:02:39	MOM ChangeCreditLimit	MOM ChangeCreditLimit	MOM ChangeCreditLimit	1	600	0
+60038	622	2010-09-29 09:02:39	MOM ChangeSubPaymentMode	MOM ChangeSubPaymentMode	MOM ChangeSubPaymentMode	1	600	0
+60038	623	2010-09-29 09:02:39	MOM Add MSISDN to FN Group	MOM Add MSISDN to FN Group	MOM Add MSISDN to FN Group	1	600	0
+60038	624	2010-09-29 09:02:39	MOM Remove MSISDN from FN Group	MOM Remove MSISDN from FN Group	MOM Remove MSISDN from FN Group	1	600	0
+60038	625	2010-09-29 09:02:39	MOM Create CUG	MOM Create CUG	MOM Create CUG	1	600	0
+60038	626	2010-09-29 09:02:39	MOM Delete CUG	MOM Delete CUG	MOM Delete CUG	1	600	0
+60038	627	2010-09-29 09:02:39	MOM Add MSISDN to CUG	MOM Add MSISDN to CUG	MOM Add MSISDN to CUG	1	600	0
+60038	628	2010-09-29 09:02:39	MOM Remove MSISDN from CUG	MOM Remove MSISDN from CUG	MOM Remove MSISDN from CUG	1	600	0
+60038	629	2010-09-29 09:02:39	MOM ChangeGroupOffering	MOM ChangeGroupOffering	MOM ChangeGroupOffering	1	600	0
+60038	630	2010-09-29 09:02:39	MOM Delete Pool Usage	MOM Delete Pool Usage	MOM Delete Pool Usage	1	600	0
+60038	631	2010-09-29 09:02:39	MOM ChangeRscRelation	MOM ChangeRscRelation	MOM ChangeRscRelation	1	600	0
+60038	632	2010-09-29 09:02:39	MOM Remove MSISDN from Pool Usage	MOM Remove MSISDN from Pool Usage	MOM Remove MSISDN from Pool Usage	1	600	0
+60038	633	2010-09-29 09:02:39	MOM ChangeOfferingProperty	MOM ChangeOfferingProperty	MOM ChangeOfferingProperty	1	600	0
+60038	634	2010-09-29 09:02:39	MOM ChangeSubStatus	MOM ChangeSubStatus	MOM ChangeSubStatus	1	600	0
+60038	635	2010-09-29 09:02:39	MOM QueryBalance	MOM QueryBalance	MOM QueryBalance	1	600	0
+60038	636	2010-09-29 09:02:39	MOM ChangeCustInfo	MOM ChangeCustInfo	MOM ChangeCustInfo	1	600	0
+60038	637	2010-09-29 09:02:39	MOM ChangePayRelation	MOM ChangePayRelation	MOM ChangePayRelation	1	600	0
+60038	638	2010-09-29 09:02:39	MOM ChangeGroupMemberOffering	MOM ChangeGroupMemberOffering	MOM ChangeGroupMemberOffering	1	600	0
+60038	701	2022-10-20 09:02:39	UDM MOD AMDATA	UDM MOD AMDATA	UDM MOD AMDATA	1	700	0
+60038	702	2022-10-20 09:02:39	UDM ADD SNSSAI	UDM ADD SNSSAI	UDM ADD SNSSAI	1	700	0
+60038	703	2022-10-20 09:02:39	UDM ADD SMDATA	UDM ADD SMDATA	UDM ADD SMDATA	1	700	0
+60038	704	2022-10-20 09:02:39	UDM MOD OPTGPRS	UDM MOD OPTGPRS	UDM MOD OPTGPRS	1	700	0
+60038	705	2022-10-20 09:02:39	UDM ADD HHSSSUB	UDM ADD HHSSSUB	UDM ADD HHSSSUB	1	700	0
+60038	706	2022-10-20 09:02:39	UDM RMV SMDATA	UDM RMV SMDATA	UDM RMV SMDATA	1	700	0
+60038	707	2022-10-20 09:02:39	UDM_RMV SNSSAI	UDM_RMV SNSSAI	UDM_RMV SNSSAI	1	700	0
+60038	801	2022-10-20 09:02:39	IMS MOD_MSR	IMS MOD_MSR	IMS MOD_MSR	1	800	0
+60038	802	2022-10-20 09:02:39	IMS ADD_DNAPTRREC	IMS ADD_DNAPTRREC	IMS ADD_DNAPTRREC	1	800	0
+60038	803	2022-10-20 09:02:39	IMS RMV_DNAPTRREC	IMS RMV_DNAPTRREC	IMS RMV_DNAPTRREC	1	800	0
+60038	804	2022-10-20 09:02:39	IMS MOD_DENSTN	IMS MOD_DENSTN	IMS MOD_DENSTN	1	800	0
+60038	901	2022-10-20 09:02:39	PCF AddSubscriber	PCF AddSubscriber	PCF AddSubscriber	1	900	0
+60038	902	2022-10-20 09:02:39	PCF SubscribeService	PCF SubscribeService	PCF SubscribeService	1	900	0
+60038	903	2022-10-20 09:02:39	PCF UnSubscribeService	PCF UnSubscribeService	PCF UnSubscribeService	1	900	0
+60038	904	2022-10-20 09:02:39	PCF DelSubscriber	PCF DelSubscriber	PCF DelSubscriber	1	900	0
+60038	999	2010-09-29 09:02:51	UnKnown	UnKnown	UnKnown	1	200	0

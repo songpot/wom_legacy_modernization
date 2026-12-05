@@ -2,20 +2,31 @@
 
 import { EditOutlined } from "@ant-design/icons";
 import { App, Button, Input, Select } from "antd";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import {
-  REFERENCE_CODES,
-  REFERENCE_TYPES,
-  type ReferenceCodeRow,
-} from "@/mocks/reference-data";
+import { formatBuddhistDateTime } from "@/lib/datetime";
+import { errorMessage, womGet, womPost, womPut } from "@/lib/wom-api";
+import type { Page, ReferenceCodeDto, ReferenceTypeDto } from "@/lib/wom-api";
 
 const { TextArea } = Input;
+
+interface ReferenceCodeRow {
+  key: string;
+  referenceTypeId: number;
+  referenceType: string;
+  referenceCode: string;
+  fullName: string;
+  shortName: string;
+  detail: string;
+  childAttributeTypeId: number | null;
+  lastModified: string;
+  enabled: boolean;
+}
 
 interface CodeDraft {
   fullName: string;
@@ -40,25 +51,65 @@ type FormState =
 
 export default function ReferenceCodePage() {
   const { message } = App.useApp();
-  const [typeDraft, setTypeDraft] = useState<string | null>("EVENT_CLASS");
+  const [typeDraft, setTypeDraft] = useState<number | null>(null);
   const [codeDraft, setCodeDraft] = useState("");
-  const [filters, setFilters] = useState<{ type: string | null; code: string }>({
+  const [filters, setFilters] = useState<{ type: number | null; code: string }>({
     type: null,
     code: "",
   });
   const [formState, setFormState] = useState<FormState>(null);
+  const [types, setTypes] = useState<ReferenceTypeDto[]>([]);
+  const [rows, setRows] = useState<ReferenceCodeRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const typeOptions = REFERENCE_TYPES.map((row) => ({ value: row.typeLabel, label: row.typeLabel }));
+  useEffect(() => {
+    womGet<Page<ReferenceTypeDto>>("reference-types", { page: 0, size: 100 })
+      .then((page) => setTypes(page.items))
+      .catch((error: unknown) => message.error(errorMessage(error)));
+  }, [message]);
 
-  const rows = useMemo(() => {
-    return REFERENCE_CODES.filter((row) => {
-      if (filters.type && row.referenceType !== filters.type) return false;
-      if (filters.code && !row.referenceCode.toLowerCase().includes(filters.code.toLowerCase())) {
-        return false;
-      }
-      return true;
-    });
-  }, [filters]);
+  const typeName = (typeId: number | null) =>
+    types.find((item) => item.typeId === typeId)?.typeLabel ?? "";
+
+  const load = useCallback(async (next: { type: number | null; code: string }) => {
+    setLoading(true);
+    try {
+      const page = await womGet<Page<ReferenceCodeDto>>("reference-codes", {
+        referenceTypeId: next.type,
+        codeLabel: next.code,
+        page: 0,
+        size: 100,
+      });
+      setRows(
+        page.items.map((item) => ({
+          key: `${item.referenceTypeId}-${item.referenceCode}`,
+          referenceTypeId: item.referenceTypeId,
+          referenceType: typeName(item.referenceTypeId),
+          referenceCode: String(item.referenceCode),
+          fullName: item.fullName,
+          shortName: item.shortName,
+          detail: item.detail,
+          childAttributeTypeId: item.childAttributeTypeId,
+          lastModified: formatBuddhistDateTime(item.lastModified),
+          enabled: item.enabled,
+        })),
+      );
+      setTotal(page.total);
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [message, types]);
+
+  useEffect(() => {
+    void load(filters);
+  }, [filters, load]);
 
   const updateDraft = (patch: Partial<CodeDraft>) => {
     setFormState((current) => (current ? { ...current, draft: { ...current.draft, ...patch } } : current));
@@ -73,15 +124,47 @@ export default function ReferenceCodePage() {
     setFormState({ mode: "add", draft: { ...EMPTY_DRAFT } });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formState) return;
     if (!formState.draft.fullName.trim() || !formState.draft.shortName.trim()) {
       message.warning("Full Name and Short Name are required.");
       return;
     }
-    message.success("Mock save — reference codes are not persisted in this UI mockup.");
-    setFormState(null);
+    if (formState.mode === "add" && !typeDraft) {
+      message.warning("กรุณาเลือก Reference Type");
+      return;
+    }
+    const childText = formState.draft.childAttributeCode.trim();
+    const body = {
+      referenceTypeId: formState.mode === "add" ? typeDraft : formState.row.referenceTypeId,
+      fullName: formState.draft.fullName.trim(),
+      shortName: formState.draft.shortName.trim(),
+      detail: formState.draft.detail,
+      childAttributeTypeId: childText ? Number(childText) : null,
+      enabled: formState.draft.enable === "Enable",
+    };
+    setSaving(true);
+    try {
+      if (formState.mode === "add") {
+        await womPost<ReferenceCodeDto>("reference-codes", body);
+        message.success("บันทึก Reference Code เรียบร้อย");
+      } else {
+        await womPut<ReferenceCodeDto>(
+          `reference-codes/${formState.row.referenceTypeId}/${formState.row.referenceCode}`,
+          body,
+        );
+        message.success("แก้ไข Reference Code เรียบร้อย");
+      }
+      setFormState(null);
+      await load(filters);
+    } catch (error) {
+      message.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const typeOptions = types.map((row) => ({ value: row.typeId, label: row.typeLabel }));
 
   return (
     <EventInfoLayout breadcrumb="Base Info / Reference Code" title="รหัสอ้างอิง">
@@ -100,6 +183,7 @@ export default function ReferenceCodePage() {
                 options={typeOptions}
                 placeholder="-- เลือก --"
                 showSearch
+                optionFilterProp="label"
                 size="small"
                 style={{ width: "100%" }}
                 value={typeDraft}
@@ -132,7 +216,10 @@ export default function ReferenceCodePage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} reference codes`} title="Reference Code">
+      <LegacyPanel
+        meta={`${total.toLocaleString("en-US")} reference codes${loading ? " · กำลังโหลด…" : ""}`}
+        title="Reference Code"
+      >
         <LegacyTable<ReferenceCodeRow>
           columns={[
             { title: "No", key: "no", width: 60, render: (_value, _row, index) => index + 1 },
@@ -170,7 +257,8 @@ export default function ReferenceCodePage() {
                         fullName: row.fullName,
                         shortName: row.shortName,
                         detail: row.detail,
-                        childAttributeCode: row.referenceCode,
+                        childAttributeCode:
+                          row.childAttributeTypeId === null ? "" : String(row.childAttributeTypeId),
                         enable: row.enabled ? "Enable" : "Disable",
                       },
                     })
@@ -180,7 +268,7 @@ export default function ReferenceCodePage() {
               ),
             },
           ]}
-          dataSource={[...rows]}
+          dataSource={rows}
           rowKey="key"
           testId="reference-code-table"
         />
@@ -190,7 +278,12 @@ export default function ReferenceCodePage() {
         <LegacyFormOverlay
           actions={
             <>
-              <LegacyButton onClick={handleSave} testId="reference-code-form-save" variant="save">
+              <LegacyButton
+                disabled={saving}
+                onClick={handleSave}
+                testId="reference-code-form-save"
+                variant="save"
+              >
                 Save
               </LegacyButton>
               <LegacyButton

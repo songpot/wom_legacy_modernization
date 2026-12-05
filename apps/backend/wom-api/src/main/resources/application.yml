@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: wom-api
+  datasource:
+    url: ${WOM_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc}
+    username: ${WOM_DB_USER:wom}
+    password: ${WOM_DB_PASSWORD:wom_poc_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/poc
+    schemas: event,basedata,security,audit,legacy_import
+    create-schemas: true
+
+server:
+  port: ${WOM_API_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  security:
+    # Provider-neutral OIDC: the issuer is external configuration, never hardcoded.
+    issuer-uri: ${WOM_OIDC_ISSUER_URI:}
+    audience: ${WOM_OIDC_AUDIENCE:}
+    login-claim: ${WOM_OIDC_LOGIN_CLAIM:preferred_username}
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+*.log
+*.pid
+.env*.local
+.git
+e2e/

@@ -73,3 +73,23 @@ BLOCKING items: UNK-013, UNK-016, CLR-001, CLR-002, CLR-006, CLR-007, CLR-010
 ```
 
 **ข้อเสนอ:** จัด workshop 2 ครั้ง (Business rules 1 วัน · DB/Infra 1 วัน) ก่อนปิด Sprint 0
+
+---
+
+## 4. คำถามที่เกิดจากการ implement POC (`BACKEND-CLR-*`)
+
+การทำ POC (ดู [`../10-wom-backend/`](../10-wom-backend/README.md)) ทำให้เจอคำถามใหม่
+ที่ไม่มีในทะเบียนเดิม โดยเฉพาะเรื่อง Event History, Reply fields, EVENT_CLASS ที่ขาด
+`-2`/`-1`, ความหมายของ CHILD_ATTRIBUTE_TYPE_ID และการ port JPQL sentinel ไป Oracle
+
+| กลุ่ม | ID | ทะเบียน |
+|---|---|---|
+| Event Info query/field | BACKEND-CLR-01, 03, 04, 05, 10 | [`10-wom-backend/09-need-clarification.md`](../10-wom-backend/09-need-clarification.md) |
+| Reference data | BACKEND-CLR-02, 06 | เดียวกัน |
+| Portability | BACKEND-CLR-07 | เดียวกัน |
+| Audit/Security | BACKEND-CLR-08, 09 | เดียวกัน |
+| UI/export | BACKEND-CLR-11, 13 | เดียวกัน |
+| Legacy contract | BACKEND-CLR-12 (= CLR-036) | เดียวกัน + [`../08-modernization-blueprint/need-clarification.md`](../08-modernization-blueprint/need-clarification.md) |
+
+> `BACKEND-CLR-*` ทั้งหมดยัง **OPEN** และถูกทำแบบ interim ที่ปลอดภัย (คืน null / ปฏิเสธ)
+> — ไม่มีการเดา business rule

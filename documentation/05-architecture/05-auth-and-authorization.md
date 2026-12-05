@@ -94,3 +94,17 @@ Database    → DB user แยก (least privilege) + row scope
 | M2M cert ผิด | 403 |
 
 > รายละเอียดเต็ม: [`../08-modernization-blueprint/security/authentication-architecture.md`](../08-modernization-blueprint/security/authentication-architecture.md)
+
+## 5. สถานะ implementation (POC)
+
+| ข้อเสนอใน §2 | สถานะจริง |
+|---|---|
+| OIDC resource server | มี code path แล้ว (`ApiSecurityConfig`) แต่ยังไม่มี IdP ให้ทดสอบ; ถ้าไม่ตั้ง issuer จะไม่มี decoder และทุก request = 401 |
+| BFF ถือ token | ยังไม่ทำ session/OIDC ที่ BFF — `/login` ของ Web ยังเป็น mock |
+| dev authentication | **มีจริง**: profile `local` + header `X-WOM-Dev-Key` → actor `WOM_DEV_ACTOR` (default `admin`) |
+| RBAC deny-by-default | มีจริงต่อ **menu id** (`security.profile_menu_permission`: VIEW/INSERT/UPDATE/DELETE) |
+| mapping `sub` → operator | มีคอลัมน์ `app_user.external_subject` แต่ยังไม่มี flow ผูกบัญชี |
+| row-level scope / MFA / M2M | ยังไม่มี |
+
+> dev API key เป็น shared secret ตัวเดียวของเครื่องพัฒนา **ห้ามใช้ใน deployment จริง**
+> รายละเอียด: [`../10-wom-backend/05-security-design.md`](../10-wom-backend/05-security-design.md)

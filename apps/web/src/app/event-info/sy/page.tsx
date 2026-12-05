@@ -5,25 +5,42 @@ import { useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import { MOCK_EVENTS } from "@/mocks/event-info/events";
+import { formatBuddhistDateTime } from "@/lib/datetime";
+import { errorMessage, womGet, WomApiError } from "@/lib/wom-api";
+import type { EventDetailDto } from "@/lib/wom-api";
 
 /** SY Info: legacy screen with one A Party Id field and the FIX SY action. */
 export default function SyPage() {
   const { message } = App.useApp();
   const [partyId, setPartyId] = useState("");
-  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [result, setResult] = useState<EventDetailDto | null>(null);
+  const [lookup, setLookup] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
-  const matches = partyId.trim()
-    ? MOCK_EVENTS.filter((event) => event.aPartyId.includes(partyId.trim())).length
-    : null;
-
-  const handleFix = () => {
-    if (!partyId.trim()) {
+  const handleFix = async () => {
+    const value = partyId.trim();
+    if (!value) {
       message.warning("กรุณาระบุ A Party Id");
       return;
     }
-    setLastChecked(partyId.trim());
-    message.info("Mock action only — no SY system is connected (see OQ-05).");
+    setLoading(true);
+    setNotFound(false);
+    try {
+      const detail = await womGet<EventDetailDto>("events/sy-info", { aPartyId: value });
+      setResult(detail);
+      setLookup(value);
+    } catch (error) {
+      setResult(null);
+      setLookup(value);
+      if (error instanceof WomApiError && error.status === 404) {
+        setNotFound(true);
+      } else {
+        message.error(errorMessage(error));
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -50,13 +67,22 @@ export default function SyPage() {
               FIX SY
             </LegacyButton>
           </div>
-          {lastChecked ? (
-            <p className="wom-lot-summary" data-testid="sy-mock-result">
-              Mock check for A Party Id {lastChecked}
-              {matches === null ? "" : ` — ${matches} synthetic event(s) reference this party.`} No SY
-              service is connected.
+          {lookup ? (
+            <p className="wom-lot-summary" data-testid="sy-result">
+              {loading
+                ? `กำลังค้นหาข้อมูล A Party Id ${lookup}…`
+                : notFound
+                  ? `ไม่พบข้อมูล SY สำหรับ A Party Id ${lookup}`
+                  : result
+                    ? `A Party Id ${lookup} — Event ${result.normalisedEventId}, ${formatBuddhistDateTime(
+                        result.eventStartDate,
+                      )}, ${result.eventClass ?? ""}, ${result.errorMessage ?? "ไม่มีข้อความ error"}`
+                    : ""}
             </p>
           ) : null}
+          <p className="wom-lot-summary">
+            FIX SY remains a placeholder — no SY system is connected in this phase.
+          </p>
         </div>
       </section>
     </EventInfoLayout>

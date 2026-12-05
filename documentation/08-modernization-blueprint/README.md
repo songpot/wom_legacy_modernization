@@ -1,13 +1,18 @@
 # 08 — WOM Next Phase 2 Modernization Blueprint
 
-> **สถานะ: BLUEPRINT ONLY — ยังไม่มีการเขียน production code, ไม่มีการ migrate, ไม่มีการ deploy**
+> **สถานะ: BLUEPRINT ONLY — เอกสารชุดนี้ไม่ใช่ production code และไม่มีการ migrate/deploy production**
 > เอกสารชุดนี้เป็น "Architecture Decision Baseline" ที่อัปเดตตาม **การตัดสินใจล่าสุดที่ได้รับอนุมัติ** และ **supersede** ข้อความที่ขัดแย้งในเอกสาร 01–07
+>
+> 🟢 **อัปเดต (ล่าสุด):** มี **POC implementation** แยกต่างหากที่ `apps/backend` + `apps/web`
+> (PostgreSQL, Docker Compose) ซึ่งทำเฉพาะ subset ของ blueprint นี้ — ดู
+> [`../10-wom-backend/`](../10-wom-backend/README.md) (สถานะ `BACKEND_MODULES_READY_FOR_REVIEW`)
+> การมี POC **ไม่เปลี่ยน** decision baseline หรือ ADR ใด ๆ ในโฟลเดอร์นี้
 
 | รายการ | ค่า |
 |---|---|
 | Repository | `songpot/wom_legacy_modernization` |
 | Branch | `feature/phase-2-modernization-blueprint` |
-| ขอบเขต | เอกสาร/ดีไซน์เท่านั้น (no implementation) |
+| ขอบเขต | เอกสาร/ดีไซน์เท่านั้น (implementation ของ POC อยู่ใน `10-wom-backend/`) |
 | Legacy source | **read-only — ไม่ถูกแก้ไขแม้แต่ไฟล์เดียว** |
 | Production Oracle | **ไม่เชื่อมต่อ / ไม่แก้ไข** |
 
@@ -63,9 +68,9 @@
 
 ## 4. สิ่งที่ยัง **ไม่** ทำ (และจะไม่ทำจนได้อนุมัติ)
 
-- ❌ เขียน production code
-- ❌ สร้าง/แก้ database object
-- ❌ รัน migration
+- ❌ เขียน production code (POC code มีอยู่แต่ไม่ใช่ production — ไม่ผูก Oracle/CBS/HLR)
+- ❌ สร้าง/แก้ database object บน Oracle (POC DB PostgreSQL สร้างได้ตาม `10-wom-backend/04-database-design.md`)
+- ❌ รัน migration กับ production
 - ❌ deploy ไป K8s/Harbor
 - ❌ เชื่อมต่อ Production Oracle
 - ❌ แก้ไข legacy source

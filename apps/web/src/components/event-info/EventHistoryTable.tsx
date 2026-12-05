@@ -3,15 +3,16 @@
 import type { TableProps } from "antd";
 
 import { LegacyTable } from "@/components/common/LegacyTable";
+import { useReferenceData } from "@/components/providers/ReferenceDataProvider";
 import { formatBuddhistDateTime, MISSING_VALUE } from "@/lib/datetime";
-import { getEventClassName } from "@/mocks/event-info/event-classes";
-import { getEventTypeName } from "@/mocks/event-info/event-types";
 import type { EventHistoryEntry } from "@/types/event-info";
 
 type ColumnDef = NonNullable<TableProps<EventHistoryEntry>["columns"]>[number];
 
 /** Legacy Event History grid: Id, Event Start Date, Event Class, Event Type, Error Message. */
 export function EventHistoryTable({ history }: { history: EventHistoryEntry[] }) {
+  const { classLabel, typeLabel } = useReferenceData();
+
   const columns: ColumnDef[] = [
     {
       title: "Id",
@@ -35,14 +36,14 @@ export function EventHistoryTable({ history }: { history: EventHistoryEntry[] })
       dataIndex: "eventClassCode",
       key: "eventClassCode",
       width: 110,
-      render: (code: string) => getEventClassName(code),
+      render: (code: string) => classLabel(code),
     },
     {
       title: "Event Type",
       dataIndex: "eventTypeCode",
       key: "eventTypeCode",
       width: 220,
-      render: (code: string) => getEventTypeName(code),
+      render: (code: string) => typeLabel(code),
     },
     {
       title: "Error Message",

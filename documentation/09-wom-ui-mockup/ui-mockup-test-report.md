@@ -1,5 +1,12 @@
 # UI Mockup — Test Report
 
+> ⚠️ **เอกสารนี้เป็นหลักฐานของช่วง mockup (UI-only)** — หลังผสาน backend แล้ว
+> (ดู [`../10-wom-backend/`](../10-wom-backend/README.md)) จอ Event Info / Base Info /
+> Security อ่าน/เขียนข้อมูลจริงผ่าน `/api/wom/*` และ build output ไม่ใช่ static ทั้งหมดอีก
+> ตัวเลข 32 Playwright tests ด้านล่าง **ไม่ได้รันซ้ำ** หลังการเชื่อม backend — ห้ามใช้
+> เป็นหลักฐานสถานะปัจจุบัน (สถานะล่าสุด: `npm run typecheck` + `npm run build` ผ่าน,
+> backend 40 tests ผ่าน, docker compose healthy)
+
 Executed on 2026-12-04 in `apps/web` (Windows, Git Bash) against
 `http://127.0.0.1:3100`, after adding the login screen, the class-specific Event Detail
 actions, the add/edit panels and the expandable menu tree.

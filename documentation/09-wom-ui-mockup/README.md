@@ -1,14 +1,21 @@
 # WOM Event Info — UI Mockup (Phase 09)
 
-Interactive UI-only mockup of the WOM legacy application, rebuilt against the screenshots
-in `legacy/ui/*.png` (1–25 and 27–30). No backend, no database, no authentication and no
-real environment are involved.
+Interactive UI of the WOM legacy application, rebuilt against the screenshots in
+`legacy/ui/*.png` (1–25 and 27–30).
+
+> **อัปเดตล่าสุด:** UI ชุดนี้ **ต่อกับ WOM backend จริงแล้ว** (Spring Boot + PostgreSQL
+> POC) ผ่าน Next.js BFF route `/api/wom/[...path]` — ไม่มีข้อมูล mock ค้างอยู่ในจอ
+> Event Info / Base Info / Security อีกต่อไป (ดู
+> [`../10-wom-backend/README.md`](../10-wom-backend/README.md))
+> `/login` ยังเป็น mock (ยังไม่มี OIDC/session) และยังไม่มี production data
+> หรือ Oracle เกี่ยวข้อง
 
 - **Branch:** `feature/wom-ui-mockup`
 - **Base:** `feature/phase-2-modernization-blueprint` (`8fe3ea8`)
 - **Application:** `apps/web` — Next.js 16 App Router, TypeScript, Ant Design 6, dayjs
 - **Reference material:** `legacy/ui/`
-- **Status:** `WOM_EVENT_INFO_UI_MOCKUP_READY_FOR_REVIEW`
+- **Status:** `WOM_EVENT_INFO_UI_MOCKUP_READY_FOR_REVIEW` → ต่อ backend แล้ว
+  (backend: `BACKEND_MODULES_READY_FOR_REVIEW`)
 
 ## Screens
 
@@ -32,10 +39,19 @@ real environment are involved.
 ## Run locally
 
 ```bash
+# ทางที่แนะนำ: ทั้ง stack (db + api + web)
+docker compose up -d --build     # web → http://127.0.0.1:13000
+```
+
+```bash
+# พัฒนาแยกฝั่ง web (ต้องมี backend รันอยู่)
 cd apps/web
 npm install
 npm run dev        # http://127.0.0.1:3100/login
 ```
+
+Web ต้องมี env ฝั่ง server: `WOM_API_BASE_URL` (default `http://127.0.0.1:8080`)
+และ `WOM_API_KEY` (default `wom-local-dev-key`) — browser ไม่เคยเห็นค่านี้
 
 ```bash
 npm run typecheck  # tsc --noEmit
@@ -62,11 +78,14 @@ node scripts/capture-screenshots.mjs   # refresh documentation/screenshots
   the Menu grid expands to show its child menus.
 - Buddhist Era timestamps to the second, Asia/Bangkok presentation.
 
-## Mock data
+## Data (เดิม mock, ปัจจุบันจาก backend)
 
-1000 synthetic events (4 lots of 250), 20 event types and the 4 legacy EVENT_CLASS codes,
-plus synthetic reference/profile/role/menu/user rows. All generated locally and clearly
-labelled synthetic — **not** WOM production data. See `mock-data-dictionary.md`.
+ทุกจอที่ผูก API แล้วอ่านข้อมูลจาก PostgreSQL POC (`wom_poc`) ผ่าน backend:
+`NORMALISED_EVENT` 1,585,969 แถวจาก SIT export, `REFERENCE_CODE` 254 แถว,
+reference type/profile/menu/user จาก seed ของ POC
+
+ข้อมูลเป็น **SIT export ของ legacy ไม่ใช่ production** — `mock-data-dictionary.md`
+ยังใช้อธิบายรูปร่างข้อมูล/รูปแบบการแสดงผลของ UI (สี, format, label) ได้
 
 ## Documentation map
 
@@ -80,16 +99,21 @@ labelled synthetic — **not** WOM production data. See `mock-data-dictionary.md
 | `ui-mockup-test-report.md` | Executed checks, results, fixes, gaps |
 | `open-questions.md` | Business questions still open |
 
-## Known limitations
+## Known limitations (อัปเดตตาม integration)
 
-- `ReOrder`, `Go Next Step`, `Recallback`, `Save`, `Add`, `Edit`, `Delete`, `Change
-  password`, `FIX SY`, `Auto Refresh` are mock actions: they validate obvious required
-  fields and show a message, but persist nothing (their legacy behaviour is unknown).
-- Add/edit **Save** does not write to the grids; the forms reset on reload.
-- Export is a mock UTF-8 CSV, not an `.xlsx` workbook.
-- Lot size 250, the summary/dashboard aggregation rules and the System derivation from the
-  event-type prefix are assumptions (see `open-questions.md`).
-- Login accepts any credentials and Logout only navigates back to `/login`; there is no
-  session, guard or credential check.
+- **CRUD จริงแล้ว** (Reference Type/Code, Profile + role grid, Menu, User + เปลี่ยนรหัสผ่าน)
+  — เขียนลง PostgreSQL POC ผ่าน backend
+- **Event Detail เป็น read-only** ตาม scope: ปุ่ม Save ถูกปิด และ `ReOrder`,
+  `Go Next Step`, `Recallback`, `SY Fix` ยิง `POST /events/{id}/actions` แล้วได้ **501**
+  (backend บันทึก audit ว่าเป็น placeholder) — legacy behaviour ยังไม่ยืนยัน
+- Export ยังเป็น mock UTF-8 CSV (backend ยังไม่มี export)
+- ข้อมูลที่แสดงเป็น **SIT export** ไม่ใช่ production; ไม่มี row-level scope
+  (ผู้ใช้ที่มีสิทธิ์บนเมนูเห็นทุกแถว)
+- **Login ยังเป็น mock** — ไม่มี OIDC/session; backend POC ใช้ dev API key ที่ BFF
+  เติมให้ (`X-WOM-Dev-Key`, profile `local`) — ไม่ใช่ auth สำหรับใช้งานจริง
+- Lot size 250 และกติกา aggregation ของ summary/dashboard ยังเป็น assumption
+  (ดู `open-questions.md` + `../10-wom-backend/09-need-clarification.md`)
+- Auto Refresh / FIX SY ยังเป็น UI placeholder
 
-> Not production ready. The mockup reproduces layout and workflow, not legacy business rules.
+> Not production ready. UI + API ครอบคลุม layout/workflow และ read path ของ Event Info
+> แต่ไม่ยืนยัน business rule ของ legacy (ดู `10-wom-backend/09-need-clarification.md`)

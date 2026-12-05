@@ -1,5 +1,10 @@
 # 07.3 — First Vertical Slice
 
+> ⚠️ **สถานะ (อัปเดต):** slice ที่ **implement จริงใน POC** คือ **WOM Event Info
+> (read-only) + Base Info/Security CRUD** ไม่ใช่ Credit slice ที่อธิบายในไฟล์นี้
+> ดู [`../10-wom-backend/08-implementation-status.md`](../10-wom-backend/08-implementation-status.md)
+> — Credit slice ยังเป็น **ข้อเสนอ** ที่ติด CLR-001…015 ตามตารางด้านล่าง
+
 ## ✅ เลือก: Credit Limit Search & Maintenance (Module `credit`)
 
 ### ทำไมเลือก slice นี้

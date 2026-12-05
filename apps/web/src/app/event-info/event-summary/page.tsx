@@ -1,20 +1,20 @@
 "use client";
 
 import { DownloadOutlined } from "@ant-design/icons";
-import { DatePicker, Form, Input, Select } from "antd";
+import { App, DatePicker, Form, Input, Select } from "antd";
 import type { Dayjs } from "dayjs";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
 import { LegacyTable } from "@/components/common/LegacyTable";
 import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
-import { DATE_PICKER_FORMAT, isoToPickerValue } from "@/lib/datetime";
+import { useReferenceData } from "@/components/providers/ReferenceDataProvider";
+import { DATE_PICKER_FORMAT } from "@/lib/datetime";
 import { downloadMockExport } from "@/lib/download";
 import { toCriteria } from "@/lib/search-criteria";
-import { EVENT_CLASSES, getEventClassName } from "@/mocks/event-info/event-classes";
-import { EVENT_TYPES, getEventTypeName } from "@/mocks/event-info/event-types";
-import { aggregateSummary, type SummaryRow } from "@/services/event-analytics-service";
+import { errorMessage, womGet } from "@/lib/wom-api";
+import type { SummaryDto } from "@/lib/wom-api";
 import { exportRows } from "@/services/event-info-service";
 import { EMPTY_SEARCH_CRITERIA, type EventSearchCriteria } from "@/types/event-info";
 
@@ -28,12 +28,59 @@ interface SummaryFormValues {
   eventTypeCode?: string | null;
 }
 
+interface SummaryRow {
+  key: string;
+  eventClassCode: string;
+  eventClassLabel: string;
+  eventTypeCode: string;
+  eventTypeLabel: string;
+  total: number;
+}
+
+function toRows(rows: SummaryDto[]): SummaryRow[] {
+  return rows.map((row) => ({
+    key: `${row.eventClassCode}-${row.eventTypeCode}`,
+    eventClassCode: row.eventClassCode === null ? "" : String(row.eventClassCode),
+    eventClassLabel: row.eventClassLabel ?? "",
+    eventTypeCode: row.eventTypeCode === null ? "" : String(row.eventTypeCode),
+    eventTypeLabel: row.eventTypeLabel ?? "",
+    total: row.total,
+  }));
+}
+
 export default function EventSummaryPage() {
+  const { message } = App.useApp();
   const [form] = Form.useForm<SummaryFormValues>();
   const [criteria, setCriteria] = useState<EventSearchCriteria>(EMPTY_SEARCH_CRITERIA);
   const [eventSource, setEventSource] = useState("");
+  const [rows, setRows] = useState<SummaryRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const { eventClasses, eventTypes, classLabel, typeLabel } = useReferenceData();
 
-  const rows = useMemo(() => aggregateSummary(criteria, eventSource), [criteria, eventSource]);
+  const load = useCallback(async (next: EventSearchCriteria, source: string) => {
+    setLoading(true);
+    try {
+      const data = await womGet<SummaryDto[]>("events/summary", {
+        externalFileRecordNr: next.externalFileRecordNr,
+        aPartyId: next.aPartyId,
+        fromEventDate: next.fromEventDate,
+        toEventDate: next.toEventDate,
+        eventSource: source,
+        eventClassCode: next.eventClassCode,
+        eventTypeCode: next.eventTypeCode,
+      });
+      setRows(toRows(data));
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
+
+  useEffect(() => {
+    void load(criteria, eventSource);
+  }, [criteria, eventSource, load]);
 
   const handleSearch = (values: SummaryFormValues) => {
     setCriteria(toCriteria(values));
@@ -52,8 +99,8 @@ export default function EventSummaryPage() {
         "event-summary",
         ["Event Class", "Event Type", "Total"],
         rows.map((row) => [
-          getEventClassName(row.eventClassCode),
-          getEventTypeName(row.eventTypeCode),
+          row.eventClassLabel || classLabel(row.eventClassCode),
+          row.eventTypeLabel || typeLabel(row.eventTypeCode),
           row.total,
         ]),
       ),
@@ -99,7 +146,7 @@ export default function EventSummaryPage() {
               <Form.Item label="Event Class Code" name="eventClassCode">
                 <Select
                   allowClear
-                  options={EVENT_CLASSES.map((item) => ({ value: item.code, label: item.name }))}
+                  options={eventClasses.map((item) => ({ value: item.code, label: item.name }))}
                   placeholder="-- เลือก --"
                 />
               </Form.Item>
@@ -107,7 +154,7 @@ export default function EventSummaryPage() {
                 <Select
                   allowClear
                   optionFilterProp="label"
-                  options={EVENT_TYPES.map((item) => ({ value: item.code, label: item.name }))}
+                  options={eventTypes.map((item) => ({ value: String(item.value), label: item.label }))}
                   placeholder="-- เลือก --"
                   showSearch
                 />
@@ -133,7 +180,10 @@ export default function EventSummaryPage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} summary rows`} title="Normalised Event Summary">
+      <LegacyPanel
+        meta={`${rows.length} summary rows${loading ? " · กำลังโหลด…" : ""}`}
+        title="Normalised Event Summary"
+      >
         <LegacyTable<SummaryRow>
           columns={[
             {
@@ -141,20 +191,20 @@ export default function EventSummaryPage() {
               dataIndex: "eventClassCode",
               key: "eventClassCode",
               sorter: (left, right) =>
-                getEventClassName(left.eventClassCode).localeCompare(
-                  getEventClassName(right.eventClassCode),
+                (left.eventClassLabel || classLabel(left.eventClassCode)).localeCompare(
+                  right.eventClassLabel || classLabel(right.eventClassCode),
                 ),
-              render: (code: string) => getEventClassName(code),
+              render: (_code: string, row) => row.eventClassLabel || classLabel(row.eventClassCode),
             },
             {
               title: "Event Type",
               dataIndex: "eventTypeCode",
               key: "eventTypeCode",
               sorter: (left, right) =>
-                getEventTypeName(left.eventTypeCode).localeCompare(
-                  getEventTypeName(right.eventTypeCode),
+                (left.eventTypeLabel || typeLabel(left.eventTypeCode)).localeCompare(
+                  right.eventTypeLabel || typeLabel(right.eventTypeCode),
                 ),
-              render: (code: string) => getEventTypeName(code),
+              render: (_code: string, row) => row.eventTypeLabel || typeLabel(row.eventTypeCode),
             },
             {
               title: "Total",

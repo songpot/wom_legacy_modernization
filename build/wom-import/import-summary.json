@@ -1,0 +1,565 @@
+{
+  "source": "../../legacy/sql/NORMALISED_EVENT.sql",
+  "tables": {
+    "NORMALISED_EVENT": {
+      "rows_read": 1585969,
+      "rows_written": 1585969,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    },
+    "REFERENCE_CODE": {
+      "rows_read": 254,
+      "rows_written": 254,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    },
+    "SUB_CREDIT_LIMIT": {
+      "rows_read": 41667,
+      "rows_written": 41667,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    }
+  },
+  "columns": {
+    "NORMALISED_EVENT": [
+      {
+        "name": "NORMALISED_EVENT_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "LAST_MODIFIED",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "NORMALISED_EVENT_TYPE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "PARENT_NORMALISED_EVENT_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "NORMALISED_EVENT_FILE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "FILE_RECORD_NR",
+        "type": "NUMBER",
+        "length": 13,
+        "scale": 2
+      },
+      {
+        "name": "EXTERNAL_FILE_RECORD_NR",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "ORIGINAL_FILE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "ORIGINAL_FILE_RECORD_NR",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "REPROCESSED_COUNT",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "A_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "A_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "B_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "B_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_NETWORK_ID",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_NAME",
+        "type": "VARCHAR2",
+        "length": 128,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_INTERNAL_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_TON_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_CELL_ID",
+        "type": "VARCHAR2",
+        "length": 40,
+        "scale": null
+      },
+      {
+        "name": "C_PARTY_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_LOCATION_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "C_PARTY_ROUTE",
+        "type": "VARCHAR2",
+        "length": 160,
+        "scale": null
+      },
+      {
+        "name": "FULL_PATH",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "CASCADE_CARRIER_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "SWITCH_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "CHARGE_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "PERIOD_START_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "PERIOD_END_DATE",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "EVENT_SOURCE",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "EVENT_CLASS_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "BILL_RUN_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "ROOT_CUSTOMER_NODE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "EVENT_TYPE_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "EVENT_SUB_TYPE_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "DURATION",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 2
+      },
+      {
+        "name": "VOLUME",
+        "type": "NUMBER",
+        "length": 18,
+        "scale": 0
+      },
+      {
+        "name": "PULSES",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "CHARGE",
+        "type": "NUMBER",
+        "length": 18,
+        "scale": 2
+      },
+      {
+        "name": "CURRENCY_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "RATE_BAND",
+        "type": "VARCHAR2",
+        "length": 80,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_1",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_2",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_3",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_4",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_5",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_6",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_7",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_8",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_9",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_10",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_11",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_12",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_13",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_14",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_15",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_16",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_17",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_18",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_19",
+        "type": "VARCHAR2",
+        "length": 1000,
+        "scale": null
+      },
+      {
+        "name": "GENERAL_20",
+        "type": "BLOB",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "DUMMY",
+        "type": "VARCHAR2",
+        "length": 2,
+        "scale": null
+      },
+      {
+        "name": "ERROR_MESSAGE_ID",
+        "type": "NUMBER",
+        "length": 10,
+        "scale": 0
+      },
+      {
+        "name": "ERROR_MESSAGE",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      }
+    ],
+    "REFERENCE_CODE": [
+      {
+        "name": "REFERENCE_TYPE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "REFERENCE_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "LAST_MODIFIED",
+        "type": "DATE",
+        "length": null,
+        "scale": null
+      },
+      {
+        "name": "CODE_LABEL",
+        "type": "VARCHAR2",
+        "length": 255,
+        "scale": null
+      },
+      {
+        "name": "ABBREVIATION",
+        "type": "VARCHAR2",
+        "length": 255,
+        "scale": null
+      },
+      {
+        "name": "DESCRIPTION",
+        "type": "VARCHAR2",
+        "length": 510,
+        "scale": null
+      },
+      {
+        "name": "VALID_IND_CODE",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "CHILD_REFERENCE_TYPE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      },
+      {
+        "name": "CHILD_ATTRIBUTE_TYPE_ID",
+        "type": "NUMBER",
+        "length": 11,
+        "scale": 0
+      }
+    ],
+    "SUB_CREDIT_LIMIT": [
+      {
+        "name": "PRIMARY_IDENTITY",
+        "type": "VARCHAR2",
+        "length": 50,
+        "scale": null
+      },
+      {
+        "name": "CREDIT_LIMIT_TYPE",
+        "type": "VARCHAR2",
+        "length": 50,
+        "scale": null
+      },
+      {
+        "name": "AMOUNT",
+        "type": "NUMBER",
+        "length": 18,
+        "scale": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# Local POC profile: activates the development API-key authentication so the
+# Next.js BFF can call this API before an identity provider exists.
+# Never activate this profile outside a developer machine.
+spring:
+  config:
+    activate:
+      on-profile: local
+
+app:
+  security:
+    dev-api-key: ${WOM_DEV_API_KEY:wom-local-dev-key}
+    dev-actor: ${WOM_DEV_ACTOR:admin}

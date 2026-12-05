@@ -1,9 +1,9 @@
 "use client";
 
 import { DownloadOutlined } from "@ant-design/icons";
-import { DatePicker, Form } from "antd";
+import { App, DatePicker, Form } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyPanel } from "@/components/common/LegacyPanel";
@@ -12,11 +12,8 @@ import { EventInfoLayout } from "@/components/layout/EventInfoLayout";
 import { DATE_PICKER_FORMAT, pickerValueToIso } from "@/lib/datetime";
 import { downloadMockExport } from "@/lib/download";
 import { toCriteria } from "@/lib/search-criteria";
-import {
-  aggregateDashboardBySystem,
-  mockNowInstant,
-  type DashboardSystemRow,
-} from "@/services/event-analytics-service";
+import { errorMessage, womGet } from "@/lib/wom-api";
+import type { SystemDashboardDto } from "@/lib/wom-api";
 import { exportRows } from "@/services/event-info-service";
 import { EMPTY_SEARCH_CRITERIA, type EventSearchCriteria } from "@/types/event-info";
 
@@ -25,14 +22,52 @@ interface BySystemFormValues {
   toEventDate?: Dayjs | null;
 }
 
+interface DashboardSystemRow {
+  key: string;
+  system: string;
+  queue: number;
+  process: number;
+  success: number;
+  error: number;
+}
+
 export default function EventDashboardBySystemPage() {
+  const { message } = App.useApp();
   const [form] = Form.useForm<BySystemFormValues>();
   const [criteria, setCriteria] = useState<EventSearchCriteria>(EMPTY_SEARCH_CRITERIA);
+  const [rows, setRows] = useState<DashboardSystemRow[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const rows = useMemo(() => aggregateDashboardBySystem(criteria), [criteria]);
+  const load = useCallback(async (next: EventSearchCriteria) => {
+    setLoading(true);
+    try {
+      const data = await womGet<SystemDashboardDto[]>("events/dashboard-by-system", {
+        fromEventDate: next.fromEventDate,
+        toEventDate: next.toEventDate,
+      });
+      setRows(
+        data.map((row) => ({
+          key: row.system,
+          system: row.system,
+          queue: row.queue,
+          process: row.process,
+          success: row.success,
+          error: row.error,
+        })),
+      );
+    } catch (error) {
+      message.error(errorMessage(error));
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [message]);
 
-  /** "Now" is the latest mock event so the quick ranges always show data. */
-  const to = dayjs(mockNowInstant());
+  useEffect(() => {
+    void load(criteria);
+  }, [criteria, load]);
+
+  const to = dayjs();
 
   const applyRange = (from: Dayjs) => {
     form.setFieldsValue({ fromEventDate: from, toEventDate: to });
@@ -139,7 +174,12 @@ export default function EventDashboardBySystemPage() {
         </div>
       </section>
 
-      <LegacyPanel meta={`${rows.length} systems · ${total.toLocaleString("en-US")} events`} title="Event Dashboard By System">
+      <LegacyPanel
+        meta={`${rows.length} systems · ${total.toLocaleString("en-US")} events${
+          loading ? " · กำลังโหลด…" : ""
+        }`}
+        title="Event Dashboard By System"
+      >
         <LegacyTable<DashboardSystemRow>
           columns={[
             { title: "System", dataIndex: "system", key: "system", sorter: (a, b) => a.system.localeCompare(b.system) },

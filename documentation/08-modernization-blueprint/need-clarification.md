@@ -3,6 +3,11 @@
 > Superset ของ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md)
 > เพิ่ม CLR-013…CLR-045 (Phase 2 decisions + Phase 2 review + project-owner answers) และ **ISM-01…ISM-12 (Infrastructure Assumptions)**
 > **ห้าม implement ข้อที่สถานะ `BLOCKING`**
+>
+> 📌 **คำถามที่เกิดจาก POC implementation** (Event History, Reply fields, EVENT_CLASS
+> ที่ขาด `-2`/`-1`, JPQL sentinel → Oracle, audit action naming) บันทึกแยกเป็น
+> `BACKEND-CLR-01…14` ที่ [`../10-wom-backend/09-need-clarification.md`](../10-wom-backend/09-need-clarification.md)
+> และสรุปดัชนีไว้ที่ [`../03-requirements/02-unknowns-and-clarifications.md`](../03-requirements/02-unknowns-and-clarifications.md) §4
 
 
 

@@ -1,0 +1,753 @@
+{
+  "checks": [],
+  "tables": {
+    "NORMALISED_EVENT": {
+      "target": "event.normalised_event",
+      "checks": [
+        {
+          "name": "source rows = transform rows + rejected rows",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "target rows = transform rows",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "duplicate primary keys",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count normalised_event_id",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count last_modified",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count normalised_event_type_id",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count parent_normalised_event_id",
+          "expected": 525886,
+          "actual": 525886,
+          "passed": true
+        },
+        {
+          "name": "null count normalised_event_file_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count file_record_nr",
+          "expected": 1583224,
+          "actual": 1583224,
+          "passed": true
+        },
+        {
+          "name": "null count external_file_record_nr",
+          "expected": 567899,
+          "actual": 567899,
+          "passed": true
+        },
+        {
+          "name": "max character length external_file_record_nr",
+          "expected": 33,
+          "actual": 33,
+          "passed": true
+        },
+        {
+          "name": "null count original_file_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count original_file_record_nr",
+          "expected": 1583224,
+          "actual": 1583224,
+          "passed": true
+        },
+        {
+          "name": "null count reprocessed_count",
+          "expected": 1585957,
+          "actual": 1585957,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_id",
+          "expected": 383473,
+          "actual": 383473,
+          "passed": true
+        },
+        {
+          "name": "max character length a_party_id",
+          "expected": 30,
+          "actual": 30,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_network_id",
+          "expected": 1297509,
+          "actual": 1297509,
+          "passed": true
+        },
+        {
+          "name": "max character length a_party_network_id",
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_name",
+          "expected": 1584992,
+          "actual": 1584992,
+          "passed": true
+        },
+        {
+          "name": "max character length a_party_name",
+          "expected": 31,
+          "actual": 31,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_ton_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_cell_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_carrier_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_location_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count a_party_route",
+          "expected": 1582666,
+          "actual": 1582666,
+          "passed": true
+        },
+        {
+          "name": "max character length a_party_route",
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_id",
+          "expected": 1583079,
+          "actual": 1583079,
+          "passed": true
+        },
+        {
+          "name": "max character length b_party_id",
+          "expected": 31,
+          "actual": 31,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_network_id",
+          "expected": 1585841,
+          "actual": 1585841,
+          "passed": true
+        },
+        {
+          "name": "max character length b_party_network_id",
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_name",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_ton_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_cell_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_carrier_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_location_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count b_party_route",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_id",
+          "expected": 1584924,
+          "actual": 1584924,
+          "passed": true
+        },
+        {
+          "name": "max character length c_party_id",
+          "expected": 31,
+          "actual": 31,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_network_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_name",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_internal_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_ton_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_cell_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_carrier_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_location_code",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count c_party_route",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count full_path",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count cascade_carrier_code",
+          "expected": 1585053,
+          "actual": 1585053,
+          "passed": true
+        },
+        {
+          "name": "null count switch_start_date",
+          "expected": 1585062,
+          "actual": 1585062,
+          "passed": true
+        },
+        {
+          "name": "null count charge_start_date",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count period_start_date",
+          "expected": 5387,
+          "actual": 5387,
+          "passed": true
+        },
+        {
+          "name": "null count period_end_date",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count event_source",
+          "expected": 1585964,
+          "actual": 1585964,
+          "passed": true
+        },
+        {
+          "name": "max character length event_source",
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        {
+          "name": "null count event_class_code",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count bill_run_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count root_customer_node_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count event_type_code",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count event_sub_type_code",
+          "expected": 1334694,
+          "actual": 1334694,
+          "passed": true
+        },
+        {
+          "name": "null count duration",
+          "expected": 1585939,
+          "actual": 1585939,
+          "passed": true
+        },
+        {
+          "name": "null count volume",
+          "expected": 1585187,
+          "actual": 1585187,
+          "passed": true
+        },
+        {
+          "name": "null count pulses",
+          "expected": 1585889,
+          "actual": 1585889,
+          "passed": true
+        },
+        {
+          "name": "null count charge",
+          "expected": 1584416,
+          "actual": 1584416,
+          "passed": true
+        },
+        {
+          "name": "null count currency_id",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count rate_band",
+          "expected": 1582171,
+          "actual": 1582171,
+          "passed": true
+        },
+        {
+          "name": "max character length rate_band",
+          "expected": 22,
+          "actual": 22,
+          "passed": true
+        },
+        {
+          "name": "null count general_1",
+          "expected": 1584950,
+          "actual": 1584950,
+          "passed": true
+        },
+        {
+          "name": "max character length general_1",
+          "expected": 338,
+          "actual": 338,
+          "passed": true
+        },
+        {
+          "name": "null count general_2",
+          "expected": 1585916,
+          "actual": 1585916,
+          "passed": true
+        },
+        {
+          "name": "max character length general_2",
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        {
+          "name": "null count general_3",
+          "expected": 1585913,
+          "actual": 1585913,
+          "passed": true
+        },
+        {
+          "name": "max character length general_3",
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "name": "null count general_4",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_5",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_6",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_7",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_8",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_9",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_10",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_11",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_12",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_13",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_14",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_15",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_16",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_17",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_18",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count general_19",
+          "expected": 815255,
+          "actual": 815255,
+          "passed": true
+        },
+        {
+          "name": "max character length general_19",
+          "expected": 948,
+          "actual": 948,
+          "passed": true
+        },
+        {
+          "name": "null count general_20",
+          "expected": 1338283,
+          "actual": 1338283,
+          "passed": true
+        },
+        {
+          "name": "null count dummy",
+          "expected": 1585969,
+          "actual": 1585969,
+          "passed": true
+        },
+        {
+          "name": "null count error_message_id",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count error_message",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length error_message",
+          "expected": 255,
+          "actual": 255,
+          "passed": true
+        }
+      ]
+    },
+    "REFERENCE_CODE": {
+      "target": "basedata.reference_code",
+      "checks": [
+        {
+          "name": "source rows = transform rows + rejected rows",
+          "expected": 254,
+          "actual": 254,
+          "passed": true
+        },
+        {
+          "name": "target rows = transform rows",
+          "expected": 254,
+          "actual": 254,
+          "passed": true
+        },
+        {
+          "name": "duplicate primary keys",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count reference_type_id",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count reference_code",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count last_modified",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count code_label",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length code_label",
+          "expected": 33,
+          "actual": 33,
+          "passed": true
+        },
+        {
+          "name": "null count abbreviation",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length abbreviation",
+          "expected": 33,
+          "actual": 33,
+          "passed": true
+        },
+        {
+          "name": "null count description",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length description",
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        {
+          "name": "null count valid_ind_code",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count child_reference_type_id",
+          "expected": 7,
+          "actual": 7,
+          "passed": true
+        },
+        {
+          "name": "null count child_attribute_type_id",
+          "expected": 7,
+          "actual": 7,
+          "passed": true
+        }
+      ]
+    },
+    "SUB_CREDIT_LIMIT": {
+      "target": "legacy_import.sub_credit_limit_quarantine",
+      "checks": [
+        {
+          "name": "source rows = transform rows + rejected rows",
+          "expected": 41667,
+          "actual": 41667,
+          "passed": true
+        },
+        {
+          "name": "target rows = transform rows",
+          "expected": 41667,
+          "actual": 41667,
+          "passed": true
+        },
+        {
+          "name": "duplicate primary keys",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "null count primary_identity",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length primary_identity",
+          "expected": 13,
+          "actual": 13,
+          "passed": true
+        },
+        {
+          "name": "null count credit_limit_type",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "max character length credit_limit_type",
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "integrity": {
+    "source_parent_references_missing_target": 141644,
+    "note": "Legacy parent ids outside the SIT export window are imported unchanged; no FK is enforced."
+  },
+  "passed": true,
+  "event_class_seed_rows": 4,
+  "import_summary": {
+    "NORMALISED_EVENT": {
+      "rows_read": 1585969,
+      "rows_written": 1585969,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    },
+    "REFERENCE_CODE": {
+      "rows_read": 254,
+      "rows_written": 254,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    },
+    "SUB_CREDIT_LIMIT": {
+      "rows_read": 41667,
+      "rows_written": 41667,
+      "rows_rejected": 0,
+      "duplicate_primary_key": 0,
+      "empty_string_to_null": 0,
+      "whitespace_only": 0
+    }
+  },
+  "target_counts": {
+    "NORMALISED_EVENT": 1585969,
+    "REFERENCE_CODE": 254,
+    "SUB_CREDIT_LIMIT": 41667
+  }
+}

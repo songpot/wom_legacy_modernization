@@ -1,0 +1,94 @@
+# POC stack for the legacy_modernization workspace.
+#
+#   db   PostgreSQL 17 holding the migrated WOM POC data (wom_poc).
+#   api  WOM Spring Boot backend, built from apps/backend.
+#   web  Next.js app + same-origin BFF proxy (/api/wom/*), built from apps/web.
+#
+# Only `web` is meant to be reached from a browser; `api` and `db` publish on the
+# loopback interface for local debugging. The stack never touches the legacy
+# Oracle database.
+#
+# First run on a fresh machine needs the two externals below:
+#   docker network create legacy_modernization_poc
+#   docker volume create legacy_modernization_pgdata
+name: legacy_modernization
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    container_name: legacy_modernization-db-1
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wom
+      POSTGRES_PASSWORD: wom_poc_password
+      POSTGRES_DB: wom_poc
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - poc
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wom -d wom_poc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    image: legacy_modernization-api
+    container_name: legacy_modernization-api-1
+    restart: unless-stopped
+    environment:
+      WOM_DB_URL: jdbc:postgresql://db:5432/wom_poc
+      WOM_DB_USER: wom
+      WOM_DB_PASSWORD: wom_poc_password
+      # POC development authentication (X-WOM-Dev-Key). Never use this profile
+      # for a deployment; real environments authenticate through OIDC.
+      SPRING_PROFILES_ACTIVE: local
+      WOM_DEV_API_KEY: ${WOM_DEV_API_KEY:-wom-local-dev-key}
+      WOM_DEV_ACTOR: ${WOM_DEV_ACTOR:-admin}
+    ports:
+      - "127.0.0.1:18082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - poc
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    image: legacy_modernization-web
+    container_name: legacy_modernization-web-1
+    restart: unless-stopped
+    environment:
+      # Server-side only: the browser calls /api/wom/* on this same origin.
+      WOM_API_BASE_URL: http://api:8080
+      WOM_API_KEY: ${WOM_DEV_API_KEY:-wom-local-dev-key}
+    ports:
+      - "127.0.0.1:13000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - poc
+
+networks:
+  poc:
+    external: true
+    name: legacy_modernization_poc
+
+volumes:
+  pgdata:
+    external: true
+    name: legacy_modernization_pgdata

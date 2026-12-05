@@ -28,8 +28,8 @@ export function EventInfoLayout({ title, breadcrumb, children }: EventInfoLayout
           </h1>
           {children}
           <footer className="wom-footer">
-            UI mockup with synthetic data · no backend, database or real environment is
-            connected.
+            POC environment · data served by the WOM backend (imported POC dataset), not
+            production.
           </footer>
         </div>
       </Layout.Content>
