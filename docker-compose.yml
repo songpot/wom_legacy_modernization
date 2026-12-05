@@ -1,35 +1,44 @@
-# POC stack for the legacy_modernization workspace.
+# WOM legacy_modernization — single Docker Compose stack for the whole application.
 #
-#   db   PostgreSQL 17 holding the migrated WOM POC data (wom_poc).
+#   db   PostgreSQL 17 holding the migrated WOM POC data (named volume `pgdata`).
 #   api  WOM Spring Boot backend, built from apps/backend.
 #   web  Next.js app + same-origin BFF proxy (/api/wom/*), built from apps/web.
 #
-# Only `web` is meant to be reached from a browser; `api` and `db` publish on the
-# loopback interface for local debugging. The stack never touches the legacy
-# Oracle database.
+# Only `web` is meant to be reached from a browser. `db` and `api` publish on the
+# loopback interface only, for local debugging; nothing is exposed to the network.
+# The stack never touches the legacy Oracle database.
 #
-# First run on a fresh machine needs the two externals below:
-#   docker network create legacy_modernization_poc
-#   docker volume create legacy_modernization_pgdata
+# Quick start (fresh machine, no manual network/volume creation):
+#   cp .env.example .env      # then set the passwords/keys
+#   docker compose up -d --build
+#   docker compose ps
+#   docker compose logs -f
+#   docker compose down
+#
+# `docker compose down -v` also deletes the POC database volume — do not run it
+# unless you intend to lose the imported SIT data.
 name: legacy_modernization
 
 services:
   db:
-    image: postgres:17.12-alpine
-    container_name: legacy_modernization-db-1
+    build:
+      context: ./apps/db
+      dockerfile: Dockerfile
+    image: legacy_modernization-db
+    container_name: legacy_modernization_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: wom
-      POSTGRES_PASSWORD: wom_poc_password
-      POSTGRES_DB: wom_poc
+      POSTGRES_USER: ${WOM_DB_USER:?set WOM_DB_USER in .env}
+      POSTGRES_PASSWORD: ${WOM_DB_PASSWORD:?set WOM_DB_PASSWORD in .env}
+      POSTGRES_DB: ${WOM_DB_NAME:?set WOM_DB_NAME in .env}
     ports:
-      - "127.0.0.1:25432:5432"
+      - "127.0.0.1:${WOM_DB_PUBLISHED_PORT:-25432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - poc
+      - app
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wom -d wom_poc"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -39,24 +48,25 @@ services:
       context: ./apps/backend
       dockerfile: Dockerfile
     image: legacy_modernization-api
-    container_name: legacy_modernization-api-1
+    container_name: legacy_modernization_api
     restart: unless-stopped
     environment:
-      WOM_DB_URL: jdbc:postgresql://db:5432/wom_poc
-      WOM_DB_USER: wom
-      WOM_DB_PASSWORD: wom_poc_password
-      # POC development authentication (X-WOM-Dev-Key). Never use this profile
-      # for a deployment; real environments authenticate through OIDC.
+      # Service DNS inside the compose network; the API never sees the host.
+      WOM_DB_URL: jdbc:postgresql://db:5432/${WOM_DB_NAME:?set WOM_DB_NAME in .env}
+      WOM_DB_USER: ${WOM_DB_USER:?set WOM_DB_USER in .env}
+      WOM_DB_PASSWORD: ${WOM_DB_PASSWORD:?set WOM_DB_PASSWORD in .env}
+      # POC development authentication (X-WOM-Dev-Key) for the Next.js BFF.
+      # This profile is for the local POC only; a deployment must use OIDC.
       SPRING_PROFILES_ACTIVE: local
-      WOM_DEV_API_KEY: ${WOM_DEV_API_KEY:-wom-local-dev-key}
+      WOM_DEV_API_KEY: ${WOM_DEV_API_KEY:?set WOM_DEV_API_KEY in .env}
       WOM_DEV_ACTOR: ${WOM_DEV_ACTOR:-admin}
     ports:
-      - "127.0.0.1:18082:8080"
+      - "127.0.0.1:${WOM_API_PUBLISHED_PORT:-18082}:8080"
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - poc
+      - app
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
       interval: 10s
@@ -69,26 +79,23 @@ services:
       context: ./apps/web
       dockerfile: Dockerfile
     image: legacy_modernization-web
-    container_name: legacy_modernization-web-1
+    container_name: legacy_modernization_web
     restart: unless-stopped
     environment:
       # Server-side only: the browser calls /api/wom/* on this same origin.
       WOM_API_BASE_URL: http://api:8080
-      WOM_API_KEY: ${WOM_DEV_API_KEY:-wom-local-dev-key}
+      WOM_API_KEY: ${WOM_DEV_API_KEY:?set WOM_DEV_API_KEY in .env}
     ports:
-      - "127.0.0.1:13000:3000"
+      - "127.0.0.1:${WOM_WEB_PUBLISHED_PORT:-13000}:3000"
     depends_on:
       api:
         condition: service_healthy
     networks:
-      - poc
+      - app
 
 networks:
-  poc:
-    external: true
-    name: legacy_modernization_poc
+  app:
+    driver: bridge
 
 volumes:
   pgdata:
-    external: true
-    name: legacy_modernization_pgdata

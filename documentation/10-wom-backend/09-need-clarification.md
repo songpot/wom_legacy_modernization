@@ -4,6 +4,11 @@
 (คืน `null`, ไม่เดา, ปฏิเสธ) และบันทึกไว้ให้ผู้มีอำนาจธุรกิจตอบ
 รหัส `BACKEND-CLR-*` ใช้ใน code comment และเอกสารนี้เท่านั้น
 
+> คำถามที่เกิดจาก **เอกสาร API ใหม่** (`legacy/document/`) ใช้รหัสแยก
+> `API-DOC-CLR-*` อยู่ใน [`../11-api-documentation-analysis/need-clarification.md`](../11-api-documentation-analysis/need-clarification.md)
+> (25 ข้อ) — โดยเฉพาะ **BACKEND-CLR-12 / CLR-036 (legacy contract)** ที่ยังปิดไม่ได้
+> เพราะเอกสารที่ได้มาไม่มี WSDL/XSD และไม่ยืนยันเวอร์ชัน
+
 | ID | คำถาม | สิ่งที่ทำไปก่อน (interim) | ผลถ้าไม่ตอบ |
 |---|---|---|---|
 | BACKEND-CLR-01 | `PARENT_NORMALISED_EVENT_ID` 141,644 ค่าชี้ไปนอกหน้าต่าง export — ต้องมี parent จริงหรือไม่ และ timeline ของ History ควรตัดอย่างไร | import ค่าเดิมทั้งหมด ไม่สร้าง FK | History อาจแสดงเฉพาะ child ที่อยู่ในชุดข้อมูล; parent ที่หายไปเปิด detail ไม่ได้ (404) |

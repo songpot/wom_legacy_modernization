@@ -24,17 +24,27 @@
 | [`09-need-clarification.md`](09-need-clarification.md) | `BACKEND-CLR-*` ที่ต้องคำตอบก่อนทำต่อ |
 | [`data-migration/`](data-migration/) | กระบวนการ import ข้อมูล SIT → PostgreSQL + หลักฐาน reconciliation |
 
+> เอกสาร API ที่ได้รับใหม่ (`legacy/document/`) ถูกวิเคราะห์แยกที่
+> [`../11-api-documentation-analysis/`](../11-api-documentation-analysis/README.md) —
+> เป็น SOAP order flow ที่ **ยังไม่ implement** และไม่กระทบ `/api/ui/v1`
+
 ## เริ่มใช้งาน (Docker Compose, stack เดียวกับ legacy_modernization)
 
 ```bash
-# ทั้ง stack: db + api + web
+# ครั้งแรกเท่านั้น: สร้าง .env จาก template แล้วใส่ค่า (compose ไม่ start ถ้าค่า required ว่าง)
+cp .env.example .env
+
+# ทั้ง stack: db + api + web (network/volume สร้างโดย compose เอง)
 docker compose up -d --build
 
 # web (BFF + UI)  http://127.0.0.1:13000
 # api (debug)     http://127.0.0.1:18082/actuator/health
-# db  (debug)     127.0.0.1:25432 (user wom / db wom_poc)
-docker compose logs -f api
+# db  (debug)     127.0.0.1:25432 (ตาม WOM_DB_* ใน .env)
+docker compose ps
+docker compose logs -f
 ```
+
+คำเตือน: `docker compose down -v` จะลบ volume ฐานข้อมูล POC (ข้อมูล import หายทั้งหมด)
 
 บราวเซอร์คุยกับ `web` เท่านั้น: Next.js route handler `/api/wom/[...path]` จะเติม
 `X-WOM-Dev-Key` ฝั่ง server แล้ว forward ไป `http://api:8080/api/ui/v1/...`

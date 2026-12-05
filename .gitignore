@@ -9,8 +9,12 @@ playwright-report/
 *.tsbuildinfo
 dev.log
 dev.pid
+.env
 .env*.local
 e2e.log
 e2e.pid
 target/
 *.log
+
+# API documentation extraction scratch
+build/doc-extract/

@@ -2,9 +2,12 @@ spring:
   application:
     name: wom-api
   datasource:
-    url: ${WOM_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc}
-    username: ${WOM_DB_USER:wom}
-    password: ${WOM_DB_PASSWORD:wom_poc_password}
+    # No defaults: a deployment without explicit database configuration must fail
+    # to start instead of silently connecting with a guessed credential.
+    # The local POC profile supplies its own loopback defaults.
+    url: ${WOM_DB_URL}
+    username: ${WOM_DB_USER}
+    password: ${WOM_DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:

@@ -35,6 +35,11 @@ public class DevApiKeyFilter extends OncePerRequestFilter {
 
     public DevApiKeyFilter(@Value("${app.security.dev-api-key:}") String apiKey,
                            @Value("${app.security.dev-actor:admin}") String actor) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException(
+                    "WOM_DEV_API_KEY must be set for the local profile; refusing to start with "
+                            + "development authentication silently disabled.");
+        }
         this.apiKey = apiKey;
         this.actor = actor;
     }
@@ -43,7 +48,7 @@ public class DevApiKeyFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String provided = request.getHeader(HEADER);
-        if (apiKey != null && !apiKey.isBlank() && provided != null && provided.equals(apiKey)
+        if (provided != null && provided.equals(apiKey)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                     actor, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));

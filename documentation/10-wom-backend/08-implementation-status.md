@@ -2,8 +2,12 @@
 
 > **สถานะรอบนี้: `BACKEND_MODULES_READY_FOR_REVIEW`**
 > ผ่าน: build + 40 tests + web typecheck/build + docker compose (db/api/web healthy)
-> ยังไม่ผ่าน/ยังไม่มี: Oracle compatibility, IdP จริง, E2E อัตโนมัติ, load test,
-> security scan → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
+> ยังไม่ผ่าน/ยังไม่มี: Oracle compatibility, IdP จริง, E2E ที่ตรงกับข้อมูลจริง,
+> load test, security scan → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
+>
+> อัปเดตล่าสุด: **2026-12-05** — Docker stack ถูกทำให้เป็น compose-managed
+> (network/volume ของ compose เอง, ชื่อ container ตาม spec, `.env` + fail fast)
+> และเพิ่มเอกสารวิเคราะห์ API ใหม่ที่ [`../11-api-documentation-analysis/`](../11-api-documentation-analysis/README.md)
 
 ## 1. ที่ทำเสร็จ (ตรวจกับ source แล้ว)
 
@@ -53,6 +57,37 @@
 | Oracle adapter + Flyway `oracle` profile | ต้องมี Oracle sandbox + DBA approval |
 | CI/CD pipeline | ยังไม่มี workflow ใน repo |
 
+## 3.1 หลักฐานการตรวจรอบล่าสุด (2026-12-05)
+
+ทุกบรรทัดรันจริงบนเครื่องพัฒนา (Windows + Docker Desktop/WSL2) — คำสั่งอยู่ท้ายตาราง
+
+| ตรวจ | ผลลัพธ์ | หลักฐาน |
+|---|---|---|
+| `docker compose config` | ผ่าน | compose ใหม่ (db/api/web, network+volume ของ compose) |
+| build ทั้ง 3 image | ผ่าน | `legacy_modernization-db`, `-api`, `-web` |
+| start จากสภาพว่าง (หลัง down) | ผ่าน | `legacy_modernization_db` healthy → `_api` healthy → `_web` Up |
+| DB health + ข้อมูล | ผ่าน | `event.normalised_event` = **1,585,969** แถว (ข้อมูลเดิมไม่หาย) |
+| Flyway | ผ่าน | `event.flyway_schema_history` V1…V5 `success = t` |
+| API health | ผ่าน | `GET /actuator/health` → 200 |
+| API auth boundary | ผ่าน | มี dev key → 200; ไม่มี key → **401** |
+| API → DB | ผ่าน | `GET /api/ui/v1/events?size=1` คืนข้อมูลจริง |
+| Web → BFF → API | ผ่าน | `GET :13000/api/wom/events?size=1` คืน payload เดียวกับ API |
+| Web page | ผ่าน | `GET :13000/event-info/event` → 200 |
+| dev key ไม่รั่ว | ผ่าน | 0 ครั้งใน `.next`, HTML และ `docker compose logs` |
+| Backend build + tests | ผ่าน | `mvn -B clean package` BUILD SUCCESS, **40 tests / 8 classes, 0 failure** (4 + 2 + 13 + 5 + 4 + 2 + 6 + 4) |
+| Web typecheck | ผ่าน | `npm run typecheck` exit 0 |
+| Web build | ผ่าน | `next build` exit 0 (17 routes) |
+| Playwright E2E | **ไม่ผ่านทั้งชุด** | **11 passed / 21 failed (32 tests, 8.1 นาที)** — spec ยังยึด fixture ของ mockup (event id ปลอม `1316637500`…, 250 แถว, 51 เมนู, 1 user) จึงไม่ตรงกับข้อมูล SIT จริง (1,585,969 แถว, 15 เมนู, 3 users) ดู §4 ข้อ 6 |
+
+คำสั่งที่ใช้:
+
+```bash
+docker compose up -d --build && docker compose ps
+cd apps/backend && mvn -B clean package          # ต้องมี WOM_TEST_DB_URL ชี้ไป DB ทดสอบ
+cd apps/web && npm run typecheck && npm run build
+cd apps/web && WOM_API_BASE_URL=http://127.0.0.1:18082 WOM_API_KEY=… npx playwright test
+```
+
 ## 4. ข้อจำกัดที่ต้องแจ้งผู้ตรวจ
 
 1. ข้อมูลเป็น **SIT export** ไม่ใช่ production — ตัวเลขบนจอไม่ใช่ตัวเลขธุรกิจจริง
@@ -62,3 +97,17 @@
 3. “Lot” 250 แถวเป็นข้อตกลงของ Web (legacy UI) ไม่ได้ถูกบังคับที่ backend
 4. dev API key = shared secret ของเครื่องพัฒนา ไม่ใช่ authentication สำหรับผู้ใช้จริง
 5. ไม่มี row-level scope: ผู้ใช้ที่ได้สิทธิ์บนเมนูเห็นข้อมูลทุกแถว
+6. **Playwright E2E ยังไม่ตรงกับข้อมูลจริง — 11 passed / 21 failed:**
+   spec ใน `apps/web/e2e` ถูกเขียนตอนเป็น mockup จึง hardcode event id
+   (`1316637500`…) และคาดหวังจำนวน/ข้อความของข้อมูล mock (250 แถว, 51 เมนู,
+   1 user, ป้าย “HLR Login”) — ตัวอย่างผลที่ยืนยันว่าเป็น fixture ไม่ใช่ API:
+   `A Party Id` คาด `8300000` แต่ได้ `66830130900`; Reference Code คาด 4 แถว
+   แต่ได้ 10; Menu คาด 51 แต่ได้ 15
+   - ตรวจ API ที่เกี่ยวข้องแล้วคืนข้อมูลจริงทุกตัว (`/events/dashboard`,
+     `/events/dashboard-by-system`, `/events/summary`, `/users`, `/profiles/options` → 200)
+   - 4 เคส (จำนวนแถว user, `menu-form-id`, `operator-id` disabled,
+     `role-form`) ยัง **ต้อง triage** ว่าเป็น spec เก่าหรือ UI gap จริง
+   - ต้องมีงาน “ย้าย E2E ไปใช้ข้อมูล SIT จริง” แยก — ไม่ใช่การแก้ backend
+7. **เอกสาร API ใหม่ (`legacy/document/`) ยังไม่ถูก implement:** ทั้งชุดเป็น SOAP
+   order flow ไป OCS/CBS/HLR/SCG — ดู [`../11-api-documentation-analysis/implementation-impact.md`](../11-api-documentation-analysis/implementation-impact.md)
+   และ `API-DOC-CLR-*` 25 ข้อ

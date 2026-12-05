@@ -7,6 +7,11 @@
 > และ `apps/web` (Next.js) เชื่อมกันผ่าน BFF + Docker Compose — ดู
 > [`10-wom-backend/`](10-wom-backend/README.md) (สถานะ `BACKEND_MODULES_READY_FOR_REVIEW`)
 > งานนี้ทำบน PostgreSQL POC เท่านั้น **ไม่แตะ Oracle / ไม่ deploy production**
+>
+> **API documentation ที่ได้รับใหม่** (`legacy/document/`: PDF 154 หน้า + XLSX)
+> ถูกวิเคราะห์ที่ [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md)
+> — เป็น SOAP order flow ไป OCS/CBS/HLR/SCG ซึ่ง **ยังไม่ implement** และ
+> **ไม่กระทบ** `/api/ui/v1` ที่มีอยู่ (มี `API-DOC-CLR-*` 25 ข้อที่ยัง OPEN)
 
 ---
 
@@ -39,6 +44,7 @@
 | [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) | **Phase 2 Blueprint** — decision baseline, ADR-001…012, database portability/POC→Oracle, integration config, auth, deployment, roadmap, risk register | 2 (Phase 2) |
 | [`09-wom-ui-mockup/`](09-wom-ui-mockup/README.md) | UI mockup ของ WOM Event Info/Base Info/Security (ปัจจุบันต่อ backend จริงแล้ว) | — |
 | [`10-wom-backend/`](10-wom-backend/README.md) | **POC implementation** — Spring Boot modules, UI API `/api/ui/v1`, database design, security/audit design, test strategy, implementation status, data migration | — |
+| [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md) | **วิเคราะห์เอกสาร API ใหม่** (`legacy/document/`) — 26 SOAP endpoint, contract matrix, integration flows, business rules, error codes, NEED_CLARIFICATION, impact ต่อ backend | — |
 
 > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 

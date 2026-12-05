@@ -5,6 +5,12 @@ spring:
   config:
     activate:
       on-profile: local
+  datasource:
+    # Loopback POC defaults so `mvn spring-boot:run` works on a developer machine.
+    # Overridden by WOM_DB_* when the stack runs in compose.
+    url: ${WOM_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc}
+    username: ${WOM_DB_USER:wom}
+    password: ${WOM_DB_PASSWORD:wom_poc_password}
 
 app:
   security:

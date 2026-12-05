@@ -45,36 +45,44 @@ flowchart LR
 
 ## 3. Docker Compose (`legacy_modernization`)
 
-| service | image/build | host port | หมายเหตุ |
-|---|---|---|---|
-| `db` | `postgres:17.12-alpine` | `127.0.0.1:25432` | volume `legacy_modernization_pgdata` (external) — ข้อมูล import อยู่ที่นี่ |
-| `api` | build `apps/backend/Dockerfile` → `legacy_modernization-api` | `127.0.0.1:18082` | `SPRING_PROFILES_ACTIVE=local`, healthcheck `/actuator/health` |
-| `web` | build `apps/web/Dockerfile` → `legacy_modernization-web` | `127.0.0.1:13000` | `WOM_API_BASE_URL=http://api:8080` |
+| service | image / build context | container name | host port | หมายเหตุ |
+|---|---|---|---|---|
+| `db` | build `apps/db/Dockerfile` (`FROM postgres:17.12-alpine`) → **`legacy_modernization-db`** | `legacy_modernization_db` | `127.0.0.1:25432` | named volume `pgdata` → `legacy_modernization_pgdata` (ข้อมูล import อยู่ที่นี่) |
+| `api` | build `apps/backend/Dockerfile` → **`legacy_modernization-api`** | `legacy_modernization_api` | `127.0.0.1:18082` | `SPRING_PROFILES_ACTIVE=local`, healthcheck `/actuator/health` |
+| `web` | build `apps/web/Dockerfile` → **`legacy_modernization-web`** | `legacy_modernization_web` | `127.0.0.1:13000` | `WOM_API_BASE_URL=http://api:8080` |
 
-- Dockerfile เป็น multi-stage: maven 3.9 + temurin 25 → `eclipse-temurin:25-jre-alpine`;
-  Next.js: node 22 alpine (`npm ci` → `next build` → `next start -p 3000 -H 0.0.0.0`)
+- Dockerfile เป็น multi-stage: maven 3.9 + temurin 25 → `eclipse-temurin:25-jre-alpine`
+  (user `wom`, non-root); Next.js: node 22 alpine (`npm ci` → `next build` →
+  `next start -p 3000 -H 0.0.0.0`, user `web`, non-root); db ใช้ user `postgres` ของ image ต้นทาง
 - m2 cache ใช้ BuildKit cache mount (`--mount=type=cache,target=/root/.m2`)
-- network `legacy_modernization_poc` และ volume `legacy_modernization_pgdata` เป็น
-  **external** (คงไว้เพื่อไม่ให้ข้อมูล import หาย) — เครื่องใหม่ต้องสร้างก่อนด้วย
-  `docker network create legacy_modernization_poc` /
-  `docker volume create legacy_modernization_pgdata`
+- **network และ volume เป็นของ compose** (`legacy_modernization_app`, `pgdata`) —
+  เครื่องใหม่ไม่ต้อง `docker network create` / `docker volume create` ก่อน
+  (ตรวจแล้ว: volume ชื่อ `legacy_modernization_pgdata` ถูก adopt ต่อ ข้อมูล import
+  จึงไม่หาย)
+- ค่า credential/port/คีย์มาจาก `.env` (git-ignored) — ดู [`.env.example`](../../.env.example);
+  compose ใช้ `${VAR:?}` จึง **ไม่ start** ถ้าค่า required ว่าง
+- `docker compose down -v` จะลบ volume POC (ข้อมูล import หาย) — ห้ามใช้พร่ำเพรื่อ
 
 ## 4. Configuration
 
-| Key | Default | ใช้ที่ |
-|---|---|---|
-| `WOM_DB_URL` | `jdbc:postgresql://127.0.0.1:25432/wom_poc` | datasource (compose: `jdbc:postgresql://db:5432/wom_poc`) |
-| `WOM_DB_USER` / `WOM_DB_PASSWORD` | `wom` / `wom_poc_password` | datasource |
-| `WOM_API_PORT` | `8080` | server port |
-| `SPRING_PROFILES_ACTIVE` | — | `local` เปิด dev API key |
-| `WOM_DEV_API_KEY` | `wom-local-dev-key` | header `X-WOM-Dev-Key` (profile `local` เท่านั้น) |
-| `WOM_DEV_ACTOR` | `admin` | login ของ actor ที่ dev key สวมบทบาท |
-| `WOM_OIDC_ISSUER_URI` / `WOM_OIDC_AUDIENCE` | ว่าง | OIDC resource server (ว่าง = ไม่เปิด bearer decoder) |
-| `WOM_API_BASE_URL` (web) | `http://127.0.0.1:8080` | BFF upstream |
-| `WOM_API_KEY` (web) | `wom-local-dev-key` | ค่าที่ BFF ส่งใน `X-WOM-Dev-Key` |
+| Key | Default (profile `local`) | Default (profile อื่น) | ใช้ที่ |
+|---|---|---|---|
+| `WOM_DB_URL` | `jdbc:postgresql://127.0.0.1:25432/wom_poc` | **ไม่มี — fail fast** | datasource (compose: `jdbc:postgresql://db:5432/<WOM_DB_NAME>`) |
+| `WOM_DB_USER` / `WOM_DB_PASSWORD` | `wom` / `wom_poc_password` | **ไม่มี — fail fast** | datasource |
+| `WOM_API_PORT` | `8080` | `8080` | server port |
+| `SPRING_PROFILES_ACTIVE` | — | — | `local` เปิด dev API key |
+| `WOM_DEV_API_KEY` | ไม่มี default แล้ว (compose บังคับ) | ไม่ใช้ | header `X-WOM-Dev-Key`; ว่าง = แอปไม่ start (fail fast) |
+| `WOM_DEV_ACTOR` | `admin` | ไม่ใช้ | login ของ actor ที่ dev key สวมบทบาท |
+| `WOM_OIDC_ISSUER_URI` / `WOM_OIDC_AUDIENCE` | ว่าง | ว่าง | OIDC resource server (ว่าง = ไม่เปิด bearer decoder) |
+| `WOM_API_BASE_URL` (web) | `http://127.0.0.1:8080` เฉพาะ dev | **ไม่มี — BFF คืน 503 `CONFIGURATION_ERROR`** | BFF upstream |
+| `WOM_API_KEY` (web) | `wom-local-dev-key` เฉพาะ dev | **ไม่มี — BFF คืน 503** | ค่าที่ BFF ส่งใน `X-WOM-Dev-Key` |
 
-ไม่มี secret ใดถูก commit: ค่า default ทั้งหมดเป็นค่าของ POC local และ `.env*.local`
-ถูก gitignore
+- `application.yml` (base) ไม่มี default ของ datasource อีกต่อไป → deployment ที่ไม่ได้
+  ตั้งค่า **fail fast**; ค่า default สำหรับเครื่องพัฒนาถูกย้ายไป `application-local.yml`
+- compose ใช้ `${WOM_DB_PASSWORD:?...}` / `${WOM_DEV_API_KEY:?...}` → `docker compose up`
+  หยุดทันทีถ้า `.env` ไม่ครบ
+- `.env` (มีค่าจริง) ถูก gitignore; `.env.example` มีเฉพาะชื่อ key
+- ไม่มี secret ใดถูก commit และ dev key ไม่ปรากฏใน HTML/bundle/logs (ตรวจแล้ว)
 
 ## 5. Request pipeline
 

@@ -7,13 +7,26 @@ import { NextRequest } from "next/server";
  * development API key stay on the server. Once a real identity provider exists,
  * this is the single place where the bearer token is attached.
  */
-const BASE_URL = process.env.WOM_API_BASE_URL ?? "http://127.0.0.1:8080";
-const DEV_KEY = process.env.WOM_API_KEY ?? "wom-local-dev-key";
+// Outside the local development profile both values must be configured. The
+// loopback fallbacks exist only so `npm run dev` works without any setup.
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const BASE_URL = process.env.WOM_API_BASE_URL ?? (IS_PRODUCTION ? undefined : "http://127.0.0.1:8080");
+const DEV_KEY = process.env.WOM_API_KEY ?? (IS_PRODUCTION ? undefined : "wom-local-dev-key");
 
 async function forward(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ): Promise<Response> {
+  if (!BASE_URL || !DEV_KEY) {
+    return Response.json(
+      {
+        code: "CONFIGURATION_ERROR",
+        message: "WOM_API_BASE_URL and WOM_API_KEY must be set before the BFF can proxy requests.",
+      },
+      { status: 503 },
+    );
+  }
+
   const { path } = await context.params;
   const target = new URL(`${BASE_URL}/api/ui/v1/${path.map(encodeURIComponent).join("/")}`);
   request.nextUrl.searchParams.forEach((value, key) => {
