@@ -1,0 +1,181 @@
+total=32 failed=11
+
+### event-info.spec.ts > Event search > filters by Normalised Event Id (line 146)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator('tr.ant-table-row')
+Expected: [32m1[39m
+Received: [31m0[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveCount" locator('tr.ant-table-row') with timeout 10000ms[22m
+[2m  - waiting for locator('tr.ant-table-row')[22m
+[2m    23 × locator resolved to 0 elements[22m
+[2m       - unexpected value "0"[22m
+
+
+  149 |     await search(page);
+  150 |
+
+### event-info.spec.ts > Event search > filters by A Party Id (line 155)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('grid-total-text')
+Expected substring: [32m"206,883"[39m
+Received string:    [31m"แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[39m
+Timeout: 10000ms
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('grid-total-text') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text')[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[22m
+
+
+  168 |     await search(page);
+  169 |
+
+### event-info.spec.ts > Event search > filters by Event Class and Event Type (line 196)
+[31mTest timeout of 45000ms exceeded.[39m
+
+### event-info.spec.ts > Event search > resets fields and restores the full lot (line 246)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('grid-total-text')
+Expected substring: [32m"1,585,969"[39m
+Received string:    [31m"แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[39m
+Timeout: 10000ms
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('grid-total-text') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text')[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[22m
+
+
+  256 |
+  257 |     await expect(page.locator("#aPartyId")).toHaveValue("");
+
+### event-info.spec.ts > Event search > rejects a To Event Date earlier than From Event Date (line 262)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('grid-total-text')
+Expected substring: [32m"1,585,969"[39m
+Received string:    [31m"แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[39m
+Timeout: 10000ms
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('grid-total-text') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text')[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[22m
+
+
+  275 |     // A rejected form does not submit, so the grid keeps the current result.
+  276 |     await page.getByTestId("search-button").click();
+
+### event-info.spec.ts > Results grid > pages, changes page size and uses the quick search (line 282)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('grid-total-text')
+Expected substring: [32m"1,585,969"[39m
+Received string:    [31m"แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[39m
+Timeout: 10000ms
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('grid-total-text') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text')[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 1 ถึง 10 จากทั้งหมด 250 รายการ"[22m
+
+
+  285 |     await expect(rows(page)).toHaveCount(10);
+  286 |     await expect(totalText(page)).toContainText("แสดงข้อมูล 1 ถึง 10");
+
+### event-info.spec.ts > Event detail > is read-only: Save is disabled and fields cannot be edited (line 361)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('event-detail').locator('input').nth(21)
+Expected: [32m""[39m
+Received: serializes to the same string
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveAttribute" getByTestId('event-detail').locator('input').nth(21) with timeout 10000ms[22m
+[2m  - waiting for getByTestId('event-detail').locator('input').nth(21)[22m
+[2m    23 × locator resolved to <input value="" type="text" aria-label="Quick search" class="ant-input ant-input-sm css-dev-only-do-not-override-nsjaak ant-input-outlined css-var-_R_lb_ ant-input-css-var"/>[22m
+[2m       - unexpected value "null"[22m
+
+
+  370 |     expect(count).toBeGreaterThan(0);
+  371 |     for (let index = 0; index < count; index += 1) {
+
+### event-info.spec.ts > Event detail > shows ReOrder and Go Next Step for Error events without Grep (line 394)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-12861745')[22m
+
+
+  104 |     await search(page);
+  105 |   }
+> 106 |   await page.getByTestId(`edit-event-${id}`).click();
+      |                                              ^
+  107 |   await expect(page.getByTestId("event-detail")).toBeVisible();
+  108 |   // The detail screen fetches the record and its history in parallel.
+  109 |   await expect(page.getByTestId("event-history-table")).toBeVisible();
+    at openEventById (D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:106:46)
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:396:5
+
+### event-info.spec.ts > Base Info and Security > Reference Code shows the EVENT_CLASS codes (line 522)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for locator('#reference-code-type')[22m
+
+
+  90 | /** Selects an option in an Ant Design select by its visible label. */
+  91 | async function selectOption(page: Page, selectId: string, label: string): Promise<void> {
+> 92 |   await page.locator(`#${selectId}`).click();
+     |                                      ^
+  93 |   const dropdown = page.locator(".ant-select-dropdown:visible").last();
+  94 |   await expect(dropdown).toBeVisible();
+  95 |   await page.locator(`#${selectId}`).fill(label);
+    at selectOption (D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:92:38)
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:527:11
+
+### event-info.spec.ts > Base Info and Security > Menu screen paginates and expands the menu tree (line 562)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('menu-table').locator('tr.ant-table-expanded-row')
+Expected: [32m0[39m
+Received: [31m1[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveCount" getByTestId('menu-table').locator('tr.ant-table-expanded-row') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('menu-table').locator('tr.ant-table-expanded-row')[22m
+[2m    23 × locator resolved to 1 element[22m
+[2m       - unexpected value "1"[22m
+
+
+  579 |
+  580 |     await page.getByTestId(`menu-expand-${parent.menuId}`).click();
+
+### event-info.spec.ts > Base Info and Security > Reference Code requires a Reference Type before Add and opens Edit (line 663)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for locator('#reference-code-type')[22m
+
+
+  90 | /** Selects an option in an Ant Design select by its visible label. */
+  91 | async function selectOption(page: Page, selectId: string, label: string): Promise<void> {
+> 92 |   await page.locator(`#${selectId}`).click();
+     |                                      ^
+  93 |   const dropdown = page.locator(".ant-select-dropdown:visible").last();
+  94 |   await expect(dropdown).toBeVisible();
+  95 |   await page.locator(`#${selectId}`).fill(label);
+    at selectOption (D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:92:38)
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:671:11

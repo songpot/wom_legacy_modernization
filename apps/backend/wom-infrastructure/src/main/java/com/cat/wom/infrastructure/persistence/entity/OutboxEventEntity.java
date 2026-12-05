@@ -46,6 +46,21 @@ public class OutboxEventEntity {
     @Column(name = "last_error_code")
     private String lastErrorCode;
 
+    @Column(name = "claimed_at")
+    private Instant claimedAt;
+
+    @Column(name = "lease_until")
+    private Instant leaseUntil;
+
+    @Column(name = "worker_id")
+    private String workerId;
+
+    @Column(name = "claim_token")
+    private String claimToken;
+
+    @Column(name = "last_outcome")
+    private String lastOutcome;
+
     protected OutboxEventEntity() {
     }
 
@@ -63,21 +78,42 @@ public class OutboxEventEntity {
         return entity;
     }
 
-    public void markInProgress() {
+    public void claim(String workerId, String claimToken, Instant now, Instant leaseUntil) {
         this.status = "IN_PROGRESS";
+        this.workerId = workerId;
+        this.claimToken = claimToken;
+        this.claimedAt = now;
+        this.leaseUntil = leaseUntil;
+        this.attempts += 1;
     }
 
-    public void markPublished(Instant now) {
+    public void markPublished(Instant now, String outcome) {
         this.status = "PUBLISHED";
         this.publishedAt = now;
+        this.lastOutcome = outcome;
         this.lastErrorCode = null;
+        this.leaseUntil = null;
+        this.workerId = null;
+        this.claimToken = null;
     }
 
-    public void markFailed(String errorCode, Instant nextAttemptAt, int maxAttempts) {
-        this.attempts += 1;
+    public void markRetry(String errorCode, String outcome, Instant nextAttemptAt) {
+        this.status = "PENDING";
         this.lastErrorCode = errorCode;
+        this.lastOutcome = outcome;
         this.nextAttemptAt = nextAttemptAt;
-        this.status = this.attempts >= maxAttempts ? "FAILED" : "PENDING";
+        this.leaseUntil = null;
+        this.workerId = null;
+        this.claimToken = null;
+    }
+
+    public void markTerminal(String status, String errorCode, String outcome) {
+        this.status = status;
+        this.lastErrorCode = errorCode;
+        this.lastOutcome = outcome;
+        this.leaseUntil = null;
+        this.workerId = null;
+        this.claimToken = null;
     }
 
     public Long getEventId() {
@@ -122,5 +158,25 @@ public class OutboxEventEntity {
 
     public String getLastErrorCode() {
         return lastErrorCode;
+    }
+
+    public Instant getClaimedAt() {
+        return claimedAt;
+    }
+
+    public Instant getLeaseUntil() {
+        return leaseUntil;
+    }
+
+    public String getWorkerId() {
+        return workerId;
+    }
+
+    public String getClaimToken() {
+        return claimToken;
+    }
+
+    public String getLastOutcome() {
+        return lastOutcome;
     }
 }

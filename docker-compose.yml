@@ -74,6 +74,69 @@ services:
       retries: 12
       start_period: 40s
 
+  mock-soap:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile.mock-soap
+    image: legacy_modernization-mock-soap
+    container_name: legacy_modernization_mock_soap
+    restart: unless-stopped
+    environment:
+      MOCK_SOAP_PORT: 8090
+      MOCK_SOAP_SCENARIO: ${MOCK_SOAP_SCENARIO:-success}
+    expose:
+      - "8090"
+    networks:
+      - app
+    mem_limit: 256m
+    cpus: 0.50
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  worker:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile.worker
+    image: legacy_modernization-worker
+    container_name: legacy_modernization_worker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      WOM_DB_URL: jdbc:postgresql://db:5432/${WOM_DB_NAME:?set WOM_DB_NAME in .env}
+      WOM_DB_USER: ${WOM_DB_USER:?set WOM_DB_USER in .env}
+      WOM_DB_PASSWORD: ${WOM_DB_PASSWORD:?set WOM_DB_PASSWORD in .env}
+      WOM_WORKER_ENABLED: ${WOM_WORKER_ENABLED:-true}
+      WOM_WORKER_BATCH_SIZE: ${WOM_WORKER_BATCH_SIZE:-10}
+      WOM_WORKER_CONCURRENCY: ${WOM_WORKER_CONCURRENCY:-2}
+      WOM_SOAP_MODE: mock
+      WOM_SOAP_ENABLED: "true"
+      WOM_SOAP_BASE_URL: http://mock-soap:8090/mock-soap
+      WOM_SOAP_ALLOWED_HOSTS: mock-soap
+      WOM_SOAP_MOCK_SCENARIO: ${WOM_SOAP_MOCK_SCENARIO:-}
+    ports:
+      - "127.0.0.1:${WOM_WORKER_PUBLISHED_PORT:-18083}:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      mock-soap:
+        condition: service_healthy
+    networks:
+      - app
+    mem_limit: 768m
+    cpus: 1.00
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
   web:
     build:
       context: ./apps/web
@@ -89,6 +152,8 @@ services:
       - "127.0.0.1:${WOM_WEB_PUBLISHED_PORT:-13000}:3000"
     depends_on:
       api:
+        condition: service_healthy
+      worker:
         condition: service_healthy
     networks:
       - app

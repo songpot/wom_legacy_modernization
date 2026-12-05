@@ -3,19 +3,27 @@ package com.cat.wom.infrastructure.persistence.adapter;
 import com.cat.wom.application.exception.ConflictException;
 import com.cat.wom.application.exception.NotFoundException;
 import com.cat.wom.application.port.OrderRepository;
+import com.cat.wom.domain.order.IntegrationAttempt;
 import com.cat.wom.domain.order.ItemStatus;
 import com.cat.wom.domain.order.Order;
 import com.cat.wom.domain.order.OrderItem;
 import com.cat.wom.domain.order.OrderStatus;
 import com.cat.wom.domain.order.OrderStep;
 import com.cat.wom.domain.order.StepStatus;
+import com.cat.wom.domain.shared.PageRequest;
+import com.cat.wom.domain.shared.PageResult;
+import com.cat.wom.infrastructure.persistence.entity.IntegrationAttemptEntity;
 import com.cat.wom.infrastructure.persistence.entity.OrderEntity;
 import com.cat.wom.infrastructure.persistence.entity.OrderItemEntity;
 import com.cat.wom.infrastructure.persistence.entity.OrderStepEntity;
+import com.cat.wom.infrastructure.persistence.repo.IntegrationAttemptJpaRepository;
 import com.cat.wom.infrastructure.persistence.repo.OrderItemJpaRepository;
 import com.cat.wom.infrastructure.persistence.repo.OrderJpaRepository;
 import com.cat.wom.infrastructure.persistence.repo.OrderStepJpaRepository;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,11 +46,14 @@ public class OrderAdapter implements OrderRepository {
     private final OrderJpaRepository orders;
     private final OrderItemJpaRepository items;
     private final OrderStepJpaRepository steps;
+    private final IntegrationAttemptJpaRepository attempts;
 
-    public OrderAdapter(OrderJpaRepository orders, OrderItemJpaRepository items, OrderStepJpaRepository steps) {
+    public OrderAdapter(OrderJpaRepository orders, OrderItemJpaRepository items, OrderStepJpaRepository steps,
+                        IntegrationAttemptJpaRepository attempts) {
         this.orders = orders;
         this.items = items;
         this.steps = steps;
+        this.attempts = attempts;
     }
 
     @Override
@@ -73,6 +84,52 @@ public class OrderAdapter implements OrderRepository {
     public Optional<Order> findByIdempotencyKey(String idempotencyKey) {
         return orders.findByIdempotencyKey(idempotencyKey)
                 .map(entity -> toDomain(entity, loadItems(entity.getOrderId())));
+    }
+
+    @Override
+    @Transactional
+    public void updateStep(long orderStepId, StepStatus status, String errorCode, int attemptCount) {
+        steps.findById(orderStepId).ifPresent(entity -> entity.apply(status.name(), errorCode, attemptCount));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderStep> findSteps(long orderId) {
+        return loadItems(orderId).stream().flatMap(item -> item.steps().stream()).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IntegrationAttempt> findAttempts(long orderId) {
+        List<Long> stepIds = findSteps(orderId).stream().map(OrderStep::orderStepId).toList();
+        if (stepIds.isEmpty()) {
+            return List.of();
+        }
+        return attempts.findByOrderStepIdInOrderByStartedAtDesc(stepIds).stream()
+                .map(OrderAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Order> search(OrderRepository.OrderSearchCriteria criteria, PageRequest pageRequest) {
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(pageRequest.page(), pageRequest.size(),
+                Sort.by(Sort.Direction.DESC, "orderId"));
+        Page<OrderEntity> page = orders.search(blankToNull(criteria.correlationId()),
+                blankToNull(criteria.idempotencyKey()), blankToNull(criteria.status()), pageable);
+        return new PageResult<>(page.getContent().stream()
+                .map(entity -> toDomain(entity, loadItems(entity.getOrderId())))
+                .toList(), page.getTotalElements(), pageRequest.page(), pageRequest.size());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countByStatus(OrderStatus status) {
+        return orders.countByStatus(status.name());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private Order insert(Order order) {
@@ -119,5 +176,12 @@ public class OrderAdapter implements OrderRepository {
         return new OrderStep(entity.getOrderStepId(), entity.getOrderItemId(), entity.getSequence(),
                 entity.getTargetSystem(), entity.getOperation(), StepStatus.valueOf(entity.getStatus()),
                 entity.getAttemptCount(), entity.getLastErrorCode());
+    }
+
+    private static IntegrationAttempt toDomain(IntegrationAttemptEntity entity) {
+        return new IntegrationAttempt(entity.getAttemptId(), entity.getOrderStepId(), entity.getAttemptNo(),
+                entity.getStartedAt(), entity.getFinishedAt(),
+                IntegrationAttempt.Outcome.valueOf(entity.getOutcome()), entity.getErrorCode(),
+                entity.getCorrelationId());
     }
 }

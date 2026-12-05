@@ -1,0 +1,26 @@
+server:
+  port: ${MOCK_SOAP_PORT:8090}
+
+spring:
+  application:
+    name: wom-mock-soap
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+mock:
+  # Scenario used when the path has no /{scenario} segment.
+  default-scenario: ${MOCK_SOAP_SCENARIO:success}
+  # Longer than the client read timeout so the read-timeout scenario is meaningful.
+  slow-millis: ${MOCK_SOAP_SLOW_MILLIS:5000}
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level %logger{36} - %msg%n"

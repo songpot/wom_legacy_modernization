@@ -3,11 +3,17 @@ package com.cat.wom.application.order;
 import com.cat.wom.application.exception.ValidationException;
 import com.cat.wom.application.port.OrderRepository;
 import com.cat.wom.application.port.OutboxRepository;
+import com.cat.wom.domain.order.IntegrationAttempt;
+import com.cat.wom.domain.order.OrderStep;
 import com.cat.wom.domain.order.OutboxEvent;
 import com.cat.wom.domain.order.Order;
 import com.cat.wom.domain.order.OrderStatus;
+import com.cat.wom.domain.order.StepStatus;
+import com.cat.wom.domain.shared.PageRequest;
+import com.cat.wom.domain.shared.PageResult;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -115,6 +121,32 @@ class OrderSubmissionServiceTest {
                     .filter(order -> order.idempotencyKey().equals(idempotencyKey))
                     .findFirst();
         }
+
+        @Override
+        public void updateStep(long orderStepId, StepStatus status, String errorCode, int attemptCount) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<OrderStep> findSteps(long orderId) {
+            return List.of();
+        }
+
+        @Override
+        public List<IntegrationAttempt> findAttempts(long orderId) {
+            return List.of();
+        }
+
+        @Override
+        public PageResult<Order> search(OrderRepository.OrderSearchCriteria criteria, PageRequest pageRequest) {
+            return new PageResult<>(List.copyOf(byId.values()), byId.size(), pageRequest.page(),
+                    pageRequest.size());
+        }
+
+        @Override
+        public long countByStatus(OrderStatus status) {
+            return byId.values().stream().filter(order -> order.status() == status).count();
+        }
     }
 
     private static final class InMemoryOutbox implements OutboxRepository {
@@ -126,21 +158,56 @@ class OrderSubmissionServiceTest {
         }
 
         @Override
-        public List<OutboxEvent> claimDue(int limit, Instant now) {
+        public List<OutboxEvent> claimDue(String workerId, int limit, Instant now, Duration lease,
+                                         int maxAttempts) {
             return List.of();
         }
 
         @Override
-        public void markPublished(long eventId, Instant now) {
+        public boolean markPublished(long eventId, String claimToken, Instant now, String outcome) {
+            return false;
         }
 
         @Override
-        public void markFailed(long eventId, String errorCode, Instant nextAttemptAt, int maxAttempts) {
+        public boolean markRetry(long eventId, String claimToken, String errorCode, String outcome,
+                                 Instant nextAttemptAt, Instant now) {
+            return false;
+        }
+
+        @Override
+        public boolean markTerminal(long eventId, String claimToken, String errorCode, String outcome,
+                                    boolean manualReview, Instant now) {
+            return false;
+        }
+
+        @Override
+        public int recoverExpiredClaims(Instant now) {
+            return 0;
+        }
+
+        @Override
+        public int moveExhaustedToReview(int maxAttempts, Instant now) {
+            return 0;
         }
 
         @Override
         public long countByStatus(OutboxEvent.Status status) {
             return events.stream().filter(event -> event.status() == status).count();
+        }
+
+        @Override
+        public long countExpiredLeases(Instant now) {
+            return 0;
+        }
+
+        @Override
+        public Map<String, Long> countByStatus() {
+            return Map.of();
+        }
+
+        @Override
+        public List<OutboxEvent> recent(int limit) {
+            return events.stream().limit(limit).toList();
         }
     }
 }

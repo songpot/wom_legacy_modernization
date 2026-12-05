@@ -99,9 +99,13 @@ public class SoapResponseParser {
             case BUSINESS_ERROR -> SoapCallResult.businessError(httpStatus, parsed.businessCode(),
                     "the response reported a non-zero result code");
             case SOAP_FAULT -> SoapCallResult.soapFault(httpStatus, parsed.faultCode(), parsed.faultMessage());
-            case MALFORMED -> SoapCallResult.transportError("MALFORMED_SOAP_RESPONSE");
-            case UNEXPECTED_STRUCTURE -> new SoapCallResult(SoapCallResult.Outcome.CONTRACT_NOT_VERIFIED,
-                    httpStatus, null, null, parsed.faultMessage());
+            case MALFORMED -> SoapCallResult.of(SoapCallResult.Outcome.MALFORMED_RESPONSE,
+                    "MALFORMED_SOAP_RESPONSE");
+            case UNEXPECTED_STRUCTURE -> "no verified result code element in the response"
+                    .equals(parsed.faultMessage())
+                    ? SoapCallResult.contractNotVerified(parsed.faultMessage())
+                    : new SoapCallResult(SoapCallResult.Outcome.UNEXPECTED_STRUCTURE,
+                            httpStatus, null, null, parsed.faultMessage());
         };
     }
 

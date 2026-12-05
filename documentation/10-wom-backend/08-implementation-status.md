@@ -1,9 +1,9 @@
 # 10.8 — Implementation Status
 
-> **สถานะรอบนี้: `BACKEND_MODULES_READY_FOR_REVIEW`**
+> **สถานะฐานเดิม: `BACKEND_MODULES_READY_FOR_REVIEW`; reliability sprint: `IMPLEMENTATION_IN_PROGRESS`**
 > ผ่าน: build + 40 tests + web typecheck/build + docker compose (db/api/web healthy)
-> ยังไม่ผ่าน/ยังไม่มี: Oracle compatibility, IdP จริง, E2E ที่ตรงกับข้อมูลจริง,
-> load test, security scan → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
+> ตารางผลด้านล่างเป็นหลักฐานเดิม Sprint 2; reliability sprint ผ่าน Maven/Compose/synthetic E2E
+> ใน isolated test volume ณ 2026-12-05 → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
 >
 > อัปเดตล่าสุด: **2026-12-05 (sprint 2)** — เพิ่ม Integration Foundation (order + outbox + SOAP boundary)
 > ที่ [`../12-integration-foundation/`](../12-integration-foundation/README.md), แก้ defect ของ numeric id filter
@@ -14,7 +14,7 @@
 
 | ด้าน | รายการ |
 |---|---|
-| Backend scaffold | Maven 5 modules (`wom-domain`, `wom-application`, `wom-infrastructure`, `wom-api`, `wom-worker`), Java 25, Spring Boot 4.2.0 |
+| Backend scaffold | Maven 6 modules (`wom-domain`, `wom-application`, `wom-infrastructure`, `wom-api`, `wom-worker`, `wom-mock-soap`), Java 25, Spring Boot 4.2.0 |
 | Event Info | search (8 เงื่อนไข + paging/sort), detail (read-only), history, summary, dashboard, dashboard-by-system, sy-info, event types |
 | Event actions | ReOrder / Go Next Step / Recallback / SY Fix → audit + **501** (ไม่เปลี่ยน state) |
 | Base Info | Reference Type CRUD (delete ถูกปฏิเสธถ้ายังมี code), Reference Code CRUD + disable (soft delete) |
@@ -24,7 +24,7 @@
 | Permission | deny-by-default ต่อเมนู (145–149, 201–202, 301–303) |
 | Data | import SIT: `NORMALISED_EVENT` 1,585,969 / `REFERENCE_CODE` 254 / `SUB_CREDIT_LIMIT` 41,667, reconciliation PASS |
 | Web integration | BFF `/api/wom/[...path]`, typed client, mappers, provider สำหรับ label; ทุกจอใน `apps/web` เรียก API จริงแล้ว |
-| Docker | compose stack เดียว: `db` + `api` + `web` (ดู [`01-architecture.md`](01-architecture.md)) |
+| Docker | Compose stack เดียว: `db` + `api` + `web` + `worker` + `mock-soap` (reliability services ยังไม่ verified ใน checkout นี้) |
 | Docs | ชุดเอกสารนี้ + อัปเดต ADR-003 และเอกสาร architecture/api/auth ที่เกี่ยวข้อง |
 
 ## 2. สถานะต่อจอ (Web)
@@ -51,12 +51,12 @@
 | Event action จริง (ReOrder/Go Next/Becallback/SY Fix) | นอก scope ที่อนุมัติ; legacy behaviour ยังไม่ยืนยัน |
 | legacy SOAP / REST contract | ติดคำตอบ CLR-036 (ADR-015) — ต้องมี contract freeze ก่อน |
 | Attachment / export เป็น `.xlsx` | ยังไม่มี object storage และ legacy export format ไม่ชัด |
-| Credit / Payment / Customer / Order module | ยังไม่มีใน POC (blueprint เท่านั้น) |
-| Worker jobs / outbox / broker | ยังเป็น placeholder (ADR-005 OPEN) |
+| Credit / Payment / Customer modules | ยังไม่มีใน POC (blueprint เท่านั้น); Order มีเฉพาะ technical POC flow ใน sprint 14 |
+| Worker / outbox recovery | V7 lease/fencing, bounded retry, Worker, Mock SOAP — Maven ผ่านและ Compose health ผ่านใน isolated stack; ไม่มี broker |
 | Report / Report Config menu | มีในเมนู seed แต่ยังไม่มีหน้าจอ/API |
 | Login จริง + session + CSRF ที่ BFF | รอ IdP (ADR-007) |
 | Oracle adapter + Flyway `oracle` profile | ต้องมี Oracle sandbox + DBA approval |
-| CI/CD pipeline | ยังไม่มี workflow ใน repo |
+| CI/CD pipeline | เพิ่ม workflow สำหรับ Maven/PostgreSQL และ synthetic order E2E; workflow จริงยังไม่ได้รัน |
 
 ## 3.1 หลักฐานการตรวจรอบล่าสุด (2026-12-05)
 
@@ -104,6 +104,23 @@ cd apps/web && WOM_API_BASE_URL=http://127.0.0.1:18082 WOM_API_KEY=… npx playw
 
 > **ยังไม่ทดสอบ:** การเรียก OCS/CBS/HLR/SCG จริง (ไม่มี WSDL/auth/error catalog),
 > Oracle, load/stress, security scan → ห้ามใช้คำว่า PRODUCTION_READY หรือ ORACLE_COMPATIBLE
+
+## 3.3 Reliability sprint — verification evidence (2026-12-05)
+
+ผลตรวจรอบนี้ใน project/volume แยกจาก POC เดิม:
+
+| ตรวจ | ผล | หลักฐาน |
+|---|---|---|
+| `mvn -B clean verify` | **BUILD SUCCESS**, 116 tests / 0 failure / 0 error | Maven container บน Java 25, PostgreSQL 17 isolated volume |
+| Compose build | ผ่านครบ db/api/web/worker/mock-soap | `docker compose up -d --build` ใน `legacy_modernization_verify` |
+| Flyway | V1–V7 ผ่าน | API health healthy บนฐานทดสอบใหม่ |
+| Worker + Mock SOAP | healthy | Compose health checks ผ่าน |
+| Web typecheck + build | ผ่าน | `npm run typecheck`; Next.js build ใน Docker image |
+| Chromium order E2E | **1 passed / 0 failed** | `e2e/order-processing.spec.ts`: submit, delivery, duplicate idempotency, attempt, outbox published |
+
+หยุดเฉพาะ verification containers/network โดยเก็บ volume `legacy_modernization_verify_pgdata` ไว้
+และไม่แตะ volume POC เดิม. ชุด E2E 32 เคสเดิมไม่ได้รันกับฐานสะอาดนี้เพราะต้องใช้ SIT event dataset;
+ผล 32/32 ในเอกสาร §3.2 เป็นผลรอบ Sprint 2. GitHub Actions workflow ถูกเพิ่มแต่ยังไม่มีผลรันจริง.
 
 ## 4. ข้อจำกัดที่ต้องแจ้งผู้ตรวจ
 

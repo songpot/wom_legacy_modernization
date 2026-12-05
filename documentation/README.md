@@ -12,6 +12,11 @@
 > [`12-integration-foundation/`](12-integration-foundation/README.md) — implement บน PostgreSQL POC,
 > **ยังไม่เชื่อมระบบจริง** — และงาน stabilize E2E ที่ [`13-e2e-stabilization/`](13-e2e-stabilization/README.md)
 > (32/32 ผ่าน, พบและแก้ defect ของ numeric id filter)
+
+> **Reliable order processing (current work):** V7 lease/retry, worker, local Mock SOAP,
+> order API, synthetic order E2E และ CI ถูกเพิ่มใน working tree ที่
+> [`14-reliable-order-processing/`](14-reliable-order-processing/README.md); Maven/Compose และ synthetic
+> order E2E ผ่านใน isolated test volume แต่ workflow CI ยังไม่รัน และไม่ใช่ SIT/production verification
 >
 > **API documentation ที่ได้รับใหม่** (`legacy/document/`: PDF 154 หน้า + XLSX)
 > ถูกวิเคราะห์ที่ [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md)
@@ -83,6 +88,7 @@
 | 9 | Roadmap | 6 phases / ~14 เดือน | `07-operations/01-modernization-roadmap.md` |
 | 10 | First Vertical Slice (ข้อเสนอ) | **Credit Limit Search & Maintenance** | `07-operations/03-first-vertical-slice.md` |
 | 11 | POC ที่ implement จริง | **WOM Event Info (read-only) + Base Info/Security CRUD** บน PostgreSQL | `10-wom-backend/08-implementation-status.md` |
+| 12 | Order reliability POC (in progress) | Lease/retry + Worker + Mock SOAP + order visibility | `14-reliable-order-processing/README.md` |
 
 ### 4.1 รายละเอียดการวิเคราะห์ไฟล์
 
@@ -119,9 +125,9 @@
 
 | รายการ | ที่อยู่ | หมายเหตุ |
 |---|---|---|
-| WOM Backend (Spring Boot, modular monolith) | `apps/backend` | Java 25 + Boot 4.2.0, 5 Maven modules |
+| WOM Backend (Spring Boot, modular monolith) | `apps/backend` | Java 25 + Boot 4.2.0, 6 Maven modules |
 | Web UI + BFF | `apps/web` | Next.js, เรียก `/api/wom/*` → backend |
-| Docker stack | `docker-compose.yml` | `db` + `api` + `web` (เฉพาะ `web` ที่ให้ browser เข้า) |
+| Docker stack | `docker-compose.yml` | `db` + `api` + `web` + `worker` + internal `mock-soap`; reliability services ยัง unverified |
 | ข้อมูล POC | `wom_poc` (PostgreSQL 17) | import จาก SIT dump; ดู `10-wom-backend/data-migration/` |
 
 ข้อจำกัดที่ยังคงอยู่: ไม่มีข้อมูล production, ไม่ได้ทดสอบ Oracle/IdP จริง, dev API key

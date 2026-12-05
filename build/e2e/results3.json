@@ -1,0 +1,1385 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\PCISCI\\AppData\\Local\\Author Software\\nvm\\installs\\v22.23.3\\node.exe",
+      "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=list,json"
+    ],
+    "configFile": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\playwright.config.ts",
+    "rootDir": "D:/Workspace/OTHER/legacy_modernization/apps/web/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/Workspace/OTHER/legacy_modernization/apps/web/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/Workspace/OTHER/legacy_modernization/apps/web/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e",
+        "snapshotDir": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3100",
+          "locale": "th-TH",
+          "timezoneId": "Asia/Bangkok",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "viewport": {
+            "width": 1600,
+            "height": 1000
+          },
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev -- -p 3100",
+      "url": "http://127.0.0.1:3100",
+      "reuseExistingServer": true,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "event-info.spec.ts",
+      "file": "event-info.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Main navigation",
+          "file": "event-info.spec.ts",
+          "line": 131,
+          "column": 6,
+          "specs": [
+            {
+              "title": "shows the legacy menu structure and submenus",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3057,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:21:54.844Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-67669ba8ebf69bc845c5",
+              "file": "event-info.spec.ts",
+              "line": 132,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Event search",
+          "file": "event-info.spec.ts",
+          "line": 156,
+          "column": 6,
+          "specs": [
+            {
+              "title": "filters by Normalised Event Id",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1867,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:21:58.023Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-9300f7ac0567e7c3f90d",
+              "file": "event-info.spec.ts",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "filters by A Party Id",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1863,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:21:59.898Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-68d881fc88502ecf3357",
+              "file": "event-info.spec.ts",
+              "line": 166,
+              "column": 3
+            },
+            {
+              "title": "filters by date range",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3090,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:01.769Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-d427472b5110afaa2007",
+              "file": "event-info.spec.ts",
+              "line": 188,
+              "column": 3
+            },
+            {
+              "title": "filters by Event Class and Event Type",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3321,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:04.865Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-05b01fea284ac69e738e",
+              "file": "event-info.spec.ts",
+              "line": 208,
+              "column": 3
+            },
+            {
+              "title": "shows an empty result and disables export",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1546,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:08.194Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-b5889c9ab7e4de18332a",
+              "file": "event-info.spec.ts",
+              "line": 249,
+              "column": 3
+            },
+            {
+              "title": "resets fields and restores the full lot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1966,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:09.748Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-074f9f4217ede0f6a452",
+              "file": "event-info.spec.ts",
+              "line": 258,
+              "column": 3
+            },
+            {
+              "title": "rejects a To Event Date earlier than From Event Date",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3160,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:11.720Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-032f0c92aec0790219a8",
+              "file": "event-info.spec.ts",
+              "line": 275,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Results grid",
+          "file": "event-info.spec.ts",
+          "line": 294,
+          "column": 6,
+          "specs": [
+            {
+              "title": "pages, changes page size and uses the quick search",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1898,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:14.887Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-5cd6660d37df9c7bca91",
+              "file": "event-info.spec.ts",
+              "line": 295,
+              "column": 3
+            },
+            {
+              "title": "has no lot navigation buttons and keeps the Lot 1 bar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1138,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:16.792Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-2c9ede3f9b48484050a0",
+              "file": "event-info.spec.ts",
+              "line": 316,
+              "column": 3
+            },
+            {
+              "title": "sorts by charge",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1460,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:17.936Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-07b85199439bf0c78f8a",
+              "file": "event-info.spec.ts",
+              "line": 322,
+              "column": 3
+            },
+            {
+              "title": "exports the filtered result set",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1347,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:19.402Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-2ef4be62e10d77d90657",
+              "file": "event-info.spec.ts",
+              "line": 340,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Event detail",
+          "file": "event-info.spec.ts",
+          "line": 358,
+          "column": 6,
+          "specs": [
+            {
+              "title": "opens the selected record with its history",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1695,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:20.755Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-317421bce9dd982a2e23",
+              "file": "event-info.spec.ts",
+              "line": 359,
+              "column": 3
+            },
+            {
+              "title": "is read-only: Save is disabled and fields cannot be edited",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1593,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:22.457Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-49dc826483386ef5b86c",
+              "file": "event-info.spec.ts",
+              "line": 375,
+              "column": 3
+            },
+            {
+              "title": "Cancel returns to the previous search state",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2073,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:24.057Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-6eeac0685432a7d6a94c",
+              "file": "event-info.spec.ts",
+              "line": 393,
+              "column": 3
+            },
+            {
+              "title": "shows ReOrder and Go Next Step for Error events without Grep",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2242,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:26.136Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-8b5e4083f7455212e657",
+              "file": "event-info.spec.ts",
+              "line": 411,
+              "column": 3
+            },
+            {
+              "title": "shows Recallback for Success events and no Grep on any class",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1830,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:28.386Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-a3d315950f1cd20ab270",
+              "file": "event-info.spec.ts",
+              "line": 428,
+              "column": 3
+            },
+            {
+              "title": "exports the detail view",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1489,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:30.223Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-b345edeb244920b82c07",
+              "file": "event-info.spec.ts",
+              "line": 442,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Event Summary and Dashboards",
+          "file": "event-info.spec.ts",
+          "line": 454,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Event Summary aggregates events by class and type",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2971,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:31.719Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-7243d83df7ff39570ae9",
+              "file": "event-info.spec.ts",
+              "line": 455,
+              "column": 3
+            },
+            {
+              "title": "Event Dashboard shows type totals and honours the time range",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2409,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:34.697Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-d5357cc95ae8a24b4f85",
+              "file": "event-info.spec.ts",
+              "line": 475,
+              "column": 3
+            },
+            {
+              "title": "Event Dashboard By System lists the system breakdown",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2163,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:37.113Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-09d522ccead11cc11e39",
+              "file": "event-info.spec.ts",
+              "line": 498,
+              "column": 3
+            },
+            {
+              "title": "SY Info reports a missing synthetic party and keeps FIX SY a placeholder",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1855,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:39.284Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-dee9c92468e3843d3ebd",
+              "file": "event-info.spec.ts",
+              "line": 508,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Base Info and Security",
+          "file": "event-info.spec.ts",
+          "line": 521,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Reference Type filters the type list",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1895,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:41.146Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-8480423669ba3e4c85df",
+              "file": "event-info.spec.ts",
+              "line": 522,
+              "column": 3
+            },
+            {
+              "title": "Reference Code shows the EVENT_CLASS codes",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1981,
+                      "error": {
+                        "message": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n",
+                        "stack": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n    at selectOption (D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:101:28)\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:544:5",
+                        "location": {
+                          "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                          "column": 28,
+                          "line": 101
+                        },
+                        "snippet": " \u001b[90m  99 |\u001b[39m   \u001b[36mconst\u001b[39m dropdown \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\".ant-select-dropdown:visible\"\u001b[39m)\u001b[33m.\u001b[39mlast()\u001b[33m;\u001b[39m\n \u001b[90m 100 |\u001b[39m   \u001b[36mawait\u001b[39m expect(dropdown)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 101 |\u001b[39m   \u001b[36mif\u001b[39m (search) \u001b[36mawait\u001b[39m select\u001b[33m.\u001b[39mfill(label)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 102 |\u001b[39m   \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m dropdown\u001b[33m.\u001b[39mlocator(\u001b[32m`.ant-select-item-option[title=\"${label}\"]`\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 103 |\u001b[39m   \u001b[36mawait\u001b[39m expect(option)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 104 |\u001b[39m   \u001b[36mawait\u001b[39m option\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                            "column": 28,
+                            "line": 101
+                          },
+                          "message": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n\n   99 |   const dropdown = page.locator(\".ant-select-dropdown:visible\").last();\n  100 |   await expect(dropdown).toBeVisible();\n> 101 |   if (search) await select.fill(label);\n      |                            ^\n  102 |   const option = dropdown.locator(`.ant-select-item-option[title=\"${label}\"]`).first();\n  103 |   await expect(option).toBeVisible();\n  104 |   await option.click();\n    at selectOption (D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:101:28)\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:544:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:43.047Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-19cb0-shows-the-EVENT-CLASS-codes-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-19cb0-shows-the-EVENT-CLASS-codes-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-19cb0-shows-the-EVENT-CLASS-codes-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                        "column": 28,
+                        "line": 101
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-47e4211d1a5e308d6517",
+              "file": "event-info.spec.ts",
+              "line": 539,
+              "column": 3
+            },
+            {
+              "title": "Profile and User screens list their records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2495,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:45.688Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-3e21aaea37e321a0c440",
+              "file": "event-info.spec.ts",
+              "line": 556,
+              "column": 3
+            },
+            {
+              "title": "Menu screen paginates and expands the menu tree",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 12031,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('menu-table').locator('tr.ant-table-expanded-row')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByTestId('menu-table').locator('tr.ant-table-expanded-row') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('menu-table').locator('tr.ant-table-expanded-row')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('menu-table').locator('tr.ant-table-expanded-row')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByTestId('menu-table').locator('tr.ant-table-expanded-row') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('menu-table').locator('tr.ant-table-expanded-row')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:598:26",
+                        "location": {
+                          "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                          "column": 26,
+                          "line": 598
+                        },
+                        "snippet": " \u001b[90m 596 |\u001b[39m\n \u001b[90m 597 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m`menu-expand-${parent.menuId}`\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 598 |\u001b[39m     \u001b[36mawait\u001b[39m expect(nested)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 599 |\u001b[39m\n \u001b[90m 600 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"menu-name\"\u001b[39m)\u001b[33m.\u001b[39mfill(parent\u001b[33m.\u001b[39mmenuName)\u001b[33m;\u001b[39m\n \u001b[90m 601 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"menu-search-button\"\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                            "column": 26,
+                            "line": 598
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('menu-table').locator('tr.ant-table-expanded-row')\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByTestId('menu-table').locator('tr.ant-table-expanded-row') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('menu-table').locator('tr.ant-table-expanded-row')\u001b[22m\n\u001b[2m    23 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  596 |\n  597 |     await page.getByTestId(`menu-expand-${parent.menuId}`).click();\n> 598 |     await expect(nested).toHaveCount(0);\n      |                          ^\n  599 |\n  600 |     await page.getByTestId(\"menu-name\").fill(parent.menuName);\n  601 |     await page.getByTestId(\"menu-search-button\").click();\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:598:26"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:22:48.299Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-d0824-s-and-expands-the-menu-tree-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-d0824-s-and-expands-the-menu-tree-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-d0824-s-and-expands-the-menu-tree-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                        "column": 26,
+                        "line": 598
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-927e8192cf6916ea3daf",
+              "file": "event-info.spec.ts",
+              "line": 579,
+              "column": 3
+            },
+            {
+              "title": "Menu Add and Edit open the legacy forms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2186,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:00.868Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-f2f32861ad2a5476f3e9",
+              "file": "event-info.spec.ts",
+              "line": 609,
+              "column": 3
+            },
+            {
+              "title": "User Add, Edit and Change Password open the legacy forms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2207,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:03.181Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-fdc205d0dfa52f443e43",
+              "file": "event-info.spec.ts",
+              "line": 632,
+              "column": 3
+            },
+            {
+              "title": "Reference Type Add and Edit open the legacy forms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2047,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:05.395Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-f7e78164900b2d97fcc8",
+              "file": "event-info.spec.ts",
+              "line": 664,
+              "column": 3
+            },
+            {
+              "title": "Reference Code requires a Reference Type before Add and opens Edit",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 2110,
+                      "error": {
+                        "message": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n",
+                        "stack": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n    at selectOption (D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:101:28)\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:688:5",
+                        "location": {
+                          "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                          "column": 28,
+                          "line": 101
+                        },
+                        "snippet": " \u001b[90m  99 |\u001b[39m   \u001b[36mconst\u001b[39m dropdown \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m\".ant-select-dropdown:visible\"\u001b[39m)\u001b[33m.\u001b[39mlast()\u001b[33m;\u001b[39m\n \u001b[90m 100 |\u001b[39m   \u001b[36mawait\u001b[39m expect(dropdown)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 101 |\u001b[39m   \u001b[36mif\u001b[39m (search) \u001b[36mawait\u001b[39m select\u001b[33m.\u001b[39mfill(label)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 102 |\u001b[39m   \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m dropdown\u001b[33m.\u001b[39mlocator(\u001b[32m`.ant-select-item-option[title=\"${label}\"]`\u001b[39m)\u001b[33m.\u001b[39mfirst()\u001b[33m;\u001b[39m\n \u001b[90m 103 |\u001b[39m   \u001b[36mawait\u001b[39m expect(option)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 104 |\u001b[39m   \u001b[36mawait\u001b[39m option\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                            "column": 28,
+                            "line": 101
+                          },
+                          "message": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n\u001b[2m  - waiting for locator('#reference-code-type, [data-testid=\"reference-code-type\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <div data-testid=\"reference-code-type\" class=\"ant-select ant-select-sm ant-select-outlined css-var-_R_lb_ ant-select-css-var css-dev-only-do-not-override-nsjaak ant-select-focused ant-select-single ant-select-show-arrow ant-select-open ant-select-show-search\">…</div>\u001b[22m\n\u001b[2m    - fill(\"EVENT_CLASS\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and editable\u001b[22m\n\n\n   99 |   const dropdown = page.locator(\".ant-select-dropdown:visible\").last();\n  100 |   await expect(dropdown).toBeVisible();\n> 101 |   if (search) await select.fill(label);\n      |                            ^\n  102 |   const option = dropdown.locator(`.ant-select-item-option[title=\"${label}\"]`).first();\n  103 |   await expect(option).toBeVisible();\n  104 |   await option.click();\n    at selectOption (D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:101:28)\n    at D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts:688:5"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:07.449Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-481d8-e-before-Add-and-opens-Edit-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-481d8-e-before-Add-and-opens-Edit-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\test-results\\event-info-Base-Info-and-S-481d8-e-before-Add-and-opens-Edit-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\Workspace\\OTHER\\legacy_modernization\\apps\\web\\e2e\\event-info.spec.ts",
+                        "column": 28,
+                        "line": 101
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-404e805a4a34ee1b137f",
+              "file": "event-info.spec.ts",
+              "line": 680,
+              "column": 3
+            },
+            {
+              "title": "Profile Add and Edit expose the role grid and the role form",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2610,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:10.115Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-c5dbcdbf972244973ef5",
+              "file": "event-info.spec.ts",
+              "line": 710,
+              "column": 3
+            },
+            {
+              "title": "Login screen opens the Event Search screen",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1819,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-05T04:23:12.864Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "379202c998541aa2f4b9-1d35172ebaa5c02228fd",
+              "file": "event-info.spec.ts",
+              "line": 743,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T04:21:52.268Z",
+    "duration": 82865.73700000001,
+    "expected": 29,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

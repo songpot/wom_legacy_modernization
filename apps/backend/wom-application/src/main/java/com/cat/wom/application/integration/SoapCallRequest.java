@@ -14,7 +14,12 @@ public record SoapCallRequest(
         String endpointPort,
         String operation,
         String correlationId,
-        List<Field> fields) {
+        List<Field> fields,
+        String idempotencyKey) {
+
+    public SoapCallRequest(String endpointPort, String operation, String correlationId, List<Field> fields) {
+        this(endpointPort, operation, correlationId, fields, null);
+    }
 
     public SoapCallRequest {
         if (endpointPort == null || endpointPort.isBlank()) {

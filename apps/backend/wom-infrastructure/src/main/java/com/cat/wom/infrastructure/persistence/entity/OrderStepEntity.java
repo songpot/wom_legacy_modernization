@@ -48,6 +48,12 @@ public class OrderStepEntity {
         return entity;
     }
 
+    public void apply(String status, String errorCode, int attemptCount) {
+        this.status = status;
+        this.lastErrorCode = errorCode;
+        this.attemptCount = attemptCount;
+    }
+
     public Long getOrderStepId() {
         return orderStepId;
     }

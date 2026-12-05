@@ -32,6 +32,13 @@
 
 ## สิ่งที่ **ไม่ใช่** คำถาม แต่เป็นข้อจำกัดที่ตั้งใจ
 
+- `API-DOC-CLR-09` (timeout/SLA), `API-DOC-CLR-10` (retry policy), และ
+  `INT-CLR-05/06` (resubmit/deduplication) ยังคง **OPEN** สำหรับระบบ legacy แม้ POC จะมี
+  technical retry limit/backoff และ mock-only idempotency key แล้ว ค่าดังกล่าวเป็น
+  **TECHNICAL_DESIGN** ไม่ใช่ **CONTRACT_VERIFIED** หรือ policy ที่อนุมัติทางธุรกิจ
+- สถานะ reliability implementation และหลักฐานการทดสอบแยกไว้ที่
+  [`../14-reliable-order-processing/`](../14-reliable-order-processing/README.md)
+
 - `readOnly=true` ของ Event Detail และการตอบ 501 ของ action ทั้ง 4 เป็น **scope ที่อนุมัติ**
   ไม่ใช่ bug
 - dev API key (`X-WOM-Dev-Key`) เป็นกลไกของ POC ไม่ใช่ production auth

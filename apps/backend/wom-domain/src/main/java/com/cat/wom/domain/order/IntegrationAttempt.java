@@ -21,7 +21,18 @@ public record IntegrationAttempt(
         SOAP_FAULT,
         BUSINESS_ERROR,
         TRANSPORT_ERROR,
-        CONTRACT_NOT_VERIFIED
+        CONTRACT_NOT_VERIFIED,
+        /** The peer was never reached, so it cannot have accepted the request. */
+        CONNECT_TIMEOUT,
+        /** Sent, but the response was lost: the remote may have accepted it. */
+        READ_TIMEOUT,
+        HTTP_ERROR,
+        MALFORMED_RESPONSE,
+        UNEXPECTED_STRUCTURE,
+        PERMANENT_CONFIGURATION,
+        /** A duplicate delivery was suppressed locally instead of calling out again. */
+        DUPLICATE_SUPPRESSED,
+        INTERNAL_ERROR
     }
 
     public IntegrationAttempt {

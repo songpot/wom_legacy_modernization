@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -24,14 +25,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Proves the V6 migration and the order foundation against a real PostgreSQL POC
+ * Proves the order foundation and the outbox lease against a real PostgreSQL POC
  * database: order + items + steps + outbox commit together, the idempotency key
- * is unique, and the outbox claim is single-writer.
+ * is unique, claims are single-writer, expired claims recover and a stale worker
+ * cannot ack a reclaimed row.
  */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
 class OrderFoundationIntegrationTest {
+
+    private static final int MAX_ATTEMPTS = 5;
 
     @Autowired
     private OrderSubmissionService submissionService;
@@ -54,6 +58,12 @@ class OrderFoundationIntegrationTest {
                 List.of(new SubmitOrderCommand.Item("ACTIVATION", 100L,
                         List.of(new SubmitOrderCommand.Step(SubmitOrderCommand.TargetSystem.OCS, "SubActivation"),
                                 new SubmitOrderCommand.Step(SubmitOrderCommand.TargetSystem.HLR, "HlrActivation")))));
+    }
+
+    private long eventIdOf(long orderId) {
+        return jdbc.queryForObject("""
+                select event_id from integration.outbox_events where aggregate_id = ? and event_type = 'ORDER_RECEIVED'
+                """, Long.class, orderId);
     }
 
     @Test
@@ -122,46 +132,103 @@ class OrderFoundationIntegrationTest {
     }
 
     @Test
-    void anOutboxClaimMarksTheRowForOneWorkerOnly() {
+    void aClaimIsSingleWriterAndCarriesALeaseAndToken() {
         Order order = submissionService.submit(command("it-idem-5")).order();
-        long pendingBefore = outbox.countByStatus(OutboxEvent.Status.PENDING);
-        assertThat(pendingBefore).isPositive();
+        Instant now = Instant.now();
 
-        List<OutboxEvent> claimed = outbox.claimDue(5, Instant.now());
-        assertThat(claimed).isNotEmpty();
-        assertThat(claimed).allSatisfy(event -> assertThat(event.status())
-                .isEqualTo(OutboxEvent.Status.IN_PROGRESS));
+        List<OutboxEvent> claimed = outbox.claimDue("worker-a", 50, now, Duration.ofSeconds(60), MAX_ATTEMPTS);
+        OutboxEvent mine = claimed.stream().filter(event -> event.aggregateId() == order.orderId())
+                .findFirst().orElseThrow();
 
-        List<OutboxEvent> secondWorker = outbox.claimDue(5, Instant.now());
-        assertThat(secondWorker).noneMatch(event ->
-                claimed.stream().anyMatch(taken -> taken.eventId().equals(event.eventId())));
+        assertThat(mine.status()).isEqualTo(OutboxEvent.Status.IN_PROGRESS);
+        assertThat(mine.workerId()).isEqualTo("worker-a");
+        assertThat(mine.claimToken()).isNotBlank();
+        assertThat(mine.leaseUntil()).isAfter(now);
+        assertThat(mine.attempts()).isEqualTo(1);
 
-        long eventId = claimed.get(0).eventId();
-        outbox.markPublished(eventId, Instant.now());
-        // The adapter joins the test transaction; flush so the JDBC read sees its write
-        // exactly as the production commit would.
+        List<OutboxEvent> otherWorker = outbox.claimDue("worker-b", 50, now.plusSeconds(1),
+                Duration.ofSeconds(60), MAX_ATTEMPTS);
+        assertThat(otherWorker).noneMatch(event -> event.eventId().equals(mine.eventId()));
+
+        assertThat(outbox.markPublished(mine.eventId(), mine.claimToken(), Instant.now(), "DELIVERED")).isTrue();
         entityManager.flush();
         assertThat(jdbc.queryForObject("select status from integration.outbox_events where event_id = ?",
-                String.class, eventId)).isEqualTo("PUBLISHED");
-        assertThat(jdbc.queryForObject("""
-                select count(*) from integration.outbox_events
-                where aggregate_id = ? and status = 'PUBLISHED'
-                """, Long.class, order.orderId())).isGreaterThanOrEqualTo(1L);
+                String.class, mine.eventId())).isEqualTo("PUBLISHED");
     }
 
     @Test
-    void aFailedDeliveryIsKeptAndEventuallyMarkedFailed() {
+    void anExpiredLeaseIsRecoveredAndTheStaleWorkerCannotAckTheNewClaim() {
         Order order = submissionService.submit(command("it-idem-6")).order();
-        long eventId = jdbc.queryForObject("""
-                select event_id from integration.outbox_events where aggregate_id = ? and event_type = 'ORDER_RECEIVED'
-                """, Long.class, order.orderId());
+        long eventId = eventIdOf(order.orderId());
+        Instant now = Instant.now();
 
-        outbox.markFailed(eventId, "TRANSPORT_ERROR", Instant.now(), 1);
+        OutboxEvent first = outbox.claimDue("worker-a", 50, now, Duration.ofSeconds(30), MAX_ATTEMPTS).stream()
+                .filter(event -> event.eventId() == eventId).findFirst().orElseThrow();
+
+        // Simulate a worker crash: the lease elapses without an ack.
+        jdbc.update("update integration.outbox_events set lease_until = ? where event_id = ?",
+                java.sql.Timestamp.from(now.minusSeconds(1)), eventId);
+        entityManager.clear();
+
+        int recovered = outbox.recoverExpiredClaims(now);
+        assertThat(recovered).isGreaterThanOrEqualTo(1);
+        assertThat(jdbc.queryForObject("select status from integration.outbox_events where event_id = ?",
+                String.class, eventId)).isEqualTo("PENDING");
+
+        OutboxEvent second = outbox.claimDue("worker-b", 50, now, Duration.ofSeconds(30), MAX_ATTEMPTS).stream()
+                .filter(event -> event.eventId() == eventId).findFirst().orElseThrow();
+        assertThat(second.claimToken()).isNotEqualTo(first.claimToken());
+        assertThat(second.attempts()).isEqualTo(2);
+
+        // The old worker's token is no longer valid.
+        assertThat(outbox.markPublished(eventId, first.claimToken(), now, "DELIVERED")).isFalse();
+        assertThat(outbox.markRetry(eventId, first.claimToken(), "TIMEOUT", "RETRY", now, now)).isFalse();
+        assertThat(outbox.markPublished(eventId, second.claimToken(), now, "DELIVERED")).isTrue();
         entityManager.flush();
+        assertThat(jdbc.queryForObject("select status from integration.outbox_events where event_id = ?",
+                String.class, eventId)).isEqualTo("PUBLISHED");
+    }
 
+    @Test
+    void aRetryReschedulesAndAPermanentFailureStaysVisible() {
+        Order order = submissionService.submit(command("it-idem-7")).order();
+        long eventId = eventIdOf(order.orderId());
+        Instant now = Instant.now();
+
+        OutboxEvent claimed = outbox.claimDue("worker-a", 50, now, Duration.ofSeconds(30), MAX_ATTEMPTS).stream()
+                .filter(event -> event.eventId() == eventId).findFirst().orElseThrow();
+
+        assertThat(outbox.markRetry(eventId, claimed.claimToken(), "TRANSPORT_ERROR", "RETRY",
+                now.plusSeconds(30), now)).isTrue();
+        entityManager.flush();
         assertThat(jdbc.queryForObject("""
-                select status || '/' || attempts || '/' || last_error_code
+                select status || '/' || last_error_code || '/' || last_outcome
                 from integration.outbox_events where event_id = ?
-                """, String.class, eventId)).isEqualTo("FAILED/1/TRANSPORT_ERROR");
+                """, String.class, eventId)).isEqualTo("PENDING/TRANSPORT_ERROR/RETRY");
+
+        OutboxEvent reclaimed = outbox.claimDue("worker-a", 50, now.plusSeconds(31), Duration.ofSeconds(30),
+                MAX_ATTEMPTS).stream().filter(event -> event.eventId() == eventId).findFirst().orElseThrow();
+        assertThat(outbox.markTerminal(eventId, reclaimed.claimToken(), "E1001", "BUSINESS_REJECTED",
+                false, now)).isTrue();
+        entityManager.flush();
+        assertThat(jdbc.queryForObject("select status from integration.outbox_events where event_id = ?",
+                String.class, eventId)).isEqualTo("FAILED");
+    }
+
+    @Test
+    void exhaustedAttemptsMoveToReviewAndAreNeverDeleted() {
+        Order order = submissionService.submit(command("it-idem-8")).order();
+        long eventId = eventIdOf(order.orderId());
+        jdbc.update("update integration.outbox_events set attempts = ? where event_id = ?", MAX_ATTEMPTS, eventId);
+        entityManager.clear();
+
+        int moved = outbox.moveExhaustedToReview(MAX_ATTEMPTS, Instant.now());
+        assertThat(moved).isGreaterThanOrEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                select status || '/' || last_error_code from integration.outbox_events where event_id = ?
+                """, String.class, eventId)).isEqualTo("REVIEW/MAX_ATTEMPTS");
+        assertThat(jdbc.queryForObject(
+                "select count(*) from integration.outbox_events where event_id = ?", Long.class,
+                eventId)).isEqualTo(1L);
     }
 }

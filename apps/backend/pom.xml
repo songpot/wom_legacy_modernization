@@ -23,6 +23,7 @@
     <module>wom-infrastructure</module>
     <module>wom-api</module>
     <module>wom-worker</module>
+    <module>wom-mock-soap</module>
   </modules>
 
   <properties>

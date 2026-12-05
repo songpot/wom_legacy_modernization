@@ -1,8 +1,6 @@
 spring:
   application:
     name: wom-worker
-  main:
-    web-application-type: none
   datasource:
     url: ${WOM_DB_URL:jdbc:postgresql://127.0.0.1:25432/wom_poc}
     username: ${WOM_DB_USER:wom}
@@ -12,6 +10,7 @@ spring:
     hibernate:
       ddl-auto: validate
   flyway:
+    # The API owns migrations; the worker only reads/writes the schema.
     enabled: false
 
 management:
@@ -20,4 +19,46 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+
+server:
+  port: ${WOM_WORKER_APP_PORT:8080}
+
+app:
+  worker:
+    enabled: ${WOM_WORKER_ENABLED:false}
+    batch-size: ${WOM_WORKER_BATCH_SIZE:10}
+    concurrency: ${WOM_WORKER_CONCURRENCY:2}
+    poll-interval-ms: ${WOM_WORKER_POLL_MS:2000}
+    initial-delay-ms: ${WOM_WORKER_INITIAL_DELAY_MS:3000}
+    lease-duration: ${WOM_WORKER_LEASE:60s}
+    shutdown-timeout: ${WOM_WORKER_SHUTDOWN_TIMEOUT:20s}
+    recovery-enabled: ${WOM_WORKER_RECOVERY:true}
+  integration:
+    retry:
+      initial-delay: ${WOM_RETRY_INITIAL_DELAY:2s}
+      max-delay: ${WOM_RETRY_MAX_DELAY:2m}
+      multiplier: ${WOM_RETRY_MULTIPLIER:2.0}
+      max-attempts: ${WOM_RETRY_MAX_ATTEMPTS:5}
+      jitter: ${WOM_RETRY_JITTER:0.2}
+    soap:
+      # OFF by default; the POC compose profile sets MOCK explicitly.
+      mode: ${WOM_SOAP_MODE:off}
+      enabled: ${WOM_SOAP_ENABLED:false}
+      base-url: ${WOM_SOAP_BASE_URL:}
+      allowed-hosts: ${WOM_SOAP_ALLOWED_HOSTS:mock-soap,localhost,127.0.0.1,::1}
+      connect-timeout: ${WOM_SOAP_CONNECT_TIMEOUT:1s}
+      read-timeout: ${WOM_SOAP_READ_TIMEOUT:2s}
+      max-response-bytes: ${WOM_SOAP_MAX_RESPONSE_BYTES:65536}
+      mock-scenario: ${WOM_SOAP_MOCK_SCENARIO:}
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  level:
+    com.cat.wom: INFO

@@ -1,0 +1,337 @@
+total=32 failed=21
+
+### event-info.spec.ts > Event search > filters by Normalised Event Id (line 77)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  locator('tr.ant-table-row')
+Expected: [32m1[39m
+Received: [31m0[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveCount" locator('tr.ant-table-row') with timeout 10000ms[22m
+[2m  - waiting for locator('tr.ant-table-row')[22m
+[2m    23 × locator resolved to 0 elements[22m
+[2m       - unexpected value "0"[22m
+
+
+
+### event-info.spec.ts > Event search > filters by A Party Id (line 85)
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoContain[2m([22m[32mexpected[39m[2m) // indexOf[22m
+
+Expected substring: [32m"8300000"[39m
+Received string:    [31m"66830130900"[39m
+
+  91 |       .allInnerTexts();
+  92 |     expect(partyCells.length).toBeGreaterThan(0);
+> 93 |     partyCells.forEach((text) => expect(text.trim()).toContain("8300000"));
+     |                                                      ^
+  94 |   });
+  95 |
+  96 |   test("filters by date range", async ({ page }) => {
+    at forEach (D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:93:54)
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:93:16
+
+### event-info.spec.ts > Event search > filters by Event Class and Event Type (line 109)
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+Expected: [32m"Error"[39m
+Received: [31m"Success"[39m
+
+  115 |
+  116 |     const classCells = await page.locator("tr.ant-table-row td:nth-child(6)").allInnerTexts();
+> 117 |     classCells.forEach((text) => expect(text.trim()).toBe("Error"));
+      |                                                      ^
+  118 |
+  119 |     await page.getByTestId("reset-button").click();
+  120 |     await page.locator("#eventTypeCode").click();
+    at forEach (D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:117:54)
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:117:16
+
+### event-info.spec.ts > Results grid > pages, changes page size and uses the quick search (line 169)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: locator('tr.ant-table-row').first()
+Expected substring: [32m"HLR Login"[39m
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect "toContainText" locator('tr.ant-table-row').first() with timeout 10000ms[22m
+[2m  - waiting for locator('tr.ant-table-row').first()[22m
+
+
+  183 |
+  184 |     await page.getByLabel("Quick search").fill("HLR Login");
+
+### event-info.spec.ts > Event detail > opens the selected record with its history (line 227)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-1316637500')[22m
+
+
+  226 | test.describe("Event detail", () => {
+  227 |   test("opens the selected record with its history", async ({ page }) => {
+> 228 |     await page.getByTestId(`edit-event-${FIRST_EVENT_ID}`).click();
+      |                                                            ^
+  229 |
+  230 |     const detail = page.getByTestId("event-detail");
+  231 |     await expect(detail).toBeVisible();
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:228:60
+
+### event-info.spec.ts > Event detail > persists mock edits and keeps them after reopening (line 241)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-1316637501')[22m
+
+
+  240 |
+  241 |   test("persists mock edits and keeps them after reopening", async ({ page }) => {
+> 242 |     await page.getByTestId(`edit-event-${SECOND_EVENT_ID}`).click();
+      |                                                             ^
+  243 |     await page.getByTestId("detail-a-party-name").fill("Mock edited party");
+  244 |     await page.getByTestId("detail-cancel").click();
+  245 |
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:242:61
+
+### event-info.spec.ts > Event detail > Cancel returns to the previous lot and search state (line 253)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('grid-total-text')
+Expected: [32m"แสดงข้อมูล [7m1[27m ถึง [7m1[27m0 จากทั้งหมด [7m25[27m0 รายการ"[39m
+Received: [31m"แสดงข้อมูล [7m0[27m ถึง 0 จากทั้งหมด 0 รายการ"[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveText" getByTestId('grid-total-text') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text')[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 0 ถึง 0 จากทั้งหมด 0 รายการ"[22m
+
+
+
+### event-info.spec.ts > Event detail > shows ReOrder and Go Next Step for Error events without Grep (line 267)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-1316637508')[22m
+
+
+  266 |
+  267 |   test("shows ReOrder and Go Next Step for Error events without Grep", async ({ page }) => {
+> 268 |     await page.getByTestId(`edit-event-${ERROR_EVENT_ID}`).click();
+      |                                                            ^
+  269 |
+  270 |     const detail = page.getByTestId("event-detail");
+  271 |     await expect(detail).toContainText("Error");
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:268:60
+
+### event-info.spec.ts > Event detail > shows Recallback for Success events and no Grep on any class (line 283)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-1316637501')[22m
+
+
+  282 |
+  283 |   test("shows Recallback for Success events and no Grep on any class", async ({ page }) => {
+> 284 |     await page.getByTestId(`edit-event-${SECOND_EVENT_ID}`).click();
+      |                                                             ^
+  285 |
+  286 |     await expect(page.getByTestId("event-detail")).toContainText("Success");
+  287 |     await expect(page.getByTestId("detail-recallback")).toBeVisible();
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:284:61
+
+### event-info.spec.ts > Event detail > exports the detail view (line 296)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('edit-event-1316637500')[22m
+
+
+  295 |
+  296 |   test("exports the detail view", async ({ page }) => {
+> 297 |     await page.getByTestId(`edit-event-${FIRST_EVENT_ID}`).click();
+      |                                                            ^
+  298 |     const downloadPromise = page.waitForEvent("download");
+  299 |     await page.getByTestId("detail-export").click();
+  300 |     const download = await downloadPromise;
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:297:60
+
+### event-info.spec.ts > Event Summary and Dashboards > Event Summary aggregates events by class and type (line 308)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for locator('.ant-select-dropdown:visible .ant-select-item-option[title="HLR Login"]')[22m
+
+
+  317 |     await page
+  318 |       .locator('.ant-select-dropdown:visible .ant-select-item-option[title="HLR Login"]')
+> 319 |       .click();
+      |        ^
+  320 |     await page.getByTestId("summary-search-button").click();
+  321 |
+  322 |     const typeCells = await table.locator("tr.ant-table-row td:nth-child(2)").allInnerTexts();
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:319:8
+
+### event-info.spec.ts > Event Summary and Dashboards > Event Dashboard shows type totals and honours the System filter (line 326)
+Error: [2mexpect([22m[31mlocator[39m[2m).not.[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('event-dashboard-table').locator('tr.ant-table-row')
+Expected: not [32m0[39m
+Received: [31m0[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "not toHaveCount" getByTestId('event-dashboard-table').locator('tr.ant-table-row') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('event-dashboard-table').locator('tr.ant-table-row')[22m
+[2m    23 × locator resolved to 0 elements[22m
+[2m       - unexpected value "0"[22m
+
+
+
+### event-info.spec.ts > Event Summary and Dashboards > Event Dashboard By System lists the system breakdown (line 337)
+Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+[32m- Expected  - 9[39m
+[31m+ Received  + 1[39m
+
+[32m- Array [[39m
+[32m-   "WOM",[39m
+[32m-   "HLR",[39m
+[32m-   "OCS",[39m
+[32m-   "SCG",[39m
+[32m-   "UDM",[39m
+[32m-   "IMS",[39m
+[32m-   "PCF",[39m
+[32m- ][39m
+
+### event-info.spec.ts > Event Summary and Dashboards > SY Info keeps FIX SY as a mock action (line 354)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('sy-mock-result')
+Expected substring: [32m"No SY service is connected"[39m
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('sy-mock-result') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('sy-mock-result')[22m
+
+
+  358 |     await page.getByTestId("sy-party-id").fill("830000012");
+  359 |     await page.getByTestId("fix-sy-button").click();
+
+### event-info.spec.ts > Base Info and Security > Reference Code shows the EVENT_CLASS codes (line 377)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('reference-code-table').locator('tr.ant-table-row')
+Expected: [32m4[39m
+Received: [31m10[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveCount" getByTestId('reference-code-table').locator('tr.ant-table-row') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('reference-code-table').locator('tr.ant-table-row')[22m
+[2m    23 × locator resolved to 10 elements[22m
+[2m       - unexpected value "10"[22m
+
+
+
+### event-info.spec.ts > Base Info and Security > Profile and User screens list their records (line 387)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('user-table').locator('tr.ant-table-row')
+Expected: [32m1[39m
+Received: [31m0[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toHaveCount" getByTestId('user-table').locator('tr.ant-table-row') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('user-table').locator('tr.ant-table-row')[22m
+[2m    23 × locator resolved to 0 elements[22m
+[2m       - unexpected value "0"[22m
+
+
+
+### event-info.spec.ts > Base Info and Security > Menu screen paginates and expands the legacy menu tree (line 400)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator: getByTestId('grid-total-text').last()
+Expected substring: [32m"51"[39m
+Received string:    [31m"แสดงข้อมูล 1 ถึง 5 จากทั้งหมด 15 รายการ"[39m
+Timeout: 10000ms
+
+Call log:
+[2m  - Expect "toContainText" getByTestId('grid-total-text').last() with timeout 10000ms[22m
+[2m  - waiting for getByTestId('grid-total-text').last()[22m
+[2m    23 × locator resolved to <span class="wom-grid-pager__total" data-testid="grid-total-text">…</span>[22m
+[2m       - unexpected value "แสดงข้อมูล 1 ถึง 5 จากทั้งหมด 15 รายการ"[22m
+
+
+
+### event-info.spec.ts > Base Info and Security > Menu Add and Edit open the legacy forms (line 427)
+Error: [2mexpect([22m[31mlocator[39m[2m).not.[22mtoHaveValue[2m([22m[32mexpected[39m[2m)[22m failed
+
+Locator:  getByTestId('menu-form-id')
+Expected: not [32m""[39m
+Received: [31m""[39m
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "not toHaveValue" getByTestId('menu-form-id') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('menu-form-id')[22m
+[2m    23 × locator resolved to <input value="" type="text" data-testid="menu-form-id" class="ant-input ant-input-sm css-dev-only-do-not-override-nsjaak ant-input-outlined css-var-_R_lb_ ant-input-css-var"/>[22m
+[2m       - unexpected value ""[22m
+
+
+
+### event-info.spec.ts > Base Info and Security > User Add, Edit and Change Password open the legacy forms (line 447)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeDisabled[2m([22m[2m)[22m failed
+
+Locator:  getByTestId('user-form-operator-id')
+Expected: disabled
+Received: enabled
+Timeout:  10000ms
+
+Call log:
+[2m  - Expect "toBeDisabled" getByTestId('user-form-operator-id') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('user-form-operator-id')[22m
+[2m    23 × locator resolved to <input value="" type="text" data-testid="user-form-operator-id" class="ant-input ant-input-sm css-dev-only-do-not-override-nsjaak ant-input-outlined css-var-_R_lb_ ant-input-css-var"/>[22m
+[2m       - unexpected value "enabled"[22m
+
+
+
+### event-info.spec.ts > Base Info and Security > Reference Code requires a Reference Type before Add and opens Edit (line 492)
+[31mTest timeout of 45000ms exceeded.[39m
+Error: locator.click: Test timeout of 45000ms exceeded.
+Call log:
+[2m  - waiting for getByTestId('reference-code-type').locator('.ant-select-clear')[22m
+
+
+  496 |     const typeSelect = page.getByTestId("reference-code-type");
+  497 |     await typeSelect.hover();
+> 498 |     await typeSelect.locator(".ant-select-clear").click();
+      |                                                   ^
+  499 |     await page.getByTestId("reference-code-add-button").click();
+  500 |     await expect(page.getByText("กรุณาเลือก Reference Type ก่อนกดปุ่ม Add")).toBeVisible();
+  501 |     await expect(page.getByTestId("reference-code-form")).toHaveCount(0);
+    at D:\Workspace\OTHER\legacy_modernization\apps\web\e2e\event-info.spec.ts:498:51
+
+### event-info.spec.ts > Base Info and Security > Profile Add and Edit expose the role grid and the role form (line 516)
+Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+Locator: getByTestId('role-form')
+Expected: visible
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+[2m  - Expect "toBeVisible" getByTestId('role-form') with timeout 10000ms[22m
+[2m  - waiting for getByTestId('role-form')[22m
+
+
+  524 |     await page.getByTestId("profile-form-add-role").click();
+  525 |     const roleForm = page.getByTestId("role-form");

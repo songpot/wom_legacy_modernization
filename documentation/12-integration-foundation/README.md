@@ -5,6 +5,10 @@
 > แต่ **ยังไม่มีการเรียก OCS/CBS/Provisioning/HLR/SCG จริงแม้แต่ครั้งเดียว**
 > และไม่มี business rule ของ legacy ที่ยังไม่ยืนยันถูก implement
 
+> หมายเหตุ: เอกสารนี้เป็น baseline ของ Sprint 2; worker lease/retry และ mock pipeline เพิ่มเติม
+> อยู่ใน [`../14-reliable-order-processing/`](../14-reliable-order-processing/README.md)
+> โดย Maven/Compose และ synthetic Chromium order E2E ผ่านบน isolated test volume; ไม่มี legacy target ถูกเรียก
+
 ## 1. ขอบเขตของ sprint นี้
 
 | งาน | สถานะ | หลักฐาน |

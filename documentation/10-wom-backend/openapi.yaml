@@ -13,6 +13,7 @@ servers:
   - url: http://api:8080
     description: ภายใน network legacy_modernization_poc
 tags:
+  - name: orders
   - name: events
   - name: reference-types
   - name: reference-codes
@@ -20,6 +21,84 @@ tags:
   - name: menus
   - name: users
 paths:
+  /api/ui/v1/orders:
+    get:
+      tags: [orders]
+      summary: ค้นหา Order ของ POC (ข้อมูลเทคนิค ไม่ใช่ SOAP contract)
+      parameters:
+        - { name: correlationId, in: query, schema: { type: string } }
+        - { name: idempotencyKey, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: ผลค้นหาแบบแบ่งหน้า
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [orders]
+      summary: ส่ง Order สังเคราะห์เข้าคิว POC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitOrder' }
+      responses:
+        '201':
+          description: Order ใหม่หรือคำขอซ้ำที่ idempotency key เดิม
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubmitOrderResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/ui/v1/orders/{orderId}:
+    get:
+      tags: [orders]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Order พร้อม items และ steps
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/ui/v1/orders/{orderId}/items:
+    get:
+      tags: [orders]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: รายการ order items, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OrderItem' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/ui/v1/orders/{orderId}/steps:
+    get:
+      tags: [orders]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: ขั้นตอน integration, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OrderStep' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/ui/v1/orders/{orderId}/attempts:
+    get:
+      tags: [orders]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200': { description: ผล attempt ที่ไม่รวม SOAP payload, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/IntegrationAttempt' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/ui/v1/orders/outbox/summary:
+    get:
+      tags: [orders]
+      summary: จำนวน outbox ต่อสถานะ
+      responses:
+        '200': { description: สรุปสถานะ outbox, content: { application/json: { schema: { type: object, additionalProperties: { type: integer, format: int64 } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/ui/v1/events:
     get:
       tags: [events]
@@ -688,6 +767,106 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    SubmitOrder:
+      type: object
+      required: [sourceSystem, callType, items]
+      properties:
+        sourceSystem: { type: string }
+        businessCode: { type: string, nullable: true }
+        callType: { type: string }
+        idempotencyKey: { type: string, nullable: true }
+        correlationId: { type: string, nullable: true }
+        items:
+          type: array
+          items:
+            type: object
+            required: [itemType, steps]
+            properties:
+              itemType: { type: string }
+              legacyItemId: { type: integer, format: int64, nullable: true }
+              steps:
+                type: array
+                items:
+                  type: object
+                  required: [targetSystem, operation]
+                  properties:
+                    targetSystem: { type: string }
+                    operation: { type: string }
+    SubmitOrderResponse:
+      type: object
+      properties:
+        orderId: { type: integer, format: int64 }
+        correlationId: { type: string }
+        duplicate: { type: boolean }
+    OrderPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/OrderRow' }
+    OrderRow:
+      type: object
+      properties:
+        orderId: { type: integer, format: int64 }
+        correlationId: { type: string }
+        idempotencyKey: { type: string }
+        sourceSystem: { type: string }
+        businessCode: { type: string, nullable: true }
+        callType: { type: string }
+        status: { type: string }
+        submittedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        itemCount: { type: integer }
+    OrderDetail:
+      type: object
+      properties:
+        orderId: { type: integer, format: int64 }
+        correlationId: { type: string }
+        idempotencyKey: { type: string }
+        sourceSystem: { type: string }
+        businessCode: { type: string, nullable: true }
+        callType: { type: string }
+        status: { type: string }
+        version: { type: integer, format: int64 }
+        submittedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }
+    OrderItem:
+      type: object
+      properties:
+        orderItemId: { type: integer, format: int64 }
+        itemType: { type: string }
+        legacyItemId: { type: integer, format: int64, nullable: true }
+        sequence: { type: integer }
+        status: { type: string }
+        externalReference: { type: string, nullable: true }
+        steps:
+          type: array
+          items: { $ref: '#/components/schemas/OrderStep' }
+    OrderStep:
+      type: object
+      properties:
+        orderStepId: { type: integer, format: int64 }
+        sequence: { type: integer }
+        targetSystem: { type: string }
+        operation: { type: string }
+        status: { type: string }
+        attemptCount: { type: integer }
+        lastErrorCode: { type: string, nullable: true }
+    IntegrationAttempt:
+      type: object
+      properties:
+        attemptId: { type: integer, format: int64 }
+        orderStepId: { type: integer, format: int64 }
+        attemptNo: { type: integer }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        outcome: { type: string }
+        errorCode: { type: string, nullable: true }
     ApiError:
       type: object
       properties:
