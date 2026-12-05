@@ -109,6 +109,21 @@ class UiApiIntegrationTest {
 
     @Test
     @WithMockUser(username = "admin")
+    void searchFiltersNumericIdsByPartialText() throws Exception {
+        // Regression: a bigint column compared with LIKE produced
+        // "operator does not exist: bigint ~~ text" (HTTP 500) before the cast.
+        mvc.perform(get("/api/ui/v1/events").param("normalisedEventId", "1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].normalisedEventId").value(1001));
+
+        mvc.perform(get("/api/ui/v1/events").param("parentNormalisedEventId", "1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    @WithMockUser(username = "admin")
     void searchSortsByCharge() throws Exception {
         mvc.perform(get("/api/ui/v1/events").param("sort", "charge").param("direction", "desc")
                         .param("size", "10"))

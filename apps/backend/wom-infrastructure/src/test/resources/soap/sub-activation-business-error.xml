@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC TEST FIXTURE - NOT A VERIFIED LEGACY CONTRACT.
+  The non-zero ReturnCode demonstrates "HTTP 200 is not success". The code text
+  is invented for the test: the authoritative OCS/CBS error catalog is still
+  missing (API-DOC-CLR-20).
+-->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:bcs="http://www.huawei.com/bme/cbsinterface/bcservices">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <bcs:SubActivationExtResultMsg>
+      <bcs:ResultHeader>
+        <bcs:ReturnCode>SYNTHETIC_ERROR</bcs:ReturnCode>
+        <bcs:ReturnMessage>Synthetic failure for a parser test</bcs:ReturnMessage>
+      </bcs:ResultHeader>
+    </bcs:SubActivationExtResultMsg>
+  </soapenv:Body>
+</soapenv:Envelope>

@@ -1,3 +1,7 @@
+> **อัปเดต 2026-12-05:** clarification ของ order-flow integration แยกอยู่ใน
+> [`../12-integration-foundation/06-integration-clarifications.md`](../12-integration-foundation/06-integration-clarifications.md)
+> (`INT-CLR-01…20`) และยังมีผลกับ backend module นี้เมื่อเปิดใช้งานจริง
+
 # 10.9 — NEED_CLARIFICATION (backend POC)
 
 รายการนี้คือสิ่งที่ **ยืนยันจาก source/ข้อมูลที่อนุมัติไม่ได้** จึงเลือกทำแบบที่ปลอดภัย

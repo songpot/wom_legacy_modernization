@@ -16,6 +16,7 @@ export default defineConfig({
     locale: "th-TH",
     timezoneId: "Asia/Bangkok",
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
     viewport: { width: 1600, height: 1000 },
   },
   projects: [

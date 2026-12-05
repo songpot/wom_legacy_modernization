@@ -3,7 +3,7 @@
 import { MinusCircleFilled, PlusCircleFilled, DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { App, Button, Input, Select, Table } from "antd";
 import type { TableProps } from "antd";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 
 import { LegacyButton } from "@/components/common/LegacyButton";
 import { LegacyField, LegacyFormOverlay } from "@/components/common/LegacyFormOverlay";
@@ -190,20 +190,26 @@ export default function MenuPage() {
   };
 
   // Ant Design 6 deprecates expandable.expandIcon in favour of components.ExpandIcon.
-  const expandIcon: NonNullable<TableProps<MenuRow>["components"]>["ExpandIcon"] = ({
-    expanded,
-    expandable,
-    record,
-    type,
-    onClick,
-  }) => {
+  // The row icon receives `onExpand(record, event)`; the header (expand-all) icon
+  // receives `onClick`. Treating the row icon like the header one made the first
+  // click expand but left no handler for collapsing it.
+  const expandIcon: NonNullable<TableProps<MenuRow>["components"]>["ExpandIcon"] = (props) => {
+    const { expanded, expandable, record, type, onClick } = props;
+    const onExpand = (props as typeof props & {
+      onExpand?: (row: MenuRow, event: MouseEvent) => void;
+    }).onExpand;
     if (type !== "row" || !expandable) return <span className="wom-tree-toggle__spacer" />;
     return (
       <button
+        aria-expanded={expanded}
         aria-label={expanded ? `ย่อเมนู ${record.menuName}` : `ขยายเมนู ${record.menuName}`}
         className="wom-tree-toggle"
         data-testid={`menu-expand-${record.menuId}`}
-        onClick={onClick}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (onExpand) onExpand(record, event);
+          else onClick?.(event);
+        }}
         type="button"
       >
         {expanded ? (

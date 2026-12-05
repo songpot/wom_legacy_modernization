@@ -5,9 +5,10 @@
 > ยังไม่ผ่าน/ยังไม่มี: Oracle compatibility, IdP จริง, E2E ที่ตรงกับข้อมูลจริง,
 > load test, security scan → **ห้ามใช้คำว่า PRODUCTION_READY / ORACLE_COMPATIBLE**
 >
-> อัปเดตล่าสุด: **2026-12-05** — Docker stack ถูกทำให้เป็น compose-managed
-> (network/volume ของ compose เอง, ชื่อ container ตาม spec, `.env` + fail fast)
-> และเพิ่มเอกสารวิเคราะห์ API ใหม่ที่ [`../11-api-documentation-analysis/`](../11-api-documentation-analysis/README.md)
+> อัปเดตล่าสุด: **2026-12-05 (sprint 2)** — เพิ่ม Integration Foundation (order + outbox + SOAP boundary)
+> ที่ [`../12-integration-foundation/`](../12-integration-foundation/README.md), แก้ defect ของ numeric id filter
+> และทำให้ E2E ผ่านทั้งชุดที่ [`../13-e2e-stabilization/`](../13-e2e-stabilization/README.md)
+> ก่อนหน้านี้: Docker stack เป็น compose-managed + เอกสารวิเคราะห์ API ที่ [`../11-api-documentation-analysis/`](../11-api-documentation-analysis/README.md)
 
 ## 1. ที่ทำเสร็จ (ตรวจกับ source แล้ว)
 
@@ -88,6 +89,22 @@ cd apps/web && npm run typecheck && npm run build
 cd apps/web && WOM_API_BASE_URL=http://127.0.0.1:18082 WOM_API_KEY=… npx playwright test
 ```
 
+## 3.2 หลักฐานการตรวจ sprint 2 (2026-12-05)
+
+| ตรวจ | ผลลัพธ์ | หลักฐาน |
+|---|---|---|
+| `mvn -B clean package` | BUILD SUCCESS — **76 tests / 0 failure** (domain 7, application 21, infrastructure 16, api 32) | Docker + `wom_poc_test` |
+| Flyway V6 | apply สำเร็จบน `wom_poc` และ `wom_poc_test` | `event.flyway_schema_history` version 6 `success=t` |
+| Order/outbox integration | 6 tests ผ่าน | `OrderFoundationIntegrationTest` |
+| SOAP serialization/fault/fixtures/mock server | 16 tests ผ่าน | `SoapMessageTest`, `SoapFixturesTest`, `MockSoapServerTest` |
+| Numeric id filter defect | **แก้แล้ว** (เดิม HTTP 500 `bigint ~~ text`) | `EventRepositoryAdapter` + regression test |
+| Web typecheck | ผ่าน | `npm run typecheck` exit 0 |
+| Playwright E2E | **32 passed / 0 failed** | `../13-e2e-stabilization/04-e2e-test-report.md` |
+| Docker stack | api rebuild + healthy, web/db healthy, BFF flow ใช้ได้ | `docker compose ps` |
+
+> **ยังไม่ทดสอบ:** การเรียก OCS/CBS/HLR/SCG จริง (ไม่มี WSDL/auth/error catalog),
+> Oracle, load/stress, security scan → ห้ามใช้คำว่า PRODUCTION_READY หรือ ORACLE_COMPATIBLE
+
 ## 4. ข้อจำกัดที่ต้องแจ้งผู้ตรวจ
 
 1. ข้อมูลเป็น **SIT export** ไม่ใช่ production — ตัวเลขบนจอไม่ใช่ตัวเลขธุรกิจจริง
@@ -108,6 +125,10 @@ cd apps/web && WOM_API_BASE_URL=http://127.0.0.1:18082 WOM_API_KEY=… npx playw
    - 4 เคส (จำนวนแถว user, `menu-form-id`, `operator-id` disabled,
      `role-form`) ยัง **ต้อง triage** ว่าเป็น spec เก่าหรือ UI gap จริง
    - ต้องมีงาน “ย้าย E2E ไปใช้ข้อมูล SIT จริง” แยก — ไม่ใช่การแก้ backend
-7. **เอกสาร API ใหม่ (`legacy/document/`) ยังไม่ถูก implement:** ทั้งชุดเป็น SOAP
+7. **Integration foundation ยังไม่เชื่อมระบบจริง:** order/outbox/SOAP boundary ถูก implement และทดสอบ
+   บน POC แล้ว แต่ `app.integration.soap.enabled=false` เป็นค่าเริ่มต้น; bean ที่ลงทะเบียนคือ
+   `RefusingSoapOperationClient` → ไม่มีการเรียก OCS/CBS/Provisioning/HLR/SCG แม้แต่ครั้งเดียว
+   (ดู [`../12-integration-foundation/`](../12-integration-foundation/README.md) และ `INT-CLR-*` 20 ข้อ)
+8. **เอกสาร API ใหม่ (`legacy/document/`) ยังไม่ถูก implement:** ทั้งชุดเป็น SOAP
    order flow ไป OCS/CBS/HLR/SCG — ดู [`../11-api-documentation-analysis/implementation-impact.md`](../11-api-documentation-analysis/implementation-impact.md)
    และ `API-DOC-CLR-*` 25 ข้อ

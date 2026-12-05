@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC TEST FIXTURE - NOT A VERIFIED LEGACY CONTRACT.
+  A SOAP 1.1 Fault with an invented reason. The real fault catalog has not been
+  provided (API-DOC-CLR-20), so this only proves the parser reads a fault.
+-->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <soapenv:Fault>
+      <faultcode>soapenv:Server</faultcode>
+      <faultstring>Synthetic downstream failure</faultstring>
+      <detail>
+        <errorCode xmlns="">SYNTHETIC_FAULT</errorCode>
+      </detail>
+    </soapenv:Fault>
+  </soapenv:Body>
+</soapenv:Envelope>

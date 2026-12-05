@@ -52,6 +52,21 @@ class ArchitectureTest {
     }
 
     @Test
+    void soapIsolationIsEnforced() {
+        ArchRule domainHasNoSoapOrXml = noClasses()
+                .that().resideInAPackage("com.cat.wom.domain..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.cat.wom.infrastructure.integration.soap..", "org.w3c.dom..",
+                        "javax.xml.parsers..", "java.net.http..");
+        domainHasNoSoapOrXml.check(classes);
+
+        ArchRule apiHasNoSoapTransport = noClasses()
+                .that().resideInAPackage("com.cat.wom.api..")
+                .should().dependOnClassesThat().resideInAPackage("com.cat.wom.infrastructure.integration.soap..");
+        apiHasNoSoapTransport.check(classes);
+    }
+
+    @Test
     void infrastructureDoesNotDependOnTheApiModule() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("com.cat.wom.infrastructure..")

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC TEST FIXTURE - NOT A VERIFIED LEGACY CONTRACT.
+  Shape follows the documentation in legacy/document (SOAP 1.1 envelope, bcs
+  namespace, <Operation>ExtResultMsg), but the response fields and the result
+  code are UNVERIFIED (API-DOC-CLR-05, API-DOC-CLR-20).
+  Identifiers are synthetic: no real MSISDN, IMSI, password or account id.
+-->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:bcs="http://www.huawei.com/bme/cbsinterface/bcservices">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <bcs:SubActivationExtResultMsg>
+      <bcs:ResultHeader>
+        <bcs:ReturnCode>0</bcs:ReturnCode>
+        <bcs:ReturnMessage>Operation is successful</bcs:ReturnMessage>
+      </bcs:ResultHeader>
+      <bcs:SubActivationResult>
+        <bcs:PrimaryIdentity>SYNTHETIC-0001</bcs:PrimaryIdentity>
+      </bcs:SubActivationResult>
+    </bcs:SubActivationExtResultMsg>
+  </soapenv:Body>
+</soapenv:Envelope>

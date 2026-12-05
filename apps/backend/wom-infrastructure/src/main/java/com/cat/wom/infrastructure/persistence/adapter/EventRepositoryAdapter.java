@@ -171,15 +171,29 @@ public class EventRepositoryAdapter implements NormalisedEventRepository {
                 ? Sort.Direction.DESC : Sort.Direction.ASC, property);
     }
 
+    /**
+     * Renders a numeric id as unpadded text. PostgreSQL has no implicit
+     * bigint-to-text cast for LIKE ({@code operator does not exist: bigint ~~ text}),
+     * and {@code to_char} exists on both PostgreSQL and Oracle.
+     */
+    private static jakarta.persistence.criteria.Expression<String> digits(
+            jakarta.persistence.criteria.Path<Object> path,
+            jakarta.persistence.criteria.CriteriaBuilder builder) {
+        return builder.function("to_char", String.class, path, builder.literal("FM999999999999999999"));
+    }
+
     private static Specification<NormalisedEventEntity> specification(EventSearchCriteria criteria) {
         return (root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
+            // The legacy screen searches these numeric ids by partial text. A plain
+            // `as(String.class)` does not emit a cast on PostgreSQL, so the database
+            // receives `bigint ~~ text` and fails; an explicit cast is required.
             if (criteria.normalisedEventId() != null) {
-                predicates.add(builder.like(root.get("normalisedEventId").as(String.class),
+                predicates.add(builder.like(digits(root.get("normalisedEventId"), builder),
                         "%" + criteria.normalisedEventId() + "%"));
             }
             if (criteria.parentNormalisedEventId() != null) {
-                predicates.add(builder.like(root.get("parentNormalisedEventId").as(String.class),
+                predicates.add(builder.like(digits(root.get("parentNormalisedEventId"), builder),
                         "%" + criteria.parentNormalisedEventId() + "%"));
             }
             if (criteria.externalFileRecordNr() != null) {

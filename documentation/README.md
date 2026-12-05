@@ -8,6 +8,11 @@
 > [`10-wom-backend/`](10-wom-backend/README.md) (สถานะ `BACKEND_MODULES_READY_FOR_REVIEW`)
 > งานนี้ทำบน PostgreSQL POC เท่านั้น **ไม่แตะ Oracle / ไม่ deploy production**
 >
+> **Sprint 2 (2026-12-05):** Integration Foundation (order/outbox/SOAP boundary) ที่
+> [`12-integration-foundation/`](12-integration-foundation/README.md) — implement บน PostgreSQL POC,
+> **ยังไม่เชื่อมระบบจริง** — และงาน stabilize E2E ที่ [`13-e2e-stabilization/`](13-e2e-stabilization/README.md)
+> (32/32 ผ่าน, พบและแก้ defect ของ numeric id filter)
+>
 > **API documentation ที่ได้รับใหม่** (`legacy/document/`: PDF 154 หน้า + XLSX)
 > ถูกวิเคราะห์ที่ [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md)
 > — เป็น SOAP order flow ไป OCS/CBS/HLR/SCG ซึ่ง **ยังไม่ implement** และ
