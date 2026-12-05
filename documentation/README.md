@@ -55,6 +55,7 @@
 | [`09-wom-ui-mockup/`](09-wom-ui-mockup/README.md) | UI mockup ของ WOM Event Info/Base Info/Security (ปัจจุบันต่อ backend จริงแล้ว) | — |
 | [`10-wom-backend/`](10-wom-backend/README.md) | **POC implementation** — Spring Boot modules, UI API `/api/ui/v1`, database design, security/audit design, test strategy, implementation status, data migration | — |
 | [`11-api-documentation-analysis/`](11-api-documentation-analysis/README.md) | **วิเคราะห์เอกสาร API ใหม่** (`legacy/document/`) — 26 SOAP endpoint, contract matrix, integration flows, business rules, error codes, NEED_CLARIFICATION, impact ต่อ backend | — |
+| [`15-legacy-capability-matrix/`](15-legacy-capability-matrix/README.md) | **Legacy capability inventory & gap assessment** — traceable comparison of legacy evidence, modern POC, API/DB mappings, tests, risks and roadmap; compatibility is not claimed | — |
 
 > ⚠️ **ลำดับความสำคัญของเอกสาร:** [`08-modernization-blueprint/`](08-modernization-blueprint/README.md) เป็น **baseline ล่าสุด** และ supersede ข้อความที่ขัดแย้งใน 01–07 (ดู [`conflicts-and-resolutions.md`](08-modernization-blueprint/conflicts-and-resolutions.md))
 
@@ -127,7 +128,7 @@
 |---|---|---|
 | WOM Backend (Spring Boot, modular monolith) | `apps/backend` | Java 25 + Boot 4.2.0, 6 Maven modules |
 | Web UI + BFF | `apps/web` | Next.js, เรียก `/api/wom/*` → backend |
-| Docker stack | `docker-compose.yml` | `db` + `api` + `web` + `worker` + internal `mock-soap`; reliability services ยัง unverified |
+| Docker stack | `docker-compose.yml` | `db` + `api` + `web` + `worker` + internal `mock-soap`; local synthetic stack verified, no SIT/production integration |
 | ข้อมูล POC | `wom_poc` (PostgreSQL 17) | import จาก SIT dump; ดู `10-wom-backend/data-migration/` |
 
 ข้อจำกัดที่ยังคงอยู่: ไม่มีข้อมูล production, ไม่ได้ทดสอบ Oracle/IdP จริง, dev API key
